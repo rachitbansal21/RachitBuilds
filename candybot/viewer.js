@@ -26,49 +26,32 @@ function coin(x,y,rotation=0){
 function ball(x,y){
  disk(x,y,12,'#9d2a19');disk(x,y-2,11,fire);disk(x-4,y-6,3,'#ffd7b7')
 }
+const prototypePhoto=new Image();
+prototypePhoto.onload=()=>{dirty=true};
+prototypePhoto.src='assets/candybot-clean.jpg';
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
- const scale=Math.min(2,devicePixelRatio||1)*w/640;
- if(machine.width!==Math.round(scale*640)||machine.height!==Math.round(scale*470)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*470)}
- pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,640,470);
- const grad=pen.createLinearGradient(0,0,640,470);grad.addColorStop(0,'#30363d');grad.addColorStop(1,'#15191e');box(0,0,640,470,grad,0);
- function block(x,y,w,h,d=14){path([[x,y],[x+d,y-d],[x+w+d,y-d],[x+w,y]],'#f5cf61',1,'#ffe18a');path([[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]],'#986508',1,'#b47a12');box(x,y,w,h,'#eab62e',5)}
- function call(t,x,y){pen.font='12px monospace';pen.textAlign='left';pen.fillStyle='#b8c4ce';pen.fillText(t,x,y)}
- call('01 / OPERATING MODEL',24,28);call('SCHEMATIC • NOT TO SCALE',388,28);
- pen.save();pen.shadowColor='#0009';pen.shadowBlur=22;box(112,390,420,17,'#11151a',8);pen.restore();
- block(118,66,396,318,17);box(132,80,368,290,'#252b31',5);
- block(146,92,116,260,9);box(164,104,79,213,'#171b20',4);
- box(175,100,57,8,'#777f87');call('COIN SLOT',150,57);
- block(150,327,111,25,7);box(165,316,80,20,'#15191e');
- const slide=slider/travel;box(145-36*slide,254,101,9,'#c2cbd0',2);box(136-36*slide,248,23,21,'#eab62e',4);
- if(dropping!==null)coin(203,119+116*dropping*dropping);
- for(let i=0;i<Math.min(held,4);i++)coin(203,235-i*30);
- if(returning!==null)coin(203,260+65*returning*returning);
- else if(returned)coin(204,327,.3);
- const signal=detected&&pulse>0;
- box(245,174,28,47,'#26624e',3);disk(259,185,9,metal);disk(259,185,5,black);disk(259,208,4,signal?'#aaff85':'#35513c');
- path([[273,198],[288,198],[288,113],[316,113]],signal?'#aaff85':'#76838c',2);
- block(303,78,185,61,7);box(312,88,166,41,'#0d2435',3);label($('lcd').textContent,395,113,'#b9f0ff',13);
- path([[331,153],[465,153],[443,204],[354,204]],'#f3ca58',2,'#c18b1c');
- path([[345,158],[451,158],[435,193],[361,193]],'#946411',1,'#38332a');
- for(const [x,y] of [[369,171],[394,174],[421,170]])ball(x,y);
- const cx=398,cy=268;
- disk(cx+7,cy-5,77,'#a56c0b');disk(cx,cy,77,'#f2c44a');disk(cx,cy,67,'#252b31');
- pen.save();pen.translate(cx,cy);pen.rotate(-wheel);
- for(let i=0;i<8;i++){pen.save();pen.rotate(i*TAU/8);box(-4,-64,8,55,'#eab62e',2);pen.restore()}
- disk(0,0,17,'#bfc8ce');disk(0,0,7,'#353e46');pen.restore();
- const step=wheel%(TAU/8);
- for(let i=0;i<4;i++){const a=i*TAU/8+step;ball(cx+Math.sin(a)*48,cy-Math.cos(a)*48)}
- box(380,337,38,23,'#252b31');block(351,361,98,13,6);
- if(sweet!==null)ball(cx+12*sweet,330+22*sweet*sweet);else if(count)ball(410,352);
- call('SENSOR',24,187);path([[79,190],[138,190],[245,190]],'#82909b',1);
- call('SLIDER',24,265);path([[77,268],[110,268],[136-36*slide,258]],'#82909b',1);
- call('WHEEL',548,247);path([[538,250],[490,250],[475,268]],'#82909b',1);
- call('OUTPUT',548,350);path([[538,353],[456,353]],'#82909b',1);
- box(24,411,592,40,'#101419',5);
- call('COINS HELD',38,426);label(String(held),90,443,white,15);
- call('MOTOR ANGLE',236,426);label($('angle').textContent,286,443,white,15);
- call('CYCLES',473,426);label(String(count),501,443,white,15);
+ const dpr=Math.min(2,devicePixelRatio||1),scale=w*dpr/1200;
+ if(machine.width!==Math.round(1200*scale)||machine.height!==Math.round(900*scale)){machine.width=Math.round(1200*scale);machine.height=Math.round(900*scale)}
+ pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,1200,900);
+ if(!prototypePhoto.complete||!prototypePhoto.naturalWidth)return;
+ pen.drawImage(prototypePhoto,0,0,1200,900);
+ // Animate the photographed rotor only, retaining the real stationary housing.
+ if(Math.abs(wheel)>0.0001){
+  pen.save();pen.translate(909,440);pen.scale(1,.94);pen.beginPath();pen.arc(0,0,163,0,TAU);pen.clip();pen.rotate(-wheel);pen.scale(1,1/.94);pen.drawImage(prototypePhoto,-909,-440,1200,900);pen.restore();
+ }
+ // LCD text is drawn over the actual photographed display.
+ if($('lcd').textContent!=='Insert quarter:'){
+  box(433,762,244,43,'#0758df',2);
+  pen.font='23px monospace';pen.textAlign='left';pen.fillStyle='#b9f5ff';pen.fillText($('lcd').textContent,445,786);
+ }
+ if(dropping!==null){
+  pen.save();pen.globalAlpha=Math.min(1,(1-dropping)*5);coin(255,145+205*dropping*dropping,dropping*1.4);pen.restore();
+ }
+ if(detected&&pulse>0){pen.save();pen.shadowColor='#77ff92';pen.shadowBlur=16;disk(576,589,5,'#baffb7');pen.restore()}
+ if(returning!==null)coin(266,660+145*returning*returning,returning*2);
+ else if(returned)coin(266,814,.15);
+ if(sweet!==null){pen.save();pen.translate(855,570+174*sweet*sweet);pen.scale(.8,.8);ball(0,0);pen.restore()}
 }
 
 function modeSet(m){
