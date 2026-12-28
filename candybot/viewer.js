@@ -44,7 +44,7 @@ function cutaway(){
  canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch);gl.useProgram(program);
  for(const [assembly,x,scale] of [['coin',5,2.65],['dispenser',647,2.02]]){
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniform2f(loc.orbit,-1,0);gl.uniform2f(loc.pitch,1,0);gl.uniform2f(loc.fit,2*scale/340,2*scale/459.2);gl.uniform1f(loc.lines,0);
+ gl.uniform2f(loc.orbit,Math.cos(Math.PI+.38),Math.sin(Math.PI+.38));gl.uniform2f(loc.pitch,Math.cos(.20),Math.sin(.20));gl.uniform2f(loc.fit,2*scale/340,2*scale/459.2);gl.uniform1f(loc.lines,0);
  for(const p of parts.filter(p=>p.assembly===assembly)){
  let m=p.mesh;gl.uniform3fv(loc.shift,p.name==='Release slider'?[0,-slider,0]:[0,0,0]);gl.uniform3fv(loc.axis,p.axis||[0,0,0]);gl.uniform2f(loc.turn,p.axis?Math.cos(wheel):1,p.axis?Math.sin(wheel):0);gl.uniform3fv(loc.color,p.rgb);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count)}
  pen.drawImage(canvas,x,45,340,459.2);
@@ -110,7 +110,7 @@ function update(){
  const pct=Math.round(slider/travel*100),locked=busy||moving;
  $('coins').textContent=held;$('count').textContent=count;
  $('angle').textContent=((Math.round(wheel*180/Math.PI)%360)+360)%360+'°';
- for(const id of ['insert','noise','release','wheel-turn','slider-range','restart','strength','threshold'])$(id).disabled=locked;
+ for(const id of ['insert','release','wheel-turn','slider-range','restart'])$(id).disabled=locked;
  $('insert').disabled=locked||pct>0;
  $('slider-range').value=pct;$('slider-percent').textContent=pct+'%';$('release').textContent=pct>50?'Push slider in':'Pull slider';
  dirty=true
@@ -125,28 +125,17 @@ $('wheel-turn').onclick=async()=>{
  moving=true;spin=false;$('spin').setAttribute('aria-pressed','false');update();await moveWheel();moving=false;update();
  $('sim-log').textContent='Manual test. The wheel moved one pocket inside the fixed housing.'
 };
-async function dispense(coin){
- if(busy||moving)return;
- busy=true;const level=coin?80:+$('strength').value;
- if(mode!=='demo'&&mode!=='dispenser')modeSet('dispenser');
- update();
- if(coin){
-  $('sim-log').textContent='The quarter is falling toward the slider.';
-  await animate(475,a=>dropping=a);dropping=null;held++
- }
- detected=level>Number($('threshold').value);
- $('level').textContent=(coin?'Clink ':'Clap ')+level;update();
- if(!detected){
-  $('sim-log').textContent=coin?'Missed the quarter. Lower the threshold below 80 and try again.':'The clap stayed at or below the threshold. The motor stayed still.';
-  await animate(340,a=>pulse=1-a);busy=false;update();return
- }
- pulse=1;$('pin').textContent='HIGH';$('lcd').textContent='Enjoy your candy';
- $('sim-log').textContent=coin?'Clink detected. The motor turns one pocket.':'False trigger! A clap sounded enough like a quarter.';
+async function dispense(){
+ if(busy||moving||slider>0)return;
+ busy=true;modeSet('demo');update();
+ $('sim-log').textContent='Quarter entering the coin holder.';
+ await animate(475,a=>dropping=a);dropping=null;held++;
+ detected=true;pulse=1;$('pin').textContent='HIGH';$('lcd').textContent='Enjoy your candy';
+ $('sim-log').textContent='Quarter detected. Dispensing candy.';
  await moveWheel();$('pin').textContent='LOW';pulse=0;update();
  await animate(380,a=>sweet=a);sweet=null;count++;update();
  await new Promise(r=>setTimeout(r,620));
- $('lcd').textContent='Insert quarter:';
- $('sim-log').textContent=coin?'One cycle complete. Pull the slider to get your quarter back.':'Candy without a coin! Raise the threshold or try a quieter clap.';
+ $('lcd').textContent='Insert quarter:';$('sim-log').textContent='Candy dispensed. Pull the slider to collect your quarter.';
  busy=false;update()
 }
 function setSlider(value){
@@ -159,7 +148,7 @@ $('slider-range').oninput=e=>{
  setSlider(+e.target.value/100*travel);
  $('sim-log').textContent=slider>=travel-.05?'Coins released into the tray.':slider<=.05?'Ready for a quarter.':'The release slider moves by hand.'
 };
-$('insert').onclick=()=>dispense(true);$('noise').onclick=()=>dispense(false);
+$('insert').onclick=dispense;
 $('release').onclick=async()=>{
  if(busy||moving)return;
  moving=true;if(mode!=='demo'&&mode!=='coin')modeSet('coin');
@@ -169,15 +158,16 @@ $('release').onclick=async()=>{
  if(to&&coins){const total=returned;returned-=coins;await animate(390,a=>returning=a);returning=null;returned=total}
  moving=false;$('sim-log').textContent=to?'Slider open. Push it back in before dropping another quarter.':'Ready for another quarter.';update()
 };
-$('threshold').oninput=e=>$('threshold-n').textContent=e.target.value;
-$('strength').oninput=e=>$('clap-n').textContent=e.target.value;
+
+
 $('restart').onclick=()=>{
  if(busy||moving)return;
  wheel=slider=held=count=returned=pulse=0;detected=false;
- $('threshold').value=$('threshold-n').textContent=55;
- $('strength').value=$('clap-n').textContent=70;
- $('lcd').textContent='Insert quarter:';$('pin').textContent='LOW';$('level').textContent='—';
- $('sim-log').textContent='Ready for a quarter or a clap.';modeSet('demo')
+ $('lcd').textContent='Insert quarter:';$('pin').textContent='LOW';
+
+
+
+ $('sim-log').textContent='Ready for a quarter.';modeSet('demo')
 };
 modeSet('demo');
 fetch('CandyBot.ino').then(r=>r.text()).then(t=>$('code').textContent=t);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied!'}catch{$('copy').textContent='Select and copy the code'}}
