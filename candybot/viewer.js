@@ -28,55 +28,48 @@ function ball(x,y){
 }
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
- const W=Math.round(w*Math.min(2,devicePixelRatio||1)),H=Math.round(W*560/1000);
+ const W=Math.round(w*Math.min(2,devicePixelRatio||1)),H=Math.round(W*.56);
  if(machine.width!==W||machine.height!==H){machine.width=W;machine.height=H}
  pen.setTransform(W/1000,0,0,H/560,0,0);pen.clearRect(0,0,1000,560);
- const ink='#343b40',gold='#e8b943',edge='#9c7426',paper='#f5f3ee';
- function rect(x,y,w,h,c,r=4,stroke=ink){box(x,y,w,h,c,r);pen.strokeStyle=stroke;pen.lineWidth=1.4;pen.stroke()}
- function txt(t,x,y,size=13,c=ink,align='center'){pen.font=size+'px system-ui,sans-serif';pen.textAlign=align;pen.fillStyle=c;pen.fillText(t,x,y)}
- function line(p,c=ink,width=1.5){path(p,c,width)}
- function part(x,y,w,h){rect(x+9,y-9,w,h,'#b78b30',5,edge);rect(x,y,w,h,gold,5,edge)}
- function candy(x,y,k){const colors=['#a83b32','#356b83','#46734a','#b87828'];pen.save();pen.translate(x,y);pen.scale(1,.87);disk(0,2,12,'#0002');disk(0,0,11,colors[k%4]);pen.strokeStyle='#0003';pen.lineWidth=1;pen.stroke();pen.beginPath();pen.ellipse(-3,-4,4,2,-.4,0,TAU);pen.fillStyle='#ffffff65';pen.fill();pen.restore()}
- function quarter(x,y){disk(x,y+2,17,'#0002');disk(x,y,16,'#b9c0c3');pen.strokeStyle='#747d82';pen.lineWidth=1.5;pen.stroke();disk(x,y,12,'#d9ddde');txt('25¢',x,y+4,10,'#535e65')}
- txt('01  /  COIN HOLDER',170,45,14);txt('02  /  CONTROLLER',500,45,14);txt('03  /  DISPENSER',818,45,14);
- line([[45,485],[955,485]],'#c8c5bc',1);
- // Open-front coin channel, with a fixed guide and movable release.
- part(95,112,150,320);rect(113,130,114,272,'#e9e6dc',3,edge);
- rect(135,130,70,233,'#f9f8f4',2,'#b6b4ab');
- rect(137,104,66,13,'#3d4244',3);line([[170,76],[170,98]],'#8d9292',1);
- for(let k=0;k<Math.min(held,5);k++)quarter(170,345-k*32);
- if(dropping!==null)quarter(170,79+266*dropping*dropping);
- const shift=slider/travel*60;
- rect(114-shift,366,110,12,'#aeb7b9',2);rect(98-shift,359,23,26,gold,3,edge);
- rect(107,403,126,25,'#c4a052',3,edge);
- if(returning!==null)quarter(170,382+66*returning*returning);else if(returned)quarter(170,450);
- txt('Release slider',170,512,13);
- // Central electronics, independently drawn, no photo overlay.
- line([[245,270],[300,270],[300,339],[375,339]],'#9c5d43',2);
- line([[625,339],[682,339],[682,292],[714,292]],'#9c5d43',2);
- rect(375,268,250,151,'#346d79',8,'#244a54');
- rect(386,290,40,44,'#b9c3c6',3);rect(455,318,70,25,'#263238',3);
- for(let k=0;k<12;k++){rect(435+k*13,280,8,8,'#d5c6a1',1,'#293b3e');rect(435+k*13,399,8,8,'#d5c6a1',1,'#293b3e')}
- txt('ARDUINO',500,377,17,'#e7f0ed');disk(603,301,5,pulse>0?'#a8f178':'#294e42');
- rect(355,148,290,92,'#416c57',5,'#2e4d40');rect(367,160,266,68,'#263b36',4);rect(379,172,242,44,'#b9d8ad',2,'#6c9275');
- pen.font='19px monospace';pen.textAlign='center';pen.fillStyle='#263e2c';pen.fillText($('lcd').textContent,500,200,230);
- line([[500,240],[500,268]],'#7e8279',2);txt('Sound-triggered control',500,512,13);
- // Hopper and eight radial pockets, shown as an open engineering view.
- const cx=818,cy=292,R=108;
- path([[735,104],[901,104],[873,184],[763,184]],edge,1.5,gold);
- path([[751,117],[885,117],[861,172],[775,172]],edge,1.2,'#f8e5a8');
- for(let k=0;k<5;k++)candy(780+k*18,137+(k%2)*18,k);
- disk(cx+7,cy-6,R+9,'#ad8131');disk(cx,cy,R+9,gold);disk(cx,cy,R,'#f4df9e');pen.strokeStyle=edge;pen.lineWidth=2;pen.stroke();
- pen.save();pen.translate(cx,cy);pen.rotate(wheel);
- for(let k=0;k<8;k++){pen.save();pen.rotate(k*TAU/8);rect(-5,-R,10,R-17,gold,1,edge);pen.restore()}
- // Candy centers are exactly halfway between adjacent radial dividers.
- for(let k=0;k<8;k++){const a=k*TAU/8+TAU/16-Math.PI/2;const bottom=Math.sin(a+wheel)>.91;if(!bottom||sweet===null&&count===0)candy(77*Math.cos(a),77*Math.sin(a),k)}
- disk(0,0,19,'#b38a39');disk(0,0,10,'#707b80');disk(0,0,4,'#d8dcdd');pen.restore();
- // Fixed outlet and collection tray.
- path([[790,400],[846,400],[840,440],[796,440]],edge,1.5,gold);
- rect(764,451,108,23,'#c4a052',3,edge);
- if(sweet!==null)candy(818,405+49*sweet*sweet,count);else if(count)candy(818,453,count-1);
- txt('45° per dispense',818,512,13);
+ const ink='#353a3b';
+ function text(t,x,y,size=13,c=ink){pen.font=size+'px system-ui,sans-serif';pen.textAlign='center';pen.fillStyle=c;pen.fillText(t,x,y)}
+ function grad(x,y,w,h,stops){let g=pen.createLinearGradient(x,y,x+w,y+h);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
+ function shadow(x,y,rx,ry){pen.save();pen.translate(x,y);pen.scale(rx,ry);let g=pen.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#29241d35');g.addColorStop(1,'#29241d00');disk(0,0,1,g);pen.restore()}
+ function candy(x,y,k){let colors=[['#e98a77','#a72820','#5b1713'],['#8eb6dc','#326ca2','#183d68'],['#9fc67d','#4b8438','#264c1e'],['#f5c46d','#c17b20','#774511']][k%4];pen.save();pen.translate(x,y);pen.scale(1,.86);disk(1,3,11,'#0003');let g=pen.createRadialGradient(-4,-5,1,0,0,13);colors.forEach((c,i)=>g.addColorStop(i/2,c));disk(0,0,10,g);pen.restore()}
+ function quarter(x,y){disk(1,3,15,'#0003');disk(0,0,15,grad(x-15,y-15,30,30,['#f9faf9','#9ca4a9','#e4e7e7','#858d92']));pen.strokeStyle='#777f84';pen.lineWidth=1;pen.stroke();disk(0,0,12,'#cbd0d2');text('25¢',x,y+4,10,'#51595d')}
+ shadow(175,477,105,17);shadow(500,477,155,17);shadow(817,477,140,17);
+ // Render the original STEP meshes with a dedicated orthographic camera.
+ if(gl&&parts.length){
+ const cw=Math.round(W*.34),ch=Math.round(H*.82);
+ canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch);gl.useProgram(program);
+ for(const [assembly,x,scale] of [['coin',5,2.65],['dispenser',647,2.02]]){
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform2f(loc.orbit,-1,0);gl.uniform2f(loc.pitch,1,0);gl.uniform2f(loc.fit,2*scale/340,2*scale/459.2);gl.uniform1f(loc.lines,0);
+ for(const p of parts.filter(p=>p.assembly===assembly)){
+ let m=p.mesh;gl.uniform3fv(loc.shift,p.name==='Release slider'?[0,-slider,0]:[0,0,0]);gl.uniform3fv(loc.axis,p.axis||[0,0,0]);gl.uniform2f(loc.turn,p.axis?Math.cos(wheel):1,p.axis?Math.sin(wheel):0);gl.uniform3fv(loc.color,p.rgb);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ pen.drawImage(canvas,x,45,340,459.2);
+ }
+ }else{text('Loading original CAD…',175,280);text('Loading original CAD…',817,280)}
+ // Controller: layered PCB, brushed metal connectors, and inset LCD glass.
+ pen.save();pen.shadowColor='#24251e35';pen.shadowBlur=16;pen.shadowOffsetY=8;
+ box(361,275,278,155,grad(361,275,278,155,['#397e89','#235763','#153f49']),10);pen.restore();
+ for(let k=0;k<15;k++){box(380+k*16,284,10,12,'#263337',2);box(383+k*16,287,4,5,'#bca978',1);box(380+k*16,408,10,12,'#263337',2)}
+ for(let k=0;k<7;k++){path([[430,310+k*10],[450+k*5,310+k*10],[470+k*5,345],[560,345]],'#6d9e9b',.7)}
+ box(365,310,53,48,grad(365,310,53,48,['#eef0ee','#9aa3a5','#d2d6d6']),4);box(365,320,10,28,'#333c40',2);
+ box(475,326,88,29,'#20272b',3);for(let k=0;k<14;k++){box(479+k*6,322,3,5,'#c3c7c5',0);box(479+k*6,355,3,5,'#c3c7c5',0)}
+ box(575,305,18,36,'#aab2b1',8);disk(612,305,4,pulse>0?'#b3ff83':'#567e55');text('UNO',505,390,21,'#d8e7e6');
+ pen.save();pen.shadowColor='#2225';pen.shadowBlur=13;pen.shadowOffsetY=6;box(350,135,300,100,grad(350,135,300,100,['#49765b','#284d38']),6);pen.restore();
+ for(const x of [359,641])for(const y of [144,226])disk(x,y,3,'#c5b77e');
+ box(362,147,276,76,grad(362,147,276,76,['#555b56','#171d1c']),5);
+ box(375,159,250,52,grad(375,159,250,52,['#c3dfa6','#91b77e']),2);
+ pen.font='19px monospace';pen.textAlign='center';pen.fillStyle='#203e28';pen.fillText($('lcd').textContent,500,191,238);
+ for(let k=0;k<5;k++)path([[460+k*17,235],[460+k*17,250],[440+k*17,270]],['#a95c40','#b79b47','#537c65','#526c91','#343a3b'][k],2);
+ // Candy centers follow the real wheel's eight pockets, not the spokes.
+ for(let k=0;k<8;k++){let a=k*TAU/8+TAU/16-Math.PI/2-wheel;if(Math.sin(a)>.91&&count)continue;candy(817+56*Math.cos(a),274.6+56*Math.sin(a),k)}
+ if(sweet!==null)candy(817,345+113*sweet*sweet,count);else if(count)candy(817,458,count-1);
+ if(dropping!==null)quarter(175,75+220*dropping*dropping);
+ if(returning!==null)quarter(175,340+118*returning*returning);else if(returned)quarter(175,458);
+ text('Coin holder',175,523,15);text('LCD & controller',500,523,15);text('Dispenser',817,523,15);
 }
 
 function modeSet(m){
@@ -92,7 +85,7 @@ if(gl){
  gl_Position=vec4(-x*fit.x,(p.z*pitch.x-y*pitch.y)*fit.y,-(y*pitch.x+p.z*pitch.y)/800.,1.);
  float nx=q.x*orbit.x-q.y*orbit.y;float ny=q.x*orbit.y+q.y*orbit.x; n=vec3(-nx,q.z*pitch.x-ny*pitch.y,ny*pitch.x+q.z*pitch.y);}`;
  const frag=`precision mediump float; uniform vec3 color; uniform float lines; varying vec3 n;
- void main(){vec3 norm=normalize(n); float shade=.47+.53*abs(dot(norm,normalize(vec3(-.35,.6,.85)))); gl_FragColor=vec4(mix(color*shade+vec3(.035),vec3(1.,.85,.36),lines),1.);}`;
+ void main(){vec3 norm=normalize(n); float shade=.38+.56*max(0.,dot(norm,normalize(vec3(-.45,.65,.85))))+.12*max(0.,dot(norm,normalize(vec3(.8,.1,.4)))); float spec=.12*pow(max(0.,dot(norm,normalize(vec3(-.25,.35,1.)))),24.); gl_FragColor=vec4(mix(color*shade+vec3(.045+spec),vec3(1.,.85,.36),lines),1.);}`;
  const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
  program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  for(const name of ['position','normal'])loc[name]=gl.getAttribLocation(program,name);for(const name of ['orbit','pitch','fit','shift','turn','axis','color','lines'])loc[name]=gl.getUniformLocation(program,name);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
