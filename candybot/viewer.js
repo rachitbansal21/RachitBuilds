@@ -29,61 +29,46 @@ function ball(x,y){
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
  const scale=Math.min(2,devicePixelRatio||1)*w/640;
- if(machine.width!==Math.round(scale*640)||machine.height!==Math.round(scale*430)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*430)}
- pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,640,430);
- for(let x=10;x<640;x+=20)for(let y=10;y<430;y+=20)box(x,y,1.6,1.6,'#464b52');
- path([[34,369],[606,369]],'#747a7f');
- label('QUARTER',121,38);label('CANDY',461,38);
- // Section through the coin chute, slider, ramp and return tray.
- box(62,63,119,275,shade);box(62,63,114,269,yellow);
- box(87,63,66,252,black);
- box(79,62,82,9,'#d79509');
- path([[76,254],[174,315],[174,340],[76,279]],shade,2,yellow);
- box(57,312,123,40,black);box(44,349,140,20,shade);box(44,348,135,15,yellow);
- box(60,257,14,95,yellow);
- box(167,319,13,36,yellow);
- // Sensor board and a pulsing digital lead.
+ if(machine.width!==Math.round(scale*640)||machine.height!==Math.round(scale*470)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*470)}
+ pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,640,470);
+ const grad=pen.createLinearGradient(0,0,640,470);grad.addColorStop(0,'#30363d');grad.addColorStop(1,'#15191e');box(0,0,640,470,grad,0);
+ function block(x,y,w,h,d=14){path([[x,y],[x+d,y-d],[x+w+d,y-d],[x+w,y]],'#f5cf61',1,'#ffe18a');path([[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]],'#986508',1,'#b47a12');box(x,y,w,h,'#eab62e',5)}
+ function call(t,x,y){pen.font='12px monospace';pen.textAlign='left';pen.fillStyle='#b8c4ce';pen.fillText(t,x,y)}
+ call('01 / OPERATING MODEL',24,28);call('SCHEMATIC • NOT TO SCALE',388,28);
+ pen.save();pen.shadowColor='#0009';pen.shadowBlur=22;box(112,390,420,17,'#11151a',8);pen.restore();
+ block(118,66,396,318,17);box(132,80,368,290,'#252b31',5);
+ block(146,92,116,260,9);box(164,104,79,213,'#171b20',4);
+ box(175,100,57,8,'#777f87');call('COIN SLOT',150,57);
+ block(150,327,111,25,7);box(165,316,80,20,'#15191e');
+ const slide=slider/travel;box(145-36*slide,254,101,9,'#c2cbd0',2);box(136-36*slide,248,23,21,'#eab62e',4);
+ if(dropping!==null)coin(203,119+116*dropping*dropping);
+ for(let i=0;i<Math.min(held,4);i++)coin(203,235-i*30);
+ if(returning!==null)coin(203,260+65*returning*returning);
+ else if(returned)coin(204,327,.3);
  const signal=detected&&pulse>0;
- path([[174,196],[232,196],[232,248],[339,248],[339,216],[378,216]],signal?fire:'#848c97',3);
- box(164,173,29,48,'#c14835');disk(177,188,9,metal);disk(177,188,5,black);disk(178,208,4,signal?'#fff4c8':'#722519');
- for(let j=0;j<3;j++){
-  pen.beginPath();pen.arc(165,188,21+j*11,-.55,.55);
-  pen.strokeStyle=pulse>0?(signal?fire:metal):'#5f676f';pen.lineWidth=2;pen.stroke()
- }
- label('SOUND',263,150,metal);label(signal?'D7 HIGH':'D7 LOW',283,238,signal?fire:metal);
- box(46-slider*3.6,226,108,10,'#bdc8cb');
- box(43-slider*3.6,223,26,16,'#f58750');
- path([[51,215],[34,215],[40,209]],metal,1.5);path([[34,215],[40,221]],metal,1.5);
- if(dropping!==null)coin(121,82+125*dropping**2);
- for(let i=0;i<Math.min(held,5);i++)coin(121,207-i*27);
- if(held>5)label('×'+held,121,91,white);
- if(returning!==null){
-  const a=returning;
-  coin(103+Math.min(1,a*1.38)*39-28*Math.max(0,(a-.72)/.28),207+121*a*a,4*a)
- }
- if(returned)coin(111,329,.36);
- label('RETURN '+returned,116,404,metal);
- // Hopper, eight moving pockets, fixed case and chute.
- box(424,272,76,81,shade);box(424,268,70,85,yellow);
- box(434,273,50,78,'#785312');
- path([[391,60],[531,60],[488,150],[438,150]],shade,4,yellow);
- path([[407,68],[516,68],[480,135],[446,135]],shade,2,'#73511d');
- for(const [x,y] of [[462,120],[444,99],[478,96],[461,77],[495,78],[428,78]])ball(x,y);
- disk(465,213,109,shade);disk(459,208,109,yellow);disk(459,208,97,'#a86b09');
- pen.save();pen.translate(459,208);pen.rotate(-wheel);
- for(let i=0;i<8;i++){
-  pen.rotate(Math.PI/4);pen.save();pen.rotate(Math.PI/8);box(-5,-94,10,94,shade);box(-5,-94,8,94,yellow);pen.restore()
- }
- disk(0,0,25,'#dc9913');disk(0,0,21,'#faf8f4');disk(0,4,14,black);disk(-5,0,3,white);pen.restore();
- const step=wheel%(Math.PI/4);
- for(let i=0;i<5;i++){let a=i*Math.PI/4+step;if(a<Math.PI-.01)ball(459+Math.sin(a)*73,208-Math.cos(a)*73)}
- box(440,289,38,55,'#84540d');
- box(398,351,128,18,shade);box(398,349,122,14,yellow);
- if(sweet!==null)ball(459+26*sweet,278+58*sweet*sweet);
- else if(count>0)ball(486,337);
- label('DISPENSED '+count,461,404,metal);
- box(206,295,158,50,'#101a21',5);box(212,301,146,37,'#155499',2);label($('lcd').textContent,285,325,'#caf1ff',14);
- label($('angle').textContent,574,103,yellow,17);
+ box(245,174,28,47,'#26624e',3);disk(259,185,9,metal);disk(259,185,5,black);disk(259,208,4,signal?'#aaff85':'#35513c');
+ path([[273,198],[288,198],[288,113],[316,113]],signal?'#aaff85':'#76838c',2);
+ block(303,78,185,61,7);box(312,88,166,41,'#0d2435',3);label($('lcd').textContent,395,113,'#b9f0ff',13);
+ path([[331,153],[465,153],[443,204],[354,204]],'#f3ca58',2,'#c18b1c');
+ path([[345,158],[451,158],[435,193],[361,193]],'#946411',1,'#38332a');
+ for(const [x,y] of [[369,171],[394,174],[421,170]])ball(x,y);
+ const cx=398,cy=268;
+ disk(cx+7,cy-5,77,'#a56c0b');disk(cx,cy,77,'#f2c44a');disk(cx,cy,67,'#252b31');
+ pen.save();pen.translate(cx,cy);pen.rotate(-wheel);
+ for(let i=0;i<8;i++){pen.save();pen.rotate(i*TAU/8);box(-4,-64,8,55,'#eab62e',2);pen.restore()}
+ disk(0,0,17,'#bfc8ce');disk(0,0,7,'#353e46');pen.restore();
+ const step=wheel%(TAU/8);
+ for(let i=0;i<4;i++){const a=i*TAU/8+step;ball(cx+Math.sin(a)*48,cy-Math.cos(a)*48)}
+ box(380,337,38,23,'#252b31');block(351,361,98,13,6);
+ if(sweet!==null)ball(cx+12*sweet,330+22*sweet*sweet);else if(count)ball(410,352);
+ call('SENSOR',24,187);path([[79,190],[138,190],[245,190]],'#82909b',1);
+ call('SLIDER',24,265);path([[77,268],[110,268],[136-36*slide,258]],'#82909b',1);
+ call('WHEEL',548,247);path([[538,250],[490,250],[475,268]],'#82909b',1);
+ call('OUTPUT',548,350);path([[538,353],[456,353]],'#82909b',1);
+ box(24,411,592,40,'#101419',5);
+ call('COINS HELD',38,426);label(String(held),90,443,white,15);
+ call('MOTOR ANGLE',236,426);label($('angle').textContent,286,443,white,15);
+ call('CYCLES',473,426);label(String(count),501,443,white,15);
 }
 
 function modeSet(m){
