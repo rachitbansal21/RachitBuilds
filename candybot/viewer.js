@@ -30,7 +30,7 @@ function ball(x,y){
 const PALETTE=[[.86,.105,.065],[.13,.46,.83],[.16,.60,.22],[.95,.66,.055],[.88,.29,.025],[.40,.19,.095]];
 const pockets=Array.from({length:8},(_,i)=>i%PALETTE.length);
 let fallingCandy=null,feedingCandy=null,tray=[],nextCandy=2;
-const demoOrbit=.065,demoPitch=.24,demoScale=2.42,DX=-102,DZ=4,CX=106,CZ=-26;
+const demoOrbit=Math.PI+.065,demoPitch=.24,demoScale=2.42,DX=91,DZ=4,CX=-91,CZ=-26;
 const sceneMeshes={};
 function profileMesh(key,profile,N=48){
  if(sceneMeshes[key])return sceneMeshes[key];
@@ -57,11 +57,11 @@ function cutaway(){
  pen.setTransform(W/1000,0,0,H/560,0,0);pen.clearRect(0,0,1000,560);
  const project=(x,y,z)=>{let u=x*Math.cos(demoOrbit)-y*Math.sin(demoOrbit),v=x*Math.sin(demoOrbit)+y*Math.cos(demoOrbit);return [500-u*demoScale,280-(z*Math.cos(demoPitch)-v*Math.sin(demoPitch))*demoScale]};
  function shadow(x,y,rx,ry){pen.save();pen.translate(x,y);pen.scale(rx,ry);let g=pen.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#3b342732');g.addColorStop(1,'#3b342700');disk(0,0,1,g);pen.restore()}
- shadow(250,505,94,12);shadow(500,510,130,12);shadow(757,510,118,15);
+ shadow(280,505,94,12);shadow(500,510,130,12);shadow(720,510,118,15);
  // Jumper leads follow the real prototype layout and sit behind the mechanics.
  const colors=['#b34d35','#353e41','#bd9426','#396b95','#4c8060','#a75141'];
  for(let i=0;i<10;i++){
-  const x=455+i*9,side=i%2===0?0:1,ex=side?730:275,ey=side?342+i*4:355+i*5;
+  const x=455+i*9,side=i%2===0?0:1,ex=side?710:298,ey=side?342+i*4:355+i*5;
   pen.beginPath();pen.moveTo(x,449);pen.bezierCurveTo(x+(side?70:-70),320-i*4,ex+(side?-55:55),ey-58,ex,ey);pen.lineWidth=2.4;pen.strokeStyle=colors[i%colors.length];pen.stroke();
  }
  if(!gl||!parts.length){
@@ -76,33 +76,33 @@ function cutaway(){
  const quarter=profileMesh('quarter',[[0,-.7],[10.4,-.7],[11.6,-.65],[12,-.3],[12,.3],[11.6,.65],[10.4,.7],[0,.7]],80);
  const hub=profileMesh('hub',[[0,-1.3],[8.5,-1.3],[9.4,-.5],[9.4,1.3],[8.3,2.1],[0,2.1]],48);
  const hole=profileMesh('hole',[[0,-.5],[5.4,-.5],[5.4,.6],[0,.6]],40);
- render(hub,[.65,.67,.65],[DX,25,DZ]);render(hole,[.19,.20,.20],[DX,27.2,DZ]);
+ render(hub,[.76,.77,.75],[DX,5.7,DZ]);render(hole,[.19,.20,.20],[DX,3.7,DZ]);
  const drawCandy=(x,y,z,k)=>render(candy,PALETTE[k%PALETTE.length],[DX+x,y,DZ+z]);
  for(let k=0;k<8;k++){
   if(pockets[k]===null)continue;
   const a=k*TAU/8+TAU/16-wheel;
-  drawCandy(29*Math.cos(a),18.6,29*Math.sin(a),pockets[k]);
+  drawCandy(29*Math.cos(a),10.7,29*Math.sin(a),pockets[k]);
  }
  // A loaded hopper, with the front wall naturally obscuring candies inside.
- for(let i=0;i<5;i++)drawCandy(-19+i*9.5,15.3,96.2+(i%2)*1.4,(nextCandy+i)%6);
- if(feedingCandy){const f=feedingCandy;drawCandy(f.x,16,95-66*f.t*f.t,f.color)}
- if(fallingCandy){const f=fallingCandy;drawCandy(f.x*(1-f.t),18+7*f.t,-29-59*f.t*f.t,f.color)}
- for(let i=0;i<tray.length;i++){const t=tray[i];drawCandy(t.x,21+t.y,-86+t.z,t.color)}
+ for(let i=0;i<5;i++)drawCandy(-19+i*9.5,15.3,94+(i%3)*1.5,(nextCandy+i)%6);
+ if(feedingCandy){const f=feedingCandy;drawCandy(f.x,10.7,95-66*f.t*f.t,f.color)}
+ if(fallingCandy){const f=fallingCandy;drawCandy(f.x*(1-f.t),10.7-20*f.t,-29-59*f.t*f.t,f.color)}
+ for(let i=0;i<tray.length;i++){const t=tray[i];drawCandy(t.x,-12+t.y,-86+t.z,t.color)}
  if(dropping!==null)render(quarter,[.64,.67,.70],[CX,13,CZ+98-50*dropping*dropping]);
- if(returning!==null)render(quarter,[.65,.68,.71],[CX,28,CZ-23-33*returning*returning]);
- else if(returned)render(quarter,[.65,.68,.71],[CX,29,CZ-53]);
+ if(returning!==null)render(quarter,[.65,.68,.71],[CX,-22,CZ-23-33*returning*returning]);
+ else if(returned)render(quarter,[.65,.68,.71],[CX,-25,CZ-53]);
  // Arduino and blue LCD are modeled as separate hardware, low between the two mechanisms.
  const cub=(key,w,d,h,x,y,z,c)=>render(cubeMesh(key,w,d,h),c,[x,y,z]);
- cub('pcb',59,42,2,0,0,-89,[.045,.29,.35]);
- cub('usb',13,14,10,22,1,-82,[.63,.66,.65]);
- cub('chip',21,9,4,-2,5,-85,[.075,.082,.088]);
- for(let k=0;k<14;k++){cub('pin',2,3,4,-25+k*3.6,-17,-85,[.12,.13,.14]);cub('pin',2,3,4,-25+k*3.6,17,-85,[.12,.13,.14])}
- cub('lcdpcb',73,3.6,24,0,32,-76,[.035,.29,.21]);
- cub('lcdcase',67,5,19,0,35,-76,[.065,.08,.09]);
- cub('lcdglass',59,1,13,0,38,-76,[.025,.24,.83]);
+ cub('pcb',59,42,2,0,2,-79,[.045,.29,.35]);
+ cub('usb',13,14,10,22,1,-73,[.63,.66,.65]);
+ cub('chip',21,9,4,-2,5,-75,[.075,.082,.088]);
+ for(let k=0;k<14;k++){cub('pin',2,3,4,-25+k*3.6,-17,-75,[.12,.13,.14]);cub('pin',2,3,4,-25+k*3.6,17,-75,[.12,.13,.14])}
+ cub('lcdpcb',73,3.6,24,0,-32,-76,[.035,.29,.21]);
+ cub('lcdcase',67,5,19,0,-35,-76,[.065,.08,.09]);
+ cub('lcdglass',59,1,13,0,-38,-76,[.025,.24,.83]);
  pen.drawImage(canvas,0,0,1000,560);
  // Project the LCD characters onto the screen plane, keeping its text readable.
- const [lx,ly]=project(0,39,-76);pen.save();pen.translate(lx,ly);pen.rotate(.016);pen.fillStyle='#a6e7ff';pen.font='bold 13px monospace';pen.textAlign='center';pen.textBaseline='middle';pen.shadowColor='#9fe2ff';pen.shadowBlur=3;pen.fillText($('lcd').textContent,lx-lx,0,137);pen.restore();
+ const [lx,ly]=project(0,-39,-76);pen.save();pen.translate(lx,ly);pen.rotate(.016);pen.fillStyle='#a6e7ff';pen.font='bold 13px monospace';pen.textAlign='center';pen.textBaseline='middle';pen.shadowColor='#9fe2ff';pen.shadowBlur=3;pen.fillText($('lcd').textContent,lx-lx,0,137);pen.restore();
 }
 
 function modeSet(m){
