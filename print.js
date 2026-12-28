@@ -125,11 +125,11 @@ function mount(root){
   if(ready&&viewer)viewer.draw(angle,pitch,progress);
   if(!viewer)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
  }
- function schedule(){if(!frame&&playing&&ready&&visible)frame=requestAnimationFrame(tick)}
+ function schedule(){if(!frame&&playing&&ready&&visible&&!root.hidden)frame=requestAnimationFrame(tick)}
  function tick(t){
-  frame=0;if(!playing||!visible||!ready)return;
+  frame=0;if(!playing||!visible||!ready||root.hidden)return;
   const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
-  progress=Math.min(1,Math.floor(elapsed/43)/100);
+  progress=Math.min(1,elapsed/4300);
   angle+=dt*(progress<1?.00012:.00014);
   paint();
   if(elapsed>10200){select(ids[(ids.indexOf(idx)+1)%ids.length]);return}
@@ -143,7 +143,7 @@ function mount(root){
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
   value.textContent='Loading CAD…';
   if(viewer)try{const groups=await geometry(key);if(ticket!==serial)return;viewer.set(groups)}catch{viewer=null}
-  if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='Photo preview'}
+  if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='3D unavailable · photo'}
   ready=true;paint();schedule()
  }
  for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=entries[i][0];b.dataset.id=i;b.onclick=()=>{play(!window.rbPaused);select(i)};q('.print-options').append(b)}
@@ -156,6 +156,7 @@ function mount(root){
  canvas.onkeydown=e=>{if(e.key===' '){e.preventDefault();run.click()}if(e.key.startsWith('Arrow')){e.preventDefault();play(false);angle+=e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));paint()}};
  new ResizeObserver(paint).observe(canvas);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;schedule()}).observe(root);
+ new MutationObserver(()=>{last=0;schedule()}).observe(root,{attributes:true,attributeFilter:['hidden']});
  window.addEventListener('rb-motion',()=>play(!window.rbPaused));
  controls();select(start)
 }
