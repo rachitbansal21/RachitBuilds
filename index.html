@@ -43,7 +43,7 @@
 @media(max-width:790px){.about-full{width:100%}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:30px}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-lower{grid-template-columns:1fr;gap:0}}
 @media(max-width:540px){.achievement-grid{gap:8px}.achievement-grid>div{padding:14px;min-height:118px}.achievement-grid dd{font-size:29px}.about-grid{grid-template-columns:1fr}.about-card{padding:17px}}
 </style>
-<link rel="stylesheet" href="portfolio.css?v=2"><script defer src="portfolio.js?v=2"></script><script defer src="print.js?v=2"></script></head>
+<link rel="stylesheet" href="portfolio.css?v=3"><script defer src="portfolio.js?v=3"></script><script defer src="print.js?v=3"></script></head>
 <body class="rb-home"><a class="rb-skip" href="#main-content">Skip to content</a>
 <header><a href="./" class="brand" aria-label="RachitBuilds home"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#models">CAD lab</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Feedback</a><a class="gh" href="https://github.com/rachitbansal21/RachitBuilds">GitHub ↗</a></nav></header>
 <main id="top"><div class="container" id="main-content">
@@ -59,8 +59,8 @@
 <a href="#about"><strong>About me</strong><span>My workbench, school and plans for mechanical engineering.</span></a>
 </nav>
 <section class="section work" id="projects"><div class="section-head"><h2>Projects</h2><div class="tabs" role="group" aria-label="Filter projects"><button class="tab active" data-filter="All">All</button><button class="tab" data-filter="3D Modeling">3D design</button><button class="tab" data-filter="Arduino">Arduino</button></div></div><div class="gallery" id="gallery"></div>
- <article class="rb-team" id="vex"><div><h3>VEX IQ Robotics</h3><p>From sixth through eighth grade, I captained my team at more than ten competitions. We qualified for the state championship.</p><a class="textlink" href="#experience">More about my experience</a></div>
- <dl><div><dt>Role</dt><dd>Team captain</dd></div><div><dt>Platform</dt><dd>VEX IQ</dd></div><div><dt>Duration</dt><dd>Three seasons</dd></div><div><dt>Result</dt><dd>State qualifier</dd></div></dl></article>
+ <article class="rb-team" id="vex"><div><h3>VEX IQ Robotics</h3><p>From sixth through eighth grade, I was team captain and competed in more than ten events. We qualified for the state championship.</p><a class="textlink" href="#experience">More about my experience</a></div>
+ <dl><div><dt>Role</dt><dd>Team captain</dd></div><div><dt>Platform</dt><dd>VEX IQ</dd></div><div><dt>Duration</dt><dd>Three years</dd></div><div><dt>Result</dt><dd>State qualifier</dd></div></dl></article>
  </section>
  <section class="section rb-story" id="process"><div><h2>Inside CandyBot</h2>
  <div class="rb-steps" role="group" aria-label="CandyBot build stages">
@@ -68,7 +68,8 @@
  <button aria-pressed="false"><strong>Print the wheel</strong><span>I adjusted the clearances so the candy could move through the printed dispenser without getting stuck.</span></button>
  <button aria-pressed="false"><strong>Listen for the clink</strong><span>After trying three other sensors, I used sound to trigger the motor. The wheel advances one pocket to release a serving.</span></button></div>
  <div class="rb-links"><a href="candybot/#lab">Run the simulator</a><a href="candybot/#downloads">Get the CAD files</a></div></div>
- <figure><img src="candybot/assets/coin-clean.jpg" loading="lazy" alt="Printed coin holder and its sound sensor"><video controls hidden muted playsinline preload="none" src="candybot/assets/demo.mp4" poster="candybot/assets/candybot-clean.jpg"></video><figcaption>Coin holder and sound sensor</figcaption></figure>
+ <figure><div data-story-print hidden></div><img src="candybot/assets/coin-clean.jpg" loading="lazy" alt="Printed coin holder and its sound sensor"><video controls hidden muted playsinline preload="none" src="candybot/assets/demo.mp4" poster="candybot/assets/candybot-clean.jpg"></video><figcaption>Coin holder and sound sensor</figcaption>
+ <div class="rb-media-buttons" role="group" aria-label="Build stage view"><button type="button" data-stage-view="drawing" aria-pressed="false">Drawing</button><button type="button" data-stage-view="print" aria-pressed="false">Print</button><button type="button" data-stage-view="photo" aria-pressed="true">Photo</button></div></figure>
  </section>
  <section class="section rb-gear" id="gears-lab"><div><h2>Gear bench</h2><p>Drag either gear to turn the pair. Change the tooth count and see how fast the second gear spins.</p></div><div class="gearbench">
 <canvas id="gears" tabindex="0" aria-label="Turn the gears by dragging or pressing the left and right arrows. Space toggles motion."></canvas>

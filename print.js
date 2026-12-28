@@ -7,12 +7,13 @@ const entries=[
  ['Coin holder','candybot/','coin','candybot/assets/coin-clean.jpg'],
  ['Dad frame','frames/','dad','frames/assets/dad.jpg']
 ];
-let candy;
+let candy;const cache=new Map();
 async function geometry(key){
  if(key==='coin'||key==='dispenser'){
   candy ||= fetch(new URL('candybot/geometry.json',base)).then(r=>r.json());
   return (await candy).filter(p=>p.assembly===key).map(p=>({...p,color:p.name.includes('wheel')||p.name.includes('slider')?'#ff6a21':p.color}));
  }
+ if(cache.has(key))return cache.get(key);
  const d=new DataView(await (await fetch(new URL('frames/models/'+key+'.mesh',base))).arrayBuffer());
  let offset=0;
  function read(type,n){const a=d[type](offset,true);offset+=n;return a}
@@ -23,7 +24,7 @@ async function geometry(key){
   const triangles=Array.from({length:t},()=>Array.from({length:3},()=>read('getUint16',2)));
   a.push({vertices,triangles,color:k?'#e74429':'#353c46'});
  }
- return a
+ cache.set(key,a);return a
 }
 function renderer(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
@@ -129,7 +130,7 @@ function mount(root){
   frame=0;if(!playing||!visible||!ready)return;
   const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
   progress=Math.min(1,Math.floor(elapsed/43)/100);
-  angle+=dt*(progress<1?.00012:.00031);
+  angle+=dt*(progress<1?.00012:.00014);
   paint();
   if(elapsed>10200){select(ids[(ids.indexOf(idx)+1)%ids.length]);return}
   schedule()
@@ -137,7 +138,7 @@ function mount(root){
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
   idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?0:1;angle=-.58;pitch=.29;last=0;
-  const [label,url,key,src]=entries[i];name.textContent=label;name.href=new URL(url,base);
+  const [label,url,key,src]=entries[i];name.textContent=label;name.href=root.dataset.only?(key==='mom'||key==='dad'?'#cad':'#lab'):new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
   value.textContent='Loading CAD…';
@@ -149,8 +150,8 @@ function mount(root){
  run.onclick=()=>{if(!playing&&progress===1)elapsed=4300;play(!playing)};
  replay.onclick=()=>{progress=elapsed=0;paint();play(true)};
  slider.oninput=()=>{play(false);progress=+slider.value/100;elapsed=progress*4300;paint()};
- canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);play(false)};
- canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];paint()};
+ canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!drag)return;if(playing)play(false);angle+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];paint()};
  canvas.onlostpointercapture=()=>drag=null;
  canvas.onkeydown=e=>{if(e.key===' '){e.preventDefault();run.click()}if(e.key.startsWith('Arrow')){e.preventDefault();play(false);angle+=e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));paint()}};
  new ResizeObserver(paint).observe(canvas);
@@ -158,5 +159,40 @@ function mount(root){
  window.addEventListener('rb-motion',()=>play(!window.rbPaused));
  controls();select(start)
 }
-document.querySelectorAll('[data-print]').forEach(mount)
+document.querySelectorAll('[data-print]').forEach(mount);
+const story=document.querySelector('.rb-story');
+if(story){
+ const view=story.querySelector('[data-story-print]'),img=story.querySelector('img'),cap=story.querySelector('figcaption'),tools=story.querySelector('.rb-media-buttons');
+ const canvas=document.createElement('canvas');canvas.setAttribute('role','img');view.append(canvas);
+ let index=0,engine,token=0,raf=0,step=0;
+ const active=()=>Array.from(story.querySelectorAll('.rb-steps button')).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ function selectView(mode){
+  const n=++token;cancelAnimationFrame(raf);
+  index=active();
+  tools.hidden=index===2;view.hidden=index===2||mode==='photo';img.hidden=index===2||mode!=='photo';
+  for(const b of tools.children)b.setAttribute('aria-pressed',String(b.dataset.stageView===mode));
+  if(index===2)return;
+  if(mode==='photo'){cap.textContent=img.alt;return}
+  const label=index===0?'Coin holder':'Dispenser';
+  cap.textContent=label+(mode==='drawing'?' · CAD drawing':' · Layer preview');
+  canvas.setAttribute('aria-label',cap.textContent);
+  try{engine ||= renderer(canvas)}catch{tools.hidden=true;selectView('photo');tools.hidden=true;return}
+  geometry(index===0?'coin':'dispenser').then(groups=>{
+   if(token!==n)return;
+   engine.set(groups);step=mode==='drawing'?0:1;
+   if(mode==='drawing'||window.rbPaused){engine.draw(-.54,.25,step);return}
+   let start;
+   function advance(t){
+    if(n!==token)return;
+    start??=t;step=Math.min(1,(t-start)/3400);
+    engine.draw(-.54,.25,step);
+    if(step<1&&!window.rbPaused)raf=requestAnimationFrame(advance)
+   }
+   raf=requestAnimationFrame(advance)
+  }).catch(()=>{if(n===token)selectView('photo')})
+ }
+ new ResizeObserver(()=>{if(engine&&!view.hidden)engine.draw(-.54,.25,step)}).observe(canvas);
+ for(const b of tools.children)b.onclick=()=>selectView(b.dataset.stageView);
+ story.querySelectorAll('.rb-steps button').forEach((b,i)=>b.addEventListener('click',()=>selectView(['drawing','print','photo'][i])));
+}
 })();

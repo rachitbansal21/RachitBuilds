@@ -39,7 +39,7 @@ html{scroll-padding-top:24px}
 .rb-index a:first-child{background:#ff6935}.rb-index a:last-child{background:#24282b;color:white}
 .rb-index a:hover{transform:translateY(-4px)}
 .rb-index strong{font-size:clamp(25px,2.4vw,36px);line-height:1.1;letter-spacing:-.05em}
-.rb-index span{font-size:16px;line-height:1.4;max-width:31ch}
+.rb-index span{font-weight:400;font-size:16px;line-height:1.4;max-width:31ch}
 .rb-home .section{padding-bottom:60px}
 .rb-home .section-head{flex-wrap:wrap}
 .rb-home .gallery{row-gap:34px}
@@ -109,7 +109,7 @@ html{scroll-padding-top:24px}
 }
 @media(max-width:640px){
  .rb-home header{height:auto;display:flex;flex-wrap:wrap;padding:15px 0;gap:12px 20px}
- .rb-home header nav{width:100%;justify-content:space-between;gap:8px}.rb-home nav a{font-size:14px;padding:4px 0}
+ .rb-home header nav{width:100%;justify-content:space-between;gap:8px}.rb-home header nav a{font-size:14px;padding:4px 0}
  .rb-home .welcome h1{font-size:14vw}.rb-actions a{font-size:15px;padding:10px 14px}
  .print-stage canvas,.print-stage img{aspect-ratio:1.06}.print-info{top:12px;left:13px}.print-info a{font-size:14px}.print-info span{font-size:12px}.print-value{top:12px;right:12px}
  .print-options{display:grid;grid-template-columns:1fr 1fr}.print-options button{font-size:14px}
@@ -126,3 +126,19 @@ html.rb-still{scroll-behavior:auto}.rb-still *{transition:none!important}
  .rb-home>*:not(.rb-resume){display:none!important}.rb-home .rb-resume{display:block;color:#111;background:white;font:11pt/1.45 Arial,sans-serif}
  .rb-resume h1{font-size:30pt;letter-spacing:-1pt}.rb-resume h2{font-size:16pt;letter-spacing:-.5pt;margin:18pt 0 6pt}.rb-resume p{margin-bottom:7pt}
 }
+
+.rb-story [data-story-print] canvas{width:100%;aspect-ratio:4/3;display:block;background:var(--rb-paper);border-radius:8px}
+.rb-story .rb-links{margin-top:16px}
+.rb-home .rb-index a{overflow-wrap:anywhere}
+.rb-home .rb-index span{font-weight:400}
+.rb-home .about .rb-story p{font-size:16px}
+@media(max-width:640px){
+ .rb-home .rb-index a{padding:16px}
+ .print-stage{padding-top:30px}
+ .print-info{top:10px;max-width:75%}
+ .print-info span{font-size:12px}
+ .rb-home .intro .welcome h1{letter-spacing:-.078em}
+ .rb-home header nav{flex-wrap:wrap}
+ .rb-home .gear-controls{flex-wrap:wrap}
+}
+@media(max-width:365px){.rb-home .rb-index a{flex-direction:column;align-items:start;gap:5px}.rb-home header nav a{font-size:13px}}
