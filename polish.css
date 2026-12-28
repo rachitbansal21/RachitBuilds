@@ -61,3 +61,13 @@ img,video,canvas,svg{max-width:100%}
 @media(max-width:790px){html{scrollbar-gutter:auto}.rb-home .intro .welcome h1{font-size:clamp(3rem,12.5vw,6.5rem);text-wrap:initial}.rb-home header{height:auto;flex-wrap:wrap;padding-block:15px;gap:12px}.rb-home header nav{width:100%;gap:14px}.rb-project .hero h1{font-size:clamp(42px,10vw,70px)}}
 @media(max-width:650px){.rb-project header{flex-wrap:wrap;gap:12px}.rb-project header nav{gap:12px}.rb-home header nav{justify-content:flex-start;gap:10px 16px}.rb-home header nav a{font-size:14px}.rb-home .gear-controls{font-size:13px}.rb-home .card-actions{gap:12px}.rb-media-buttons,.print-options{gap:7px}.print-info span{font-size:13px}.print-info{max-width:65%}.rb-feedback{padding:16px}.rb-project .download{min-width:0;overflow-wrap:anywhere}.rb-project .download b{white-space:normal}.rb-project .lab .control,.rb-project .lab .btn{font-size:13px}.view-label{font-size:13px}.rb-project .hero h1{letter-spacing:-.06em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:not(.rb-still) :is(button,.enter,.enter span,.btn,.textlink,.rb-links a,header nav a,.download,.next-project,.project-image img){transition:translate .23s cubic-bezier(.2,.8,.2,1),scale .24s ease,box-shadow .24s ease,background-color .2s,color .2s}
+ html:not(.rb-still) :is(button:enabled,.enter,.btn,.textlink,.rb-links a,header nav a,.download,.next-project):hover{translate:0 -3px}
+ html:not(.rb-still) :is(.enter,.btn.primary):hover{scale:1.035;box-shadow:0 9px 22px #181a1c30}
+ html:not(.rb-still) .enter:hover{background:var(--accent);box-shadow:0 10px 26px #b4350838}
+ .enter:hover span{color:white;translate:3px -2px}
+ html:not(.rb-still) .project-image:hover img{scale:1.045}
+ html:not(.rb-still) .print-options button:hover:before{transform:scale(1.6);background:var(--orange)}
+ html:not(.rb-still) :is(button:enabled,.enter,.btn):active{translate:0 0;scale:.98}
+}

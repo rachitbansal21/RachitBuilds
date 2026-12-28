@@ -105,7 +105,7 @@ function renderer(canvas){
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
-  if(level<1){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
+  if(level<1&&!canvas.closest('[data-showcase]')){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
  }
  return {set,draw}
 }
@@ -114,16 +114,22 @@ function mount(root){
  root.innerHTML=`<div class="print-stage"><canvas tabindex="0" aria-label="3D print preview. Drag or use arrow keys to rotate."></canvas><img hidden alt=""><div class="print-info"><a></a><span>Drag to rotate</span></div><div class="print-value"></div></div>
  <div class="print-bar"><button class="print-run" type="button"></button><input type="range" min="0" max="100" value="0" aria-label="Print progress"><button type="button" class="print-replay">Replay</button></div>
  <div class="print-options" role="group" aria-label="Select a CAD model"></div>`;
+ const showcase=root.hasAttribute('data-showcase');
+ if(showcase){
+  q('.print-value').hidden=true;q('input').hidden=true;q('.print-replay').hidden=true;
+  q('.print-info span').textContent='';
+  root.append(q('.print-info'));
+ }
  const canvas=q('canvas'),slider=q('input'),run=q('.print-run'),replay=q('.print-replay'),value=q('.print-value'),name=q('a'),photo=q('img');
  let viewer,idx=start,progress=0,angle=-.58,pitch=.29,playing=!window.rbPaused,visible=false,ready=false,elapsed=0,last=0,frame=0,serial=0,drag=null;
  try{viewer=renderer(canvas)}catch{}
- function controls(){run.textContent=playing?'Pause':'Play';run.setAttribute('aria-label',playing?'Pause print':'Play print')}
+ function controls(){run.textContent=showcase?(playing?'Ⅱ':'▶'):(playing?'Pause':'Play');run.setAttribute('aria-label',playing?'Pause print':'Play print')}
  function paint(){
   const per=Math.round(progress*100);
   slider.value=per;value.textContent=ready?per+'%':'Loading CAD…';
   slider.style.setProperty('--amount',per+'%');
   if(ready&&viewer)viewer.draw(angle,pitch,progress);
-  if(!viewer)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
+  if(!viewer&&!showcase)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
  }
  function schedule(){if(!frame&&playing&&ready&&visible&&!root.hidden)frame=requestAnimationFrame(tick)}
  function tick(t){
@@ -137,7 +143,7 @@ function mount(root){
  }
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
-  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?0:1;angle=-.58;pitch=.29;last=0;
+  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(showcase ? .08 : 0):1;angle=-.58;pitch=.29;last=0;if(showcase&&playing)elapsed=344;
   const [label,url,key,src]=entries[i];name.textContent=label;name.href=root.dataset.only?(key==='mom'||key==='dad'?'#cad':'#lab'):new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
@@ -146,7 +152,7 @@ function mount(root){
   if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='3D unavailable · photo'}
   ready=true;paint();schedule()
  }
- for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=entries[i][0];b.dataset.id=i;b.onclick=()=>{play(!window.rbPaused);select(i)};q('.print-options').append(b)}
+ for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=entries[i][0];b.title=entries[i][0];b.dataset.id=i;b.onclick=()=>{play(!window.rbPaused);select(i)};q('.print-options').append(b)}
  run.onclick=()=>{if(!playing&&progress===1)elapsed=4300;play(!playing)};
  replay.onclick=()=>{progress=elapsed=0;paint();play(true)};
  slider.oninput=()=>{play(false);progress=+slider.value/100;elapsed=progress*4300;paint()};

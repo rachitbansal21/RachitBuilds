@@ -1,0 +1,66 @@
+@media screen{
+.rb-home[data-page=home] :is(#main-content>.section,.footer),.rb-home #main-content>[hidden]{display:none!important}
+.rb-home[data-page=home] {--page:min(90%,1600px)}
+.rb-home[data-page=home] header{border:0}
+.rb-home header nav a[aria-current]{color:var(--accent);box-shadow:0 2px var(--orange)}
+.rb-home .trail{margin-top:24px;gap:24px}
+.rb-home .launch{display:grid;position:relative;min-height:calc(100svh - 76px);grid-template-columns:32% 36% 32%;grid-template-rows:1fr auto;align-items:center;padding-bottom:clamp(24px,5svh,64px);isolation:isolate}
+.launch h1{grid-area:1/1/2/-1;display:flex;justify-content:space-between;align-items:center;font-size:min(10.7vw,190px);letter-spacing:-.084em;line-height:1;pointer-events:none}
+.launch h1>span:last-child{margin:0;color:var(--text)}
+.launch .period{color:var(--orange);margin:0}
+.launch [data-showcase]{grid-area:1/2/3/3;align-self:stretch;display:grid;grid-template-columns:calc(50% + 47px) 1fr;grid-template-rows:1fr auto auto;justify-content:stretch;align-items:center;position:relative;aspect-ratio:auto}
+.launch .print-stage{grid-area:1/1/2/3;position:absolute;inset:0 -9%;padding:0;background:none;overflow:visible}
+.launch .print-stage canvas,.launch .print-stage img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+.launch .print-stage:after{bottom:26%;background:radial-gradient(ellipse,#181a1c16,transparent 70%)}
+.launch .print-info{grid-area:2/1/3/3;position:static;max-width:none;text-align:center;display:block}
+.launch .print-info a{font-size:16px;letter-spacing:-.025em}
+.launch .print-info span:not(:empty){display:block}
+.launch .print-options{grid-area:3/1;justify-content:end;gap:0;margin:5px 0 0}
+.launch .print-options button{display:grid;place-items:center;font-size:0;width:32px;height:34px;padding:0;background:transparent}
+.launch .print-options button:before{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#777;transition:transform .22s,background-color .22s}
+.launch .print-options button[aria-pressed=true]:before{background:var(--accent);transform:scale(1.45)}
+.launch .print-bar{grid-area:3/2;margin:5px 0 0}
+.launch .print-run{min-width:34px;height:34px;padding:0;font-size:15px;font-weight:800}
+.launch .hello{grid-area:2/1;align-self:end}
+.launch h2{font-size:clamp(24px,2.1vw,36px);letter-spacing:-.05em;margin-bottom:9px}
+.launch p{font-size:clamp(16px,1.24vw,21px);line-height:1.4;max-width:33ch;color:var(--muted);letter-spacing:-.02em}
+.enter{grid-area:2/3;place-self:end;display:inline-flex;align-items:center;gap:22px;background:var(--text);color:white;border-radius:100px;font-weight:650;padding:14px 22px;white-space:nowrap}
+.enter span{font-size:22px;line-height:1;color:#ff8858}
+@media(max-width:950px){
+.rb-home header{height:auto;flex-wrap:wrap;gap:14px;padding-block:16px}
+.rb-home header nav{gap:14px}
+.rb-home header nav .gh{padding-left:12px}
+.launch .enter{gap:10px;padding:13px 16px}
+}
+@media(max-width:790px){
+.rb-home .launch{min-height:calc(100svh - 120px);grid-template-columns:100%;grid-template-rows:auto minmax(290px,1fr) auto auto;gap:16px;padding:24px 0;text-align:center}
+.launch h1{grid-area:1/1;justify-content:center;gap:.12em;font-size:14vw}
+.launch [data-showcase]{grid-area:2/1;justify-self:center;width:min(100%,470px)}
+.launch .print-stage{inset:0}
+.launch .hello{grid-area:3/1}.launch p{margin:auto}
+.launch .enter{grid-area:4/1;justify-self:center}
+.rb-home header nav{justify-content:space-between;width:100%;gap:8px}
+.rb-home header nav .gh{display:none}
+.rb-home header nav a{font-size:clamp(13px,3.5vw,16px);letter-spacing:-.035em}
+}
+@media(max-width:365px){.rb-home header nav{justify-content:center;gap:6px 14px}}
+@media(prefers-reduced-motion:no-preference){
+html:not(.rb-still) .rb-home #main-content>.section:not([hidden]),html:not(.rb-still) .launch:not([hidden]){animation:arrive .38s ease-out both}
+@keyframes arrive{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+}
+}
+/* A staggered wordmark and orange print accent give the opening its own identity. */
+@media screen and (min-width:791px){
+ .launch h1>span:first-child{transform:translateY(-.24em)}
+ .launch h1>span:last-child{transform:translateY(.24em)}
+ .launch [data-showcase]{min-width:0}
+ .launch .print-stage{inset-inline:-3%}
+}
+@media screen{
+ .launch .print-info a{display:inline-block;border-bottom:2px solid var(--orange);padding:3px 0}
+ .launch .print-options button[aria-pressed=true]{background:transparent}
+ .launch .print-run{border-radius:50%;border:1px solid var(--line);background:var(--bg)}
+ .launch .print-run:hover{border-color:var(--accent);color:var(--accent)}
+ .launch .print-options{flex-wrap:nowrap}
+ .launch .print-info{min-height:30px}
+}
