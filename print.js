@@ -1,0 +1,162 @@
+// CAD print preview. Dimensions are normalized for display; this is not a slicer.
+(()=>{
+const base=new URL('.',document.currentScript.src);
+const entries=[
+ ['CandyBot dispenser','candybot/','dispenser','candybot/assets/dispenser-clean.jpg'],
+ ['Mom frame','frames/','mom','frames/assets/mom.jpg'],
+ ['Coin holder','candybot/','coin','candybot/assets/coin-clean.jpg'],
+ ['Dad frame','frames/','dad','frames/assets/dad.jpg']
+];
+let candy;
+async function geometry(key){
+ if(key==='coin'||key==='dispenser'){
+  candy ||= fetch(new URL('candybot/geometry.json',base)).then(r=>r.json());
+  return (await candy).filter(p=>p.assembly===key).map(p=>({...p,color:p.name.includes('wheel')||p.name.includes('slider')?'#ff6a21':p.color}));
+ }
+ const d=new DataView(await (await fetch(new URL('frames/models/'+key+'.mesh',base))).arrayBuffer());
+ let offset=0;
+ function read(type,n){const a=d[type](offset,true);offset+=n;return a}
+ const groups=read('getUint32',4),a=[];
+ for(let k=0;k<groups;k++){
+  const v=read('getUint32',4),t=read('getUint32',4);
+  const vertices=Array.from({length:v},()=>Array.from({length:3},()=>read('getInt16',2)/100));
+  const triangles=Array.from({length:t},()=>Array.from({length:3},()=>read('getUint16',2)));
+  a.push({vertices,triangles,color:k?'#e74429':'#353c46'});
+ }
+ return a
+}
+function renderer(canvas){
+ const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
+ if(!gl)throw Error('WebGL unavailable');
+ const program=gl.createProgram();
+ function add(type,s){const sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}
+ add(gl.VERTEX_SHADER,`attribute vec3 pos,norm,rgb;
+ uniform vec2 turn,tilt,fit;
+ varying vec3 N,C;
+ varying float h;
+ vec3 orbit(vec3 v){
+ float x=v.x*turn.x-v.y*turn.y;
+ float y=v.x*turn.y+v.y*turn.x;
+ return vec3(x,v.z*tilt.x+y*tilt.y,-y*tilt.x+v.z*tilt.y);
+ }
+ void main(){
+ vec3 p=orbit(pos);
+ gl_Position=vec4(p.xy*fit+vec2(0.,.025),-p.z*.43,1.);
+ N=orbit(norm); C=rgb;h=pos.z;
+ }`);
+ add(gl.FRAGMENT_SHADER,`precision highp float;
+ varying vec3 N,C;varying float h;uniform float level,pass;
+ void main(){
+ if(pass>1.5){gl_FragColor=vec4(.20,.25,.30,.23);return;}
+ if(pass>.5){if(h<=level)discard;gl_FragColor=vec4(.16,.21,.25,.44);return;}
+ if(h>level)discard;
+ vec3 n=normalize(N);if(n.z<0.)n=-n;
+ float light=.52+.52*max(0.,dot(n,normalize(vec3(-.46,.7,.78))))+.12*max(0.,dot(n,normalize(vec3(.9,.2,-.1))));
+ float shine=pow(max(0.,dot(n,normalize(vec3(-.25,.38,1.)))),20.);
+ vec3 col=C*light+vec3(.03+.16*shine);
+ col*=1.-.054*smoothstep(.65,1.,fract(h*76.));
+ if(level-h<.016&&level<1.)col=vec3(1.,.29,.035);
+ gl_FragColor=vec4(col,1.);
+ }`);
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const u=Object.fromEntries(['level','turn','tilt','fit','pass'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ ['pos','norm','rgb'].forEach((k,i)=>{const a=gl.getAttribLocation(program,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
+ let count,edges,grid,height,scale;
+ function set(groups){
+  const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
+  for(const g of groups)for(const p of g.vertices)p.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)});
+  scale=2/Math.max(...hi.map((x,i)=>x-lo[i]));height=(hi[2]-lo[2])*scale;
+  const data=[],lines=[],zero=[0,0,0];
+  for(const g of groups){
+   const pts=g.vertices.map(p=>p.map((x,i)=>(x-(hi[i]+lo[i])/2)*scale));
+   const col=g.color.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+   const seen=new Map();
+   for(const ids of g.triangles){
+    const [a,b,c]=ids.map(i=>pts[i]),v=b.map((x,i)=>x-a[i]),w=c.map((x,i)=>x-a[i]);
+    const n=[v[1]*w[2]-v[2]*w[1],v[2]*w[0]-v[0]*w[2],v[0]*w[1]-v[1]*w[0]],len=Math.hypot(...n);
+    if(!len)continue;
+    const normal=n.map(x=>x/len);
+    for(const p of [a,b,c])data.push(...p,...normal,...col);
+    for(let j=0;j<3;j++){
+     let x=ids[j],y=ids[(j+1)%3],k=Math.min(x,y)*65536+Math.max(x,y);
+     const prev=seen.get(k);
+     if(!prev)seen.set(k,{x,y,normal});
+     else if(prev.normal){if(Math.abs(prev.normal.reduce((s,e,i)=>s+e*normal[i],0))>.984)seen.delete(k);else prev.normal=null}
+    }
+   }
+   for(const {x,y} of seen.values())lines.push(...pts[x],...zero,...zero,...pts[y],...zero,...zero);
+  }
+  count=data.length/9;edges=lines.length/9;
+  const plate=[],r=.91,z=-height/2-.018;
+  for(let i=-8;i<=8;i++){let t=r*i/8;for(const p of [[-r,t,z],[r,t,z],[t,-r,z],[t,r,z]])plate.push(...p,...zero,...zero)}
+  grid=plate.length/9;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data.concat(lines,plate)),gl.STATIC_DRAW)
+ }
+ function draw(angle,pitch,level){
+  if(!count)return;
+  const d=Math.min(2,devicePixelRatio||1),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
+  if(!w||!h)return;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  let s=Math.min(h*.385,w*.35);
+  gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
+  gl.uniform2f(u.fit,2*s/w,2*s/h);gl.uniform1f(u.level,level>=1?2:(level-.5)*height);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
+  gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
+  if(level<1){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
+ }
+ return {set,draw}
+}
+function mount(root){
+ const q=s=>root.querySelector(s),start=Number(root.dataset.print)||0,ids=root.dataset.only?root.dataset.only.split(',').map(Number):[0,1,2,3];
+ root.innerHTML=`<div class="print-stage"><canvas tabindex="0" aria-label="3D print preview. Drag or use arrow keys to rotate."></canvas><img hidden alt=""><div class="print-info"><a></a><span>Drag to rotate</span></div><div class="print-value"></div></div>
+ <div class="print-bar"><button class="print-run" type="button"></button><input type="range" min="0" max="100" value="0" aria-label="Print progress"><button type="button" class="print-replay">Replay</button></div>
+ <div class="print-options" role="group" aria-label="Select a CAD model"></div>`;
+ const canvas=q('canvas'),slider=q('input'),run=q('.print-run'),replay=q('.print-replay'),value=q('.print-value'),name=q('a'),photo=q('img');
+ let viewer,idx=start,progress=0,angle=-.58,pitch=.29,playing=!window.rbPaused,visible=false,ready=false,elapsed=0,last=0,frame=0,serial=0,drag=null;
+ try{viewer=renderer(canvas)}catch{}
+ function controls(){run.textContent=playing?'Pause':'Play';run.setAttribute('aria-label',playing?'Pause print':'Play print')}
+ function paint(){
+  const per=Math.round(progress*100);
+  slider.value=per;value.textContent=ready?per+'%':'Loading CAD…';
+  slider.style.setProperty('--amount',per+'%');
+  if(ready&&viewer)viewer.draw(angle,pitch,progress);
+  if(!viewer)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
+ }
+ function schedule(){if(!frame&&playing&&ready&&visible)frame=requestAnimationFrame(tick)}
+ function tick(t){
+  frame=0;if(!playing||!visible||!ready)return;
+  const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
+  progress=Math.min(1,Math.floor(elapsed/43)/100);
+  angle+=dt*(progress<1?.00012:.00031);
+  paint();
+  if(elapsed>10200){select(ids[(ids.indexOf(idx)+1)%ids.length]);return}
+  schedule()
+ }
+ function play(state){playing=state;last=0;controls();schedule()}
+ async function select(i){
+  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?0:1;angle=-.58;pitch=.29;last=0;
+  const [label,url,key,src]=entries[i];name.textContent=label;name.href=new URL(url,base);
+  for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
+  canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
+  value.textContent='Loading CAD…';
+  if(viewer)try{const groups=await geometry(key);if(ticket!==serial)return;viewer.set(groups)}catch{viewer=null}
+  if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='Photo preview'}
+  ready=true;paint();schedule()
+ }
+ for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=entries[i][0];b.dataset.id=i;b.onclick=()=>{play(!window.rbPaused);select(i)};q('.print-options').append(b)}
+ run.onclick=()=>{if(!playing&&progress===1)elapsed=4300;play(!playing)};
+ replay.onclick=()=>{progress=elapsed=0;paint();play(true)};
+ slider.oninput=()=>{play(false);progress=+slider.value/100;elapsed=progress*4300;paint()};
+ canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);play(false)};
+ canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];paint()};
+ canvas.onlostpointercapture=()=>drag=null;
+ canvas.onkeydown=e=>{if(e.key===' '){e.preventDefault();run.click()}if(e.key.startsWith('Arrow')){e.preventDefault();play(false);angle+=e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));paint()}};
+ new ResizeObserver(paint).observe(canvas);
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;schedule()}).observe(root);
+ window.addEventListener('rb-motion',()=>play(!window.rbPaused));
+ controls();select(start)
+}
+document.querySelectorAll('[data-print]').forEach(mount)
+})();

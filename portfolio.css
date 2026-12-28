@@ -1,0 +1,128 @@
+/* RachitBuilds – portfolio and project navigation */
+:root{--rb-mono:ui-monospace,Consolas,monospace;--rb-paper:#f1efe8}
+html{scroll-padding-top:24px}
+.rb-skip{position:fixed;top:-100px;left:8px;z-index:99;background:white;padding:12px}
+.rb-skip:focus{top:8px}
+.rb-home header{height:76px}
+.rb-home header nav{gap:clamp(15px,2.4vw,36px)}
+.rb-home .intro{grid-template-columns:.88fr 1.12fr;padding:38px 0 46px;gap:4%}
+.rb-home .welcome h1{font-size:clamp(5rem,11vw,9.6rem);letter-spacing:-.086em;line-height:.85;margin:0 0 30px -.05em}
+.rb-home .welcome h1 span{display:block;margin-left:0;color:#ee4d13}
+.rb-home .welcome p{max-width:27ch;font-size:clamp(18px,1.5vw,22px);margin:0 0 30px}
+.rb-actions,.rb-links,.rb-media-buttons,.print-options,.print-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rb-actions a,.rb-button,.rb-media-buttons button,.print-options button,.print-bar button,.rb-links button,.rb-links a{font-size:15px;line-height:1.3;font-weight:600;font-family:inherit;cursor:pointer;color:inherit;text-decoration:none;border:none;background:transparent}
+.rb-actions a,.rb-button{font-weight:600;border:1px solid #aaa9a4;border-radius:6px;padding:12px 20px;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.rb-actions .solid,.rb-button.solid{background:var(--text);color:var(--bg);border-color:var(--text)}
+.rb-button:hover,.rb-actions a:hover{background:var(--accent);color:white;border-color:var(--accent)}
+[data-print]{min-width:0;width:100%;color:var(--text)}
+.print-stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 51%,#fffdf7 0%,#f1efe8 76%);border-radius:12px;overflow:hidden}
+.print-stage:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#343a4428 .8px,transparent 1px) center/18px 18px;mask-image:radial-gradient(ellipse,transparent 23%,black 85%)}
+.print-stage:after{content:"";position:absolute;bottom:5%;left:24%;width:52%;height:14%;background:radial-gradient(ellipse,#46342320,transparent 70%);z-index:-1}
+.print-stage canvas,.print-stage img,.hero-image .print-stage img{aspect-ratio:1.28;width:100%;height:auto;display:block;object-fit:contain;background:none}
+.print-stage canvas{cursor:grab;touch-action:pan-y}
+.print-stage canvas:active{cursor:grabbing}
+.print-stage canvas:focus-visible{outline-offset:-4px}
+.print-stage [hidden],.hero-image [hidden],.rb-media [hidden],.rb-story [hidden],.rb-about-photo[hidden]{display:none!important}
+.print-info,.print-value{position:absolute;top:17px;line-height:1.3}
+.print-info{left:18px;display:grid;gap:3px}.print-info a{font-weight:650;font-size:16px;color:inherit;text-decoration:none}.print-info a:hover{text-decoration:underline}
+.print-info span,.print-value{font:13px var(--rb-mono);color:#525557}.print-value{right:18px;font-size:15px}
+.print-bar{flex-wrap:nowrap;gap:13px;margin-top:12px}
+.print-bar input{flex:1;min-width:45px;padding:0;height:22px;accent-color:var(--orange);margin:0;background:none;cursor:pointer}
+.print-bar button,.print-options button,.rb-media-buttons button{font-size:14px;letter-spacing:-.01em;border:0;background:none;padding:8px 3px;font-weight:550}
+.print-bar button{min-width:55px}.print-options,.rb-media-buttons{gap:5px 8px;margin-top:8px}
+.print-options button,.rb-media-buttons button{border-radius:5px;padding:8px 11px;background:#ebeae4;line-height:1.35}
+.print-options button[aria-pressed=true],.rb-media-buttons button[aria-pressed=true]{background:#232628;color:white}
+.print-options button:hover,.rb-media-buttons button:hover{background:#ffd6c2;color:#222}
+.print-bar button:hover,.rb-links :is(button,a):hover{color:var(--accent)}
+.rb-index{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:48px}
+.rb-index a{display:flex;flex-direction:column;justify-content:space-between;gap:29px;color:var(--text);background:#e7ece9;padding:24px;border-radius:9px;min-width:0;transition:transform .2s}
+.rb-index a:first-child{background:#ff6935}.rb-index a:last-child{background:#24282b;color:white}
+.rb-index a:hover{transform:translateY(-4px)}
+.rb-index strong{font-size:clamp(25px,2.4vw,36px);line-height:1.1;letter-spacing:-.05em}
+.rb-index span{font-size:16px;line-height:1.4;max-width:31ch}
+.rb-home .section{padding-bottom:60px}
+.rb-home .section-head{flex-wrap:wrap}
+.rb-home .gallery{row-gap:34px}
+.rb-home .no-photo{background:#edeee9;border:0;border-radius:8px;padding:24px}
+.rb-home .no-photo .project-body{gap:0 30px}
+.rb-home .no-photo p{max-width:55ch}
+.rb-home .no-photo .card-actions{flex-wrap:wrap}
+.rb-team,.rb-gear,.rb-story,.rb-contact,.rb-experience-head,.rb-next{display:grid;grid-template-columns:1fr 1.2fr;gap:5%;align-items:center}
+.rb-team{margin-top:24px;padding:26px 0 0;border-top:1px solid var(--line)}
+.rb-team p,.rb-gear p,.rb-contact p,.rb-story p,.rb-home .rb-experience-head p{font-size:18px;max-width:45ch;color:var(--muted);margin:14px 0 20px;letter-spacing:-.02em}
+.rb-team h3{margin-top:0}
+.rb-team dl{display:grid;grid-template-columns:1fr 1fr;gap:20px 15px;margin:0}
+.rb-team dt{color:var(--muted);font:14px var(--rb-mono)}
+.rb-team dd{margin:2px 0;font-weight:650}
+.rb-story{align-items:start;grid-template-columns:1fr 1fr}
+.rb-story h2{margin:0 0 25px}
+.rb-steps button{width:100%;display:block;text-align:left;border-top:1px solid var(--line);padding:17px 14px 17px 0}
+.rb-steps button strong{font-size:23px;line-height:1.2;letter-spacing:-.04em}
+.rb-steps button[aria-pressed=true] strong{color:var(--accent)}
+.rb-steps button[aria-pressed=true]{padding-left:18px;box-shadow:inset 4px 0 var(--orange)}
+.rb-steps span{display:block;margin-top:6px;color:var(--muted);font-size:16px}
+.rb-story figure{margin:0;position:sticky;top:40px}
+.rb-story img,.rb-story video,.rb-about-photo img{width:100%;object-fit:contain;aspect-ratio:4/3;border-radius:8px;background:#ebeae4;display:block}
+.rb-story figcaption,.rb-about-photo span{display:block;margin-top:9px;font-size:14px;color:var(--muted)}
+.rb-home .about,.rb-home .experience{display:block}
+.rb-bio{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:start}
+.rb-bio h2{margin-bottom:24px}.rb-about-photo{width:100%;text-align:left;cursor:pointer}
+.rb-home .about-subsection h3{margin-top:0}.rb-home .about-lower{margin-top:0}
+.rb-home .experience .about-subsection{margin-top:28px}
+.rb-home .experience .achievement-grid{margin:26px 0 30px}
+.rb-contact{align-items:start}
+.rb-contact .rb-links{margin:20px 0}
+.rb-links button,.rb-links a{font-size:15px;font-weight:600;padding:5px 0;border-bottom:2px solid var(--orange)}
+.rb-feedback{padding:22px;background:#eeede7;border-radius:9px;display:grid;gap:14px}
+.rb-feedback label{display:grid;gap:6px;font-weight:600}
+.rb-feedback input,.rb-feedback select,.rb-feedback textarea{font-family:inherit;font-size:16px;padding:12px;width:100%;border:1px solid #b7b8ae;border-radius:4px;background:white}
+.rb-feedback small{color:var(--muted);font-size:14px}
+.rb-feedback .rb-button{justify-self:start}
+.rb-home .footer{flex-wrap:wrap}
+.rb-home .footer details{max-width:360px}
+.rb-media{min-width:0;width:100%;margin:0}
+.rb-media figure{margin:0;width:100%}
+.rb-media .hero-image>img,.rb-media video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#eeede7;border-radius:8px}
+.rb-media .print-stage canvas{aspect-ratio:1.36}
+.rb-media-buttons{margin:12px 0}
+.rb-next{margin:22px 0 0;padding:30px 0;border-top:1px solid var(--line)}
+.rb-next a{color:inherit;text-decoration:none}
+.rb-next .next-project{display:flex;gap:18px;align-items:center;justify-content:flex-end}
+.rb-next .next-project img{width:90px;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.next-project small{display:block;color:var(--muted);font:14px var(--rb-mono)}
+.next-project strong{font-size:clamp(23px,3vw,38px);letter-spacing:-.05em}
+.rb-next .next-project:hover strong{color:var(--accent)}
+.rb-home .rb-resume{display:none}
+@media(max-width:980px){
+ .rb-home .intro{grid-template-columns:.85fr 1.15fr}.rb-home .welcome h1{font-size:11vw}.rb-index a{padding:19px}
+ .print-options{gap:5px}.print-options button{font-size:13px;padding:7px}
+ .rb-home .no-photo .project-body{display:block}.rb-home .no-photo .card-actions{margin-top:14px}
+}
+@media(max-width:790px){
+ .rb-home .intro,.rb-gear,.rb-story,.rb-contact,.rb-bio,.rb-team,.rb-experience-head{grid-template-columns:1fr;gap:24px}
+ .rb-home .welcome h1{font-size:clamp(3.3rem,13.8vw,6.5rem);margin-bottom:18px}
+ .rb-home .welcome h1 span{display:inline}.rb-home .welcome p{max-width:38ch;margin-bottom:17px}
+ .rb-home .intro{padding:30px 0}.rb-home .gearbench{width:100%;max-width:550px}
+ .rb-index{gap:8px}.rb-index a{padding:15px;gap:14px}.rb-index span{font-size:15px}
+ .rb-index strong{font-size:23px}.rb-story figure{position:static}
+ .rb-home .section{padding-bottom:42px}.rb-home .rb-experience-head p{margin:0}
+}
+@media(max-width:640px){
+ .rb-home header{height:auto;display:flex;flex-wrap:wrap;padding:15px 0;gap:12px 20px}
+ .rb-home header nav{width:100%;justify-content:space-between;gap:8px}.rb-home nav a{font-size:14px;padding:4px 0}
+ .rb-home .welcome h1{font-size:14vw}.rb-actions a{font-size:15px;padding:10px 14px}
+ .print-stage canvas,.print-stage img{aspect-ratio:1.06}.print-info{top:12px;left:13px}.print-info a{font-size:14px}.print-info span{font-size:12px}.print-value{top:12px;right:12px}
+ .print-options{display:grid;grid-template-columns:1fr 1fr}.print-options button{font-size:14px}
+ .rb-index{grid-template-columns:1fr;padding-bottom:32px}.rb-index a{flex-direction:row;align-items:center;gap:14px;padding:16px}
+ .rb-index strong{font-size:21px;min-width:39%}.rb-index span{font-size:14px}
+ .rb-home .section-head{align-items:start;flex-direction:column}
+ .rb-next{grid-template-columns:1fr;gap:24px}.rb-next .next-project{justify-content:flex-start}
+ .rb-home .footer{align-items:start}
+ .rb-media .print-stage canvas{aspect-ratio:1.12}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html.rb-still{scroll-behavior:auto}.rb-still *{transition:none!important}
+@media print{
+ .rb-home>*:not(.rb-resume){display:none!important}.rb-home .rb-resume{display:block;color:#111;background:white;font:11pt/1.45 Arial,sans-serif}
+ .rb-resume h1{font-size:30pt;letter-spacing:-1pt}.rb-resume h2{font-size:16pt;letter-spacing:-.5pt;margin:18pt 0 6pt}.rb-resume p{margin-bottom:7pt}
+}
