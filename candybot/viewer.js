@@ -3,7 +3,92 @@ const $=id=>document.getElementById(id),canvas=$('cad');
 const gl=canvas.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});
 let parts=[],mode='dispenser',yaw=Math.PI+.32,pitch=.16,zoom=1,wire=false,spin=false,expl=0,wheel=0,slider=0,held=0,count=0,busy=false,moving=false,last=0,dirty=true,drag=null,isolate=false;
 const defaults={dispenser:[Math.PI+.32,.16],coin:[Math.PI+.4,.16]},travel=18;
-function modeSet(m){mode=m;[yaw,pitch]=defaults[m];zoom=1;expl=0;isolate=false;spin=false;$('explode').value=0;$('spin').setAttribute('aria-pressed','false');$('isolate').setAttribute('aria-pressed','false');document.querySelectorAll('.view').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===m)));$('view-label').textContent=({dispenser:'DISPENSER / ORIGINAL STEP',coin:'COIN HOLDER / ORIGINAL STEP'})[m];$('wheel-turn').hidden=m!=='dispenser';$('slider-control').hidden=m!=='coin';$('isolate').hidden=false;dirty=true;update()}
+const machine=$('machine'),pen=machine.getContext('2d');
+let dropping=null,returning=null,sweet=null,pulse=0,detected=false,returned=0;
+const TAU=Math.PI*2,yellow='#ffd138',shade='#b87904',metal='#c3ccd4',black='#191e23',white='#f5f4ef',fire='#ff6e39';
+function box(x,y,w,h,fill,r=2){
+ pen.fillStyle=fill;pen.beginPath();pen.roundRect(x,y,w,h,r);pen.fill()
+}
+function disk(x,y,r,fill){
+ pen.beginPath();pen.arc(x,y,r,0,TAU);pen.fillStyle=fill;pen.fill()
+}
+function path(points,stroke,width=1,fill=null){
+ pen.beginPath();for(const [x,y] of points)pen.lineTo(x,y);
+ if(fill){pen.closePath();pen.fillStyle=fill;pen.fill()}
+ pen.lineWidth=width;pen.strokeStyle=stroke;pen.stroke()
+}
+function label(text,x,y,color=white,size=15){
+ pen.font='bold '+size+'px monospace';pen.textAlign='center';pen.fillStyle=color;pen.fillText(text,x,y)
+}
+function coin(x,y,rotation=0){
+ pen.save();pen.translate(x,y);pen.rotate(rotation);disk(0,0,18,'#6b7888');disk(-1,-2,17,white);disk(-1,-2,15,metal);label('25',-1,3,'#3e4e61',16);pen.restore()
+}
+function ball(x,y){
+ disk(x,y,12,'#9d2a19');disk(x,y-2,11,fire);disk(x-4,y-6,3,'#ffd7b7')
+}
+function cutaway(){
+ const w=machine.clientWidth;if(!w)return;
+ const scale=Math.min(2,devicePixelRatio||1)*w/640;
+ if(machine.width!==Math.round(scale*640)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*430)}
+ pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,640,430);
+ for(let x=10;x<640;x+=20)for(let y=10;y<430;y+=20)box(x,y,1.6,1.6,'#464b52');
+ path([[34,369],[606,369]],'#747a7f');
+ label('QUARTER',121,38);label('CANDY',461,38);
+ // Section through the coin chute, slider, ramp and return tray.
+ box(62,63,119,275,shade);box(62,63,114,269,yellow);
+ box(87,63,66,252,black);
+ box(79,62,82,9,'#d79509');
+ path([[76,254],[174,315],[174,340],[76,279]],shade,2,yellow);
+ box(57,312,123,40,black);box(44,349,140,20,shade);box(44,348,135,15,yellow);
+ box(60,257,14,95,yellow);
+ box(167,319,13,36,yellow);
+ // Sensor board and a pulsing digital lead.
+ const signal=detected&&pulse>0;
+ path([[174,196],[232,196],[232,248],[339,248],[339,216],[378,216]],signal?fire:'#848c97',3);
+ box(164,173,29,48,'#c14835');disk(177,188,9,metal);disk(177,188,5,black);disk(178,208,4,signal?'#fff4c8':'#722519');
+ for(let j=0;j<3;j++){
+  pen.beginPath();pen.arc(165,188,21+j*11,-.55,.55);
+  pen.strokeStyle=pulse>0?(signal?fire:metal):'#5f676f';pen.lineWidth=2;pen.stroke()
+ }
+ label('SOUND',263,150,metal);label(signal?'D7 HIGH':'D7 LOW',283,238,signal?fire:metal);
+ box(46-slider*3.6,226,108,10,'#bdc8cb');
+ box(43-slider*3.6,223,26,16,'#f58750');
+ path([[51,215],[34,215],[40,209]],metal,1.5);path([[34,215],[40,221]],metal,1.5);
+ if(dropping!==null)coin(121,82+125*dropping**2);
+ for(let i=0;i<Math.min(held,5);i++)coin(121,207-i*27);
+ if(held>5)label('×'+held,121,91,white);
+ if(returning!==null){
+  const a=returning;
+  coin(103+Math.min(1,a*1.38)*39-28*Math.max(0,(a-.72)/.28),207+121*a*a,4*a)
+ }
+ if(returned)coin(111,329,.36);
+ label('RETURN '+returned,116,404,metal);
+ // Hopper, eight moving pockets, fixed case and chute.
+ box(424,272,76,81,shade);box(424,268,70,85,yellow);
+ box(434,273,50,78,'#785312');
+ path([[391,60],[531,60],[488,150],[438,150]],shade,4,yellow);
+ path([[407,68],[516,68],[480,135],[446,135]],shade,2,'#73511d');
+ for(const [x,y] of [[462,120],[444,99],[478,96],[461,77],[495,78],[428,78]])ball(x,y);
+ disk(465,213,109,shade);disk(459,208,109,yellow);disk(459,208,97,'#a86b09');
+ pen.save();pen.translate(459,208);pen.rotate(-wheel);
+ for(let i=0;i<8;i++){
+  pen.rotate(Math.PI/4);pen.save();pen.rotate(Math.PI/8);box(-5,-94,10,94,shade);box(-5,-94,8,94,yellow);pen.restore()
+ }
+ disk(0,0,25,'#dc9913');disk(0,0,21,'#faf8f4');disk(0,4,14,black);disk(-5,0,3,white);pen.restore();
+ const step=wheel%(Math.PI/4);
+ for(let i=0;i<5;i++){let a=i*Math.PI/4+step;if(a<Math.PI-.01)ball(459+Math.sin(a)*73,208-Math.cos(a)*73)}
+ box(440,289,38,55,'#84540d');
+ box(398,351,128,18,shade);box(398,349,122,14,yellow);
+ if(sweet!==null)ball(459+26*sweet,278+58*sweet*sweet);
+ else if(count>0)ball(486,337);
+ label('DISPENSED '+count,461,404,metal);
+ box(206,295,158,50,'#101a21',5);box(212,301,146,37,'#155499',2);label($('lcd').textContent,285,325,'#caf1ff',14);
+ label($('angle').textContent,574,103,yellow,17);
+}
+
+function modeSet(m){
+ mode=m;$('cutaway').hidden=m!=='demo';$('cadstage').hidden=m==='demo';
+ [yaw,pitch]=defaults[m]||defaults.dispenser;zoom=1;expl=0;isolate=false;spin=false;$('explode').value=0;$('spin').setAttribute('aria-pressed','false');$('isolate').setAttribute('aria-pressed','false');document.querySelectorAll('.view').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===m)));$('view-label').textContent=!parts.length?'Loading CAD…':({dispenser:'DISPENSER / ORIGINAL STEP',coin:'COIN HOLDER / ORIGINAL STEP'})[m];$('wheel-turn').hidden=m!=='dispenser';$('slider-control').hidden=m!=='coin';$('isolate').hidden=false;dirty=true;update()}
 let program,loc={};
 if(gl){
  const vert=`attribute vec3 position; attribute vec3 normal;
@@ -22,20 +107,91 @@ if(gl){
 function buffer(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b}
 function prep(part){part.rgb=part.color.match(/\w\w/g).map(x=>parseInt(x,16)/255);if(!gl)return part;const pos=[],norm=[],edges=[],en=[];for(const t of part.triangles){const [a,b,c]=t.map(i=>part.vertices[i]),u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;const normal=n.map(x=>x/l);for(const p of [a,b,c]){pos.push(...p);norm.push(...normal)}for(const p of [a,b,b,c,c,a]){edges.push(...p);en.push(...normal)}}part.mesh={pos:buffer(pos),norm:buffer(norm),edges:buffer(edges),en:buffer(en),count:pos.length/3,edgeCount:edges.length/3};return part}
 function attr(name,b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc[name]);gl.vertexAttribPointer(loc[name],3,gl.FLOAT,false,0,0)}
-function draw(){let w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!gl||!w||!h)return;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!parts.length)return;let active=parts.filter(p=>p.assembly===mode&&(!isolate||p.name==='Ferris wheel'||p.name==='Release slider'));let scale=Math.min(w,h)*({dispenser:isolate?1/100:1/217,coin:isolate?1/60:1/165})[mode]*zoom;gl.uniform2f(loc.orbit,Math.cos(yaw),Math.sin(yaw));gl.uniform2f(loc.pitch,Math.cos(pitch),Math.sin(pitch));gl.uniform2f(loc.fit,2*scale/w,2*scale/h);gl.uniform1f(loc.lines,wire?1:0);
+function draw(){if(mode==='demo'){cutaway();return}let w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!gl||!w||!h)return;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!parts.length)return;let active=parts.filter(p=>p.assembly===mode&&(!isolate||p.name==='Ferris wheel'||p.name==='Release slider'));let scale=Math.min(w,h)*({dispenser:isolate?1/100:1/217,coin:isolate?1/60:1/165})[mode]*zoom;gl.uniform2f(loc.orbit,Math.cos(yaw),Math.sin(yaw));gl.uniform2f(loc.pitch,Math.cos(pitch),Math.sin(pitch));gl.uniform2f(loc.fit,2*scale/w,2*scale/h);gl.uniform1f(loc.lines,wire?1:0);
 for(const p of active){const m=p.mesh;let translation=p.explode.map(x=>x*expl);if(p.name==='Release slider'){translation[1]-=slider;if(isolate)translation[2]+=19.665}gl.uniform3fv(loc.shift,translation);gl.uniform3fv(loc.axis,p.axis||[0,0,0]);gl.uniform2f(loc.turn,p.axis?Math.cos(wheel):1,p.axis?Math.sin(wheel):0);gl.uniform3fv(loc.color,p.rgb);attr('position',wire?m.edges:m.pos);attr('normal',wire?m.en:m.norm);gl.drawArrays(wire?gl.LINES:gl.TRIANGLES,0,wire?m.edgeCount:m.count)}}
 function frame(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;if(spin){yaw+=dt*.55;dirty=true}if(dirty){draw();dirty=false}requestAnimationFrame(frame)}
-fetch('geometry.json?v=3').then(r=>{if(!r.ok)throw Error();return r.json()}).then(p=>{if(!gl)throw Error('WebGL unavailable');parts=p.map(prep);modeSet('dispenser')}).catch(()=>{$('view-label').textContent='CAD unavailable; original downloads remain available.'});
-new ResizeObserver(()=>{dirty=true}).observe(canvas);requestAnimationFrame(frame);
+fetch('geometry.json?v=3').then(r=>{if(!r.ok)throw Error();return r.json()}).then(p=>{if(!gl)throw Error('WebGL unavailable');parts=p.map(prep);modeSet(mode)}).catch(()=>{modeSet('demo');document.querySelectorAll('.view:not([data-view="demo"])').forEach(b=>b.disabled=true);$('sim-log').textContent='3D viewing is unavailable in this browser. You can still run the simulation.'});
+new ResizeObserver(()=>{dirty=true}).observe(canvas);new ResizeObserver(()=>dirty=true).observe(machine);requestAnimationFrame(frame);
 document.querySelectorAll('.view').forEach(b=>b.onclick=()=>modeSet(b.dataset.view));
 $('spin').onclick=()=>{spin=!spin;$('spin').setAttribute('aria-pressed',String(spin))};$('wire').onclick=()=>{wire=!wire;$('wire').setAttribute('aria-pressed',String(wire));dirty=true};$('explode').oninput=e=>{expl=+e.target.value/100;dirty=true};$('isolate').onclick=()=>{isolate=!isolate;$('isolate').setAttribute('aria-pressed',String(isolate));dirty=true};$('reset-view').onclick=()=>{modeSet(mode);wire=false;$('wire').setAttribute('aria-pressed','false')};
-canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);spin=false;$('spin').setAttribute('aria-pressed','false')};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.012));drag=[e.clientX,e.clientY];dirty=true}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));dirty=true},{passive:false});canvas.onkeydown=e=>{let keys={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=Math.max(-1.5,pitch-.15),ArrowDown:()=>pitch=Math.min(1.5,pitch+.15),'+':()=>zoom=Math.min(3,zoom*1.1),'-':()=>zoom=Math.max(.45,zoom/1.1)};if(keys[e.key]){e.preventDefault();keys[e.key]();dirty=true}};
-function animate(ms,cb){return new Promise(resolve=>{let start=performance.now();function step(t){let a=Math.min(1,(t-start)/ms);cb(a);dirty=true;if(a<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})}
-function update(){const pct=Math.round(slider/travel*100);$('coins').textContent=held;$('count').textContent=count;$('angle').textContent=((Math.round(wheel*180/Math.PI)%360)+360)%360+'°';$('insert').disabled=busy||moving||pct>0;$('noise').disabled=busy||moving;$('release').disabled=busy||moving;$('wheel-turn').disabled=busy||moving;$('slider-range').disabled=busy||moving;$('slider-range').value=pct;$('slider-percent').textContent=pct+'%';$('release').textContent=pct>50?'Push release slider in':'Pull release slider out'}
-async function moveWheel(){let start=wheel;await animate(750,a=>{wheel=start+a*Math.PI/4;update()})}
-$('wheel-turn').onclick=async()=>{if(busy||moving)return;moving=true;spin=false;$('spin').setAttribute('aria-pressed','false');update();await moveWheel();moving=false;update();$('sim-log').textContent='Wheel preview: the inner Ferris wheel moved 45°; the surrounding housing stayed still.'};
-async function dispense(coin){if(busy||moving)return;busy=true;if(coin)held++;$('pin').textContent='HIGH';$('lcd').textContent='Enjoy your candy';$('sim-log').textContent=coin?'Quarter clink detected. Rotating the inner wheel.':'False trigger: loud sound detected without a quarter.';modeSet('dispenser');update();await moveWheel();count++;update();$('pin').textContent='LOW';await new Promise(r=>setTimeout(r,1000));$('lcd').textContent='Insert quarter:';$('sim-log').textContent=coin?'One dispensing cycle complete. Pull the slider to retrieve the quarter.':'Dispensing cycle complete even though no coin was inserted.';busy=false;update()}
-function setSlider(value){slider=value;if(slider>=travel-.05&&held){held=0;$('sim-log').textContent='Quarter(s) released into the bottom tray. No Arduino signal.'}dirty=true;update()}
-$('slider-range').oninput=e=>{if(busy||moving)return;setSlider(+e.target.value/100*travel);$('sim-log').textContent=slider>=travel-.05?'Release slider open: coins can leave the holder.':slider<=.05?'Release slider closed: ready to hold a quarter.':'Moving the mechanical release slider; no electrical signal.'};
-$('insert').onclick=()=>dispense(true);$('noise').onclick=()=>dispense(false);$('release').onclick=async()=>{if(busy||moving)return;moving=true;modeSet('coin');let from=slider,to=slider>travel/2?0:travel;update();$('sim-log').textContent=to?'Pulling the mechanical release slider out.':'Pushing the mechanical release slider in.';await animate(650,a=>setSlider(from+(to-from)*a));moving=false;$('sim-log').textContent=to?'Release slider is open: coins can enter the bottom tray.':'Release slider is closed, ready to hold a quarter.';update()};update();
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);spin=false;$('spin').setAttribute('aria-pressed','false')};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.012));drag=[e.clientX,e.clientY];dirty=true}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{if(document.activeElement!==canvas)return;e.preventDefault();zoom=Math.max(.45,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));dirty=true},{passive:false});canvas.onkeydown=e=>{let keys={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=Math.max(-1.5,pitch-.15),ArrowDown:()=>pitch=Math.min(1.5,pitch+.15),'+':()=>zoom=Math.min(3,zoom*1.1),'-':()=>zoom=Math.max(.45,zoom/1.1)};if(keys[e.key]){e.preventDefault();keys[e.key]();dirty=true}};
+function animate(ms,cb){
+ return new Promise(resolve=>{let start=performance.now();
+ function step(t){const a=Math.max(0,Math.min(1,(t-start)/ms));cb(a);dirty=true;if(a<1)requestAnimationFrame(step);else resolve()}
+ requestAnimationFrame(step)})
+}
+function update(){
+ const pct=Math.round(slider/travel*100),locked=busy||moving;
+ $('coins').textContent=held;$('count').textContent=count;
+ $('angle').textContent=((Math.round(wheel*180/Math.PI)%360)+360)%360+'°';
+ for(const id of ['insert','noise','release','wheel-turn','slider-range','restart','strength','threshold'])$(id).disabled=locked;
+ $('insert').disabled=locked||pct>0;
+ $('slider-range').value=pct;$('slider-percent').textContent=pct+'%';$('release').textContent=pct>50?'Push slider in':'Pull slider';
+ dirty=true
+}
+async function moveWheel(){
+ let start=wheel;
+ await animate(750,a=>{wheel=start+a*Math.PI/4;update()});
+ wheel=Math.round(wheel*4/Math.PI)*Math.PI/4
+}
+$('wheel-turn').onclick=async()=>{
+ if(busy||moving)return;
+ moving=true;spin=false;$('spin').setAttribute('aria-pressed','false');update();await moveWheel();moving=false;update();
+ $('sim-log').textContent='Manual test. The wheel moved one pocket inside the fixed housing.'
+};
+async function dispense(coin){
+ if(busy||moving)return;
+ busy=true;const level=coin?80:+$('strength').value;
+ if(mode!=='demo'&&mode!=='dispenser')modeSet('dispenser');
+ update();
+ if(coin){
+  $('sim-log').textContent='The quarter is falling toward the slider.';
+  await animate(475,a=>dropping=a);dropping=null;held++
+ }
+ detected=level>Number($('threshold').value);
+ $('level').textContent=(coin?'Clink ':'Clap ')+level;update();
+ if(!detected){
+  $('sim-log').textContent=coin?'Missed the quarter. Lower the threshold below 80 and try again.':'The clap stayed at or below the threshold. The motor stayed still.';
+  await animate(340,a=>pulse=1-a);busy=false;update();return
+ }
+ pulse=1;$('pin').textContent='HIGH';$('lcd').textContent='Enjoy your candy';
+ $('sim-log').textContent=coin?'Clink detected. The motor turns one pocket.':'False trigger! A clap sounded enough like a quarter.';
+ await moveWheel();$('pin').textContent='LOW';pulse=0;update();
+ await animate(380,a=>sweet=a);sweet=null;count++;update();
+ await new Promise(r=>setTimeout(r,620));
+ $('lcd').textContent='Insert quarter:';
+ $('sim-log').textContent=coin?'One cycle complete. Pull the slider to get your quarter back.':'Candy without a coin! Raise the threshold or try a quieter clap.';
+ busy=false;update()
+}
+function setSlider(value){
+ slider=value;
+ if(slider>=travel-.05&&held){returned+=held;held=0}
+ update()
+}
+$('slider-range').oninput=e=>{
+ if(busy||moving)return;
+ setSlider(+e.target.value/100*travel);
+ $('sim-log').textContent=slider>=travel-.05?'Coins released into the tray.':slider<=.05?'Ready for a quarter.':'The release slider moves by hand.'
+};
+$('insert').onclick=()=>dispense(true);$('noise').onclick=()=>dispense(false);
+$('release').onclick=async()=>{
+ if(busy||moving)return;
+ moving=true;if(mode!=='demo'&&mode!=='coin')modeSet('coin');
+ const from=slider,to=slider>travel/2?0:travel,coins=held;
+ update();$('sim-log').textContent=to?'Pulling the mechanical release out.':'Pushing the slider in.';
+ await animate(540,a=>setSlider(from+(to-from)*a));
+ if(to&&coins){const total=returned;returned-=coins;await animate(390,a=>returning=a);returning=null;returned=total}
+ moving=false;$('sim-log').textContent=to?'Slider open. Push it back in before dropping another quarter.':'Ready for another quarter.';update()
+};
+$('threshold').oninput=e=>$('threshold-n').textContent=e.target.value;
+$('strength').oninput=e=>$('clap-n').textContent=e.target.value;
+$('restart').onclick=()=>{
+ if(busy||moving)return;
+ wheel=slider=held=count=returned=pulse=0;detected=false;
+ $('threshold').value=$('threshold-n').textContent=55;
+ $('strength').value=$('clap-n').textContent=70;
+ $('lcd').textContent='Insert quarter:';$('pin').textContent='LOW';$('level').textContent='—';
+ $('sim-log').textContent='Ready for a quarter or a clap.';modeSet('demo')
+};
+modeSet('demo');
 fetch('CandyBot.ino').then(r=>r.text()).then(t=>$('code').textContent=t);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied!'}catch{$('copy').textContent='Select and copy the code'}}
