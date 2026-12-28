@@ -26,71 +26,83 @@ function coin(x,y,rotation=0){
 function ball(x,y){
  disk(x,y,12,'#9d2a19');disk(x,y-2,11,fire);disk(x-4,y-6,3,'#ffd7b7')
 }
-const solidMeshes={};
+// A single, depth-tested product scene using the original CAD, not a photo overlay.
+const PALETTE=[[.86,.105,.065],[.13,.46,.83],[.16,.60,.22],[.95,.66,.055],[.88,.29,.025],[.40,.19,.095]];
+const pockets=Array.from({length:8},(_,i)=>i%PALETTE.length);
+let fallingCandy=null,feedingCandy=null,tray=[],nextCandy=2;
+const demoOrbit=.065,demoPitch=.24,demoScale=2.42,DX=-102,DZ=4,CX=106,CZ=-26;
+const sceneMeshes={};
+function profileMesh(key,profile,N=48){
+ if(sceneMeshes[key])return sceneMeshes[key];
+ const pos=[],norm=[];
+ function v(i,j){let [r,y]=profile[i],a=j*TAU/N;return [r*Math.cos(a),y,r*Math.sin(a)]}
+ for(let i=0;i<profile.length-1;i++)for(let j=0;j<N;j++){
+  const a=v(i,j),b=v(i+1,j),c=v(i+1,j+1),d=v(i,j+1);
+  for(const tri of [[a,c,b],[a,d,c]]){let u=tri[1].map((q,k)=>q-tri[0][k]),v=tri[2].map((q,k)=>q-tri[0][k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   for(const p of tri){pos.push(...p);let nn=key==='candy'?[p[0]/25,p[1]/10,p[2]/25]:n,l=Math.hypot(...nn)||1;norm.push(...nn.map(q=>q/l))}
+  }
+ }
+ return sceneMeshes[key]={pos:buffer(pos),norm:buffer(norm),count:pos.length/3}
+}
+function cubeMesh(key,w,d,h){
+ if(sceneMeshes[key])return sceneMeshes[key];const pos=[],norm=[];
+ const v=[[-w/2,-d/2,-h/2],[w/2,-d/2,-h/2],[w/2,d/2,-h/2],[-w/2,d/2,-h/2],[-w/2,-d/2,h/2],[w/2,-d/2,h/2],[w/2,d/2,h/2],[-w/2,d/2,h/2]];
+ for(const [a,b,c,e,n] of [[0,3,2,1,[0,0,-1]],[4,5,6,7,[0,0,1]],[0,1,5,4,[0,-1,0]],[3,7,6,2,[0,1,0]],[0,4,7,3,[-1,0,0]],[1,2,6,5,[1,0,0]]])for(const i of [a,b,c,a,c,e]){pos.push(...v[i]);norm.push(...n)}
+ return sceneMeshes[key]={pos:buffer(pos),norm:buffer(norm),count:pos.length/3}
+}
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
  const W=Math.round(w*Math.min(2,devicePixelRatio||1)),H=Math.round(W*.56);
  if(machine.width!==W||machine.height!==H){machine.width=W;machine.height=H}
  pen.setTransform(W/1000,0,0,H/560,0,0);pen.clearRect(0,0,1000,560);
- const ink='#353a3b';
- function text(t,x,y,size=13,c=ink){pen.font=size+'px system-ui,sans-serif';pen.textAlign='center';pen.fillStyle=c;pen.fillText(t,x,y)}
- function grad(x,y,w,h,stops){let g=pen.createLinearGradient(x,y,x+w,y+h);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
- function shadow(x,y,rx,ry){pen.save();pen.translate(x,y);pen.scale(rx,ry);let g=pen.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#29241d35');g.addColorStop(1,'#29241d00');disk(0,0,1,g);pen.restore()}
- function solid(x,y,k,coin=false,t=0){
- if(!gl)return;
- const size=96,d=coin?16:11;
- if(!solidMeshes[coin?'coin':'candy']){
- const pos=[],norm=[];
- const profile=coin?[[0,-.12],[.83,-.12],[.94,-.12],[1,-.065],[1,.065],[.94,.12],[.83,.12],[0,.12]]:Array.from({length:25},(_,i)=>[Math.sin(i*Math.PI/24),-.48*Math.cos(i*Math.PI/24)]);
- const N=96;
- function v(i,j){let [r,z]=profile[i],a=j*TAU/N; if(coin&&(i===3||i===4))r*=j%2?1:.985;return [r*Math.cos(a),z,r*Math.sin(a)]}
- for(let i=0;i<profile.length-1;i++)for(let j=0;j<N;j++){
- const a=v(i,j),b=v(i+1,j),c=v(i+1,j+1),e=v(i,j+1);
- for(const tri of [[a,b,c],[a,c,e]]){let u=tri[1].map((q,k)=>q-tri[0][k]),v=tri[2].map((q,k)=>q-tri[0][k]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;for(const p of tri){pos.push(...p);let nn=coin?n.map(q=>q/l):[p[0],p[1]/(.48*.48),p[2]];let ll=Math.hypot(...nn)||1;norm.push(...nn.map(q=>q/ll))}}
+ const project=(x,y,z)=>{let u=x*Math.cos(demoOrbit)-y*Math.sin(demoOrbit),v=x*Math.sin(demoOrbit)+y*Math.cos(demoOrbit);return [500-u*demoScale,280-(z*Math.cos(demoPitch)-v*Math.sin(demoPitch))*demoScale]};
+ function shadow(x,y,rx,ry){pen.save();pen.translate(x,y);pen.scale(rx,ry);let g=pen.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#3b342732');g.addColorStop(1,'#3b342700');disk(0,0,1,g);pen.restore()}
+ shadow(250,505,94,12);shadow(500,510,130,12);shadow(757,510,118,15);
+ // Jumper leads follow the real prototype layout and sit behind the mechanics.
+ const colors=['#b34d35','#353e41','#bd9426','#396b95','#4c8060','#a75141'];
+ for(let i=0;i<10;i++){
+  const x=455+i*9,side=i%2===0?0:1,ex=side?730:275,ey=side?342+i*4:355+i*5;
+  pen.beginPath();pen.moveTo(x,449);pen.bezierCurveTo(x+(side?70:-70),320-i*4,ex+(side?-55:55),ey-58,ex,ey);pen.lineWidth=2.4;pen.strokeStyle=colors[i%colors.length];pen.stroke();
  }
- solidMeshes[coin?'coin':'candy']={pos:buffer(pos),norm:buffer(norm),count:pos.length/3};
+ if(!gl||!parts.length){
+  pen.fillStyle='#444';pen.font='16px system-ui';pen.textAlign='center';pen.fillText('Loading the original CAD model…',500,280);return
  }
- const m=solidMeshes[coin?'coin':'candy'];canvas.width=size;canvas.height=size;gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
- let angle=coin?.38+t*TAU:.40+k*.19;
- gl.uniform2f(loc.orbit,Math.sin(angle),Math.cos(angle));gl.uniform2f(loc.pitch,Math.cos(.23),Math.sin(.23));gl.uniform2f(loc.fit,.82,.82);gl.uniform3fv(loc.shift,[0,0,0]);gl.uniform3fv(loc.axis,[0,0,0]);gl.uniform2f(loc.turn,1,0);gl.uniform1f(loc.lines,0);
- gl.uniform3fv(loc.color,coin?[.76,.79,.81]:[[.78,.09,.06],[.05,.32,.75],[.12,.56,.13],[.91,.52,.04]][k%4]);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count);
- pen.drawImage(canvas,x-d*1.22,y-d*1.22,d*2.44,d*2.44);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ gl.uniform2f(loc.orbit,Math.cos(demoOrbit),Math.sin(demoOrbit));gl.uniform2f(loc.pitch,Math.cos(demoPitch),Math.sin(demoPitch));gl.uniform2f(loc.fit,2*demoScale/1000,2*demoScale/560);gl.uniform1f(loc.lines,0);
+ function render(m,color,shift,turn=0,axis=[0,0,0]){gl.uniform3fv(loc.shift,shift);gl.uniform3fv(loc.axis,axis);gl.uniform2f(loc.turn,Math.cos(turn),Math.sin(turn));gl.uniform3fv(loc.color,color);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ for(const p of parts){const isCoin=p.assembly==='coin';render(p.mesh,p.rgb,isCoin?[CX,p.name==='Release slider'?-slider:0,CZ]:[DX,0,DZ],p.axis?wheel:0,p.axis||[0,0,0])}
+ const candy=profileMesh('candy',Array.from({length:21},(_,i)=>[5.15*Math.sin(i*Math.PI/20),-3.15*Math.cos(i*Math.PI/20)]),40);
+ const quarter=profileMesh('quarter',[[0,-.7],[10.4,-.7],[11.6,-.65],[12,-.3],[12,.3],[11.6,.65],[10.4,.7],[0,.7]],80);
+ const hub=profileMesh('hub',[[0,-1.3],[8.5,-1.3],[9.4,-.5],[9.4,1.3],[8.3,2.1],[0,2.1]],48);
+ const hole=profileMesh('hole',[[0,-.5],[5.4,-.5],[5.4,.6],[0,.6]],40);
+ render(hub,[.65,.67,.65],[DX,25,DZ]);render(hole,[.19,.20,.20],[DX,27.2,DZ]);
+ const drawCandy=(x,y,z,k)=>render(candy,PALETTE[k%PALETTE.length],[DX+x,y,DZ+z]);
+ for(let k=0;k<8;k++){
+  if(pockets[k]===null)continue;
+  const a=k*TAU/8+TAU/16-wheel;
+  drawCandy(29*Math.cos(a),18.6,29*Math.sin(a),pockets[k]);
  }
- function candy(x,y,k){solid(x,y,k)}
- function quarter(x,y,t=0){solid(x,y,0,true,t)}
- shadow(175,477,105,17);shadow(500,477,155,17);shadow(817,477,140,17);
- // Render the original STEP meshes with a dedicated orthographic camera.
- if(gl&&parts.length){
- const cw=Math.round(W*.34),ch=Math.round(H*.82);
- canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch);gl.useProgram(program);
- for(const [assembly,x,scale] of [['coin',5,2.65],['dispenser',647,2.02]]){
- gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniform2f(loc.orbit,Math.cos(Math.PI+.38),Math.sin(Math.PI+.38));gl.uniform2f(loc.pitch,Math.cos(.20),Math.sin(.20));gl.uniform2f(loc.fit,2*scale/340,2*scale/459.2);gl.uniform1f(loc.lines,0);
- for(const p of parts.filter(p=>p.assembly===assembly)){
- let m=p.mesh;gl.uniform3fv(loc.shift,p.name==='Release slider'?[0,-slider,0]:[0,0,0]);gl.uniform3fv(loc.axis,p.axis||[0,0,0]);gl.uniform2f(loc.turn,p.axis?Math.cos(wheel):1,p.axis?Math.sin(wheel):0);gl.uniform3fv(loc.color,p.rgb);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count)}
- pen.drawImage(canvas,x,45,340,459.2);
- }
- }else{text('Loading original CAD…',175,280);text('Loading original CAD…',817,280)}
- // Controller: layered PCB, brushed metal connectors, and inset LCD glass.
- pen.save();pen.shadowColor='#24251e35';pen.shadowBlur=16;pen.shadowOffsetY=8;
- box(361,275,278,155,grad(361,275,278,155,['#397e89','#235763','#153f49']),10);pen.restore();
- for(let k=0;k<15;k++){box(380+k*16,284,10,12,'#263337',2);box(383+k*16,287,4,5,'#bca978',1);box(380+k*16,408,10,12,'#263337',2)}
- for(let k=0;k<7;k++){path([[430,310+k*10],[450+k*5,310+k*10],[470+k*5,345],[560,345]],'#6d9e9b',.7)}
- box(365,310,53,48,grad(365,310,53,48,['#eef0ee','#9aa3a5','#d2d6d6']),4);box(365,320,10,28,'#333c40',2);
- box(475,326,88,29,'#20272b',3);for(let k=0;k<14;k++){box(479+k*6,322,3,5,'#c3c7c5',0);box(479+k*6,355,3,5,'#c3c7c5',0)}
- box(575,305,18,36,'#aab2b1',8);disk(612,305,4,pulse>0?'#b3ff83':'#567e55');text('UNO',505,390,21,'#d8e7e6');
- pen.save();pen.shadowColor='#2225';pen.shadowBlur=13;pen.shadowOffsetY=6;box(350,135,300,100,grad(350,135,300,100,['#49765b','#284d38']),6);pen.restore();
- for(const x of [359,641])for(const y of [144,226])disk(x,y,3,'#c5b77e');
- box(362,147,276,76,grad(362,147,276,76,['#555b56','#171d1c']),5);
- box(375,159,250,52,grad(375,159,250,52,['#c3dfa6','#91b77e']),2);
- pen.font='19px monospace';pen.textAlign='center';pen.fillStyle='#203e28';pen.fillText($('lcd').textContent,500,191,238);
- for(let k=0;k<5;k++)path([[460+k*17,235],[460+k*17,250],[440+k*17,270]],['#a95c40','#b79b47','#537c65','#526c91','#343a3b'][k],2);
- // Candy centers follow the real wheel's eight pockets, not the spokes.
- for(let k=0;k<8;k++){let a=k*TAU/8+TAU/16-Math.PI/2-wheel;if(Math.sin(a)>.91&&count)continue;candy(817+56*Math.cos(a),274.6+56*Math.sin(a),k)}
- if(sweet!==null)candy(817,345+113*sweet*sweet,count);else if(count)candy(817,458,count-1);
- if(dropping!==null)quarter(175,75+220*dropping*dropping,dropping);
- if(returning!==null)quarter(175,340+118*returning*returning,returning);else if(returned)quarter(175,458);
- text('Coin holder',175,523,15);text('LCD & controller',500,523,15);text('Dispenser',817,523,15);
+ // A loaded hopper, with the front wall naturally obscuring candies inside.
+ for(let i=0;i<5;i++)drawCandy(-19+i*9.5,15.3,96.2+(i%2)*1.4,(nextCandy+i)%6);
+ if(feedingCandy){const f=feedingCandy;drawCandy(f.x,16,95-66*f.t*f.t,f.color)}
+ if(fallingCandy){const f=fallingCandy;drawCandy(f.x*(1-f.t),18+7*f.t,-29-59*f.t*f.t,f.color)}
+ for(let i=0;i<tray.length;i++){const t=tray[i];drawCandy(t.x,21+t.y,-86+t.z,t.color)}
+ if(dropping!==null)render(quarter,[.64,.67,.70],[CX,13,CZ+98-50*dropping*dropping]);
+ if(returning!==null)render(quarter,[.65,.68,.71],[CX,28,CZ-23-33*returning*returning]);
+ else if(returned)render(quarter,[.65,.68,.71],[CX,29,CZ-53]);
+ // Arduino and blue LCD are modeled as separate hardware, low between the two mechanisms.
+ const cub=(key,w,d,h,x,y,z,c)=>render(cubeMesh(key,w,d,h),c,[x,y,z]);
+ cub('pcb',59,42,2,0,0,-89,[.045,.29,.35]);
+ cub('usb',13,14,10,22,1,-82,[.63,.66,.65]);
+ cub('chip',21,9,4,-2,5,-85,[.075,.082,.088]);
+ for(let k=0;k<14;k++){cub('pin',2,3,4,-25+k*3.6,-17,-85,[.12,.13,.14]);cub('pin',2,3,4,-25+k*3.6,17,-85,[.12,.13,.14])}
+ cub('lcdpcb',73,3.6,24,0,32,-76,[.035,.29,.21]);
+ cub('lcdcase',67,5,19,0,35,-76,[.065,.08,.09]);
+ cub('lcdglass',59,1,13,0,38,-76,[.025,.24,.83]);
+ pen.drawImage(canvas,0,0,1000,560);
+ // Project the LCD characters onto the screen plane, keeping its text readable.
+ const [lx,ly]=project(0,39,-76);pen.save();pen.translate(lx,ly);pen.rotate(.016);pen.fillStyle='#a6e7ff';pen.font='bold 13px monospace';pen.textAlign='center';pen.textBaseline='middle';pen.shadowColor='#9fe2ff';pen.shadowBlur=3;pen.fillText($('lcd').textContent,lx-lx,0,137);pen.restore();
 }
 
 function modeSet(m){
@@ -136,10 +148,19 @@ function update(){
  $('slider-range').value=pct;$('slider-percent').textContent=pct+'%';$('release').textContent=pct>50?'Push slider in':'Pull slider';
  dirty=true
 }
-async function moveWheel(){
- let start=wheel;
- await animate(750,a=>{wheel=start+a*Math.PI/4;update()});
- wheel=Math.round(wheel*4/Math.PI)*Math.PI/4
+async function moveWheel(paid=false){
+ const start=wheel,step=Math.round(start/(Math.PI/4)),out=(6+step)%8,top=(2+step)%8;
+ let released=false,refill=pockets[top]===null,color=nextCandy++%PALETTE.length;
+ await animate(790,a=>{
+  const eased=a*a*(3-2*a);wheel=start+eased*Math.PI/4;
+  if(paid&&eased>=.5&&!released){released=true;const k=pockets[out];pockets[out]=null;if(k!==null)fallingCandy={x:0,t:0,color:k};}
+  if(fallingCandy)fallingCandy.t=Math.max(0,Math.min(1,(a-.5)*1.6));
+  if(refill&&a>.10)feedingCandy={x:0,t:Math.min(1,(a-.1)/.48),color};
+  if(refill&&a>=.58){pockets[top]=color;feedingCandy=null;refill=false}
+  update();
+ });
+ wheel=start+Math.PI/4;
+ if(fallingCandy){const c=fallingCandy,from=c.t;await animate(230,a=>{c.t=from+(1-from)*a});tray.push({x:((tray.length%3)-1)*8,y:(tray.length%2)*3,z:Math.min(10,Math.floor(tray.length/3)*5),color:c.color});if(tray.length>9)tray.shift();fallingCandy=null}
 }
 $('wheel-turn').onclick=async()=>{
  if(busy||moving)return;
@@ -153,8 +174,7 @@ async function dispense(){
  await animate(475,a=>dropping=a);dropping=null;held++;
  detected=true;pulse=1;$('pin').textContent='HIGH';$('lcd').textContent='Enjoy your candy';
  $('sim-log').textContent='Quarter detected. Dispensing candy.';
- await moveWheel();$('pin').textContent='LOW';pulse=0;update();
- await animate(380,a=>sweet=a);sweet=null;count++;update();
+ await moveWheel(true);$('pin').textContent='LOW';pulse=0;count++;update();
  await new Promise(r=>setTimeout(r,620));
  $('lcd').textContent='Insert quarter:';$('sim-log').textContent='Candy dispensed. Pull the slider to collect your quarter.';
  busy=false;update()
@@ -184,6 +204,7 @@ $('release').onclick=async()=>{
 $('restart').onclick=()=>{
  if(busy||moving)return;
  wheel=slider=held=count=returned=pulse=0;detected=false;
+ pockets.forEach((_,i)=>pockets[i]=i%PALETTE.length);tray=[];fallingCandy=feedingCandy=null;nextCandy=2;
  $('lcd').textContent='Insert quarter:';$('pin').textContent='LOW';
 
 
