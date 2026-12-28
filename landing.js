@@ -1,5 +1,15 @@
 (()=>{
  const body=document.body,home=document.querySelector('.launch'),preview=document.querySelector('.home-preview'),panels=[...document.querySelectorAll('#main-content > .section')];
+ const header=document.querySelector('header');
+ const syncHeader=()=>body.style.setProperty('--rb-header-size',header.getBoundingClientRect().height+'px');
+ new ResizeObserver(syncHeader).observe(header);
+ syncHeader();
+ header.querySelector('.brand').addEventListener('click',e=>{
+  e.preventDefault();
+  if(body.dataset.page==='home'&&(!location.hash||location.hash==='#top')){
+   window.scrollTo({top:0,behavior:'auto'});
+  }else location.hash='top';
+ });
  const links=[...document.querySelectorAll('header nav a[href^="#"]')];
  const title=document.title;
  const names={projects:'Projects',models:'CAD lab',experience:'Experience',about:'About me',contact:'Feedback',process:'Inside CandyBot','gears-lab':'Gear bench'};

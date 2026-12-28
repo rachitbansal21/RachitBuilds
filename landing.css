@@ -4,7 +4,7 @@
 .rb-home[data-page=home] header{border:0}
 .rb-home header nav a[aria-current]{color:var(--accent);box-shadow:0 2px var(--orange)}
 .rb-home .trail{margin-top:24px;gap:24px}
-.rb-home .launch{display:grid;position:relative;min-height:calc(100svh - 76px);grid-template-columns:32% 36% 32%;grid-template-rows:1fr auto;align-items:center;padding-bottom:clamp(24px,5svh,64px);isolation:isolate}
+.rb-home .launch{display:grid;position:relative;min-height:calc(100svh - var(--rb-header-size,76px));grid-template-columns:32% 36% 32%;grid-template-rows:1fr auto;align-items:center;padding-bottom:clamp(24px,5svh,64px);isolation:isolate}
 .launch h1{grid-area:1/1/2/-1;display:flex;justify-content:space-between;align-items:center;font-size:min(10.7vw,190px);letter-spacing:-.084em;line-height:1;pointer-events:none}
 .launch h1>span:last-child{margin:0;color:var(--text)}
 .launch .period{color:var(--orange);margin:0}
@@ -33,7 +33,7 @@
 .launch .enter{gap:10px;padding:13px 16px}
 }
 @media(max-width:790px){
-.rb-home .launch{min-height:calc(100svh - 120px);grid-template-columns:100%;grid-template-rows:auto minmax(290px,1fr) auto auto;gap:16px;padding:24px 0;text-align:center}
+.rb-home .launch{min-height:calc(100svh - var(--rb-header-size,120px));grid-template-columns:100%;grid-template-rows:auto minmax(290px,1fr) auto auto;gap:16px;padding:24px 0;text-align:center}
 .launch h1{grid-area:1/1;justify-content:center;gap:.12em;font-size:14vw}
 .launch [data-showcase]{grid-area:2/1;justify-self:center;width:min(100%,470px)}
 .launch .print-stage{inset:0}
@@ -66,7 +66,6 @@ html:not(.rb-still) .rb-home #main-content>.section:not([hidden]),html:not(.rb-s
 }
 
 @media screen{
- .rb-home .launch{min-height:calc(100svh - 118px)}
  .home-preview{border-top:1px solid var(--line);padding:28px 0 48px}
  .preview-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px}
  .preview-heading h2{font-size:clamp(27px,2.6vw,42px);letter-spacing:-.055em;margin:0}
@@ -91,7 +90,6 @@ html:not(.rb-still) .rb-home #main-content>.section:not([hidden]),html:not(.rb-s
   .preview-project:hover h3{color:var(--accent)}
  }
  @media(max-width:790px){
-  .rb-home .launch{min-height:calc(100svh - 155px)}
   .home-preview{padding:20px 0 30px}
   .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
   .preview-image{aspect-ratio:5/4}
