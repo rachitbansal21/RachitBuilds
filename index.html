@@ -159,10 +159,12 @@ const builds=[
  {title:'Christmas frames',path:'frames/',lab:'#cad',action:'Try a photo',meta:'3D design + printing',story:'A Christmas gift for my parents, with a hidden message on the back of each frame.',
  photos:[['mom','Black and red Mom frame with reindeer antlers','Mom'],['dad','The Dad version of the frame, visualized from CAD','Dad · CAD render'],['back','Custom Christmas greeting on the back of the frame','Engraving']]},
  {title:'ROV Claw',path:'rov-claw/',lab:'#cad',action:'Operate the claw',meta:'Robotics + 3D design',story:'I designed a water-powered claw from scratch over three months. Our team was the only one to retrieve every object in the school challenge.',photos:[['claw','Final black claw and syringe beside the pool','Final prototype'],['top','Top view of the final claw','Jaw geometry'],['pool','The ROV at the pool with a floating task prop','Pool testing']]},
- {title:'WALL-E Flashlight',path:'flashlight/',lab:'#design',action:'Explore the design',meta:'3D design + electronics',story:'A fully functional emergency flashlight and charging holder. I designed the complete CAD assembly and programmed the Raspberry Pi Pico.',photos:[['cad','Red flashlight CAD model','Flashlight CAD'],['interior','Open flashlight CAD showing internal electronics','Internal layout'],['dock','Transparent hinged holder and backplate','Charging holder']]}
+ {title:'WALL-E Flashlight',path:'flashlight/',lab:'#model',action:'Explore the 3D model',meta:'3D design + electronics',story:'A fully functional emergency flashlight and charging holder. I designed the complete CAD assembly and programmed the Raspberry Pi Pico.',photos:[]}
 ];
 function link(href,txt,cls){const a=el('a',cls,txt);a.href=href;return a}
 function galleryPhoto(p){
+ if(p.path==='flashlight/'){const box=el('div','album');const frame=el('iframe');frame.src=p.path+'model.html';frame.title='Interactive flashlight CAD';frame.loading='lazy';frame.style.cssText='display:block;width:100%;height:360px;border:0;background:#e8e9e2';box.append(frame);return box}
+
  const box=el('div','album'), open=button('',()=>{big.showModal();display(0)},'project-image');
  const img=el('img'),controls=el('div','gallery-controls'),caption=el('span','caption');
  open.setAttribute('aria-label','Enlarge '+p.title+' photos');
