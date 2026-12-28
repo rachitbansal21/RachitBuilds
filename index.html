@@ -158,7 +158,8 @@ const builds=[
  photos:[['candybot-clean','The complete candy vending machine, from the coin slot to the dispensing wheel','Full build'],['coin-clean','The sound sensor inside the yellow coin holder','Coin sensor'],['dispenser-clean','The back of the dispenser with its stepper motor','Motor mount']]},
  {title:'Christmas frames',path:'frames/',lab:'#cad',action:'Try a photo',meta:'3D design + printing',story:'A Christmas gift for my parents, with a hidden message on the back of each frame.',
  photos:[['mom','Black and red Mom frame with reindeer antlers','Mom'],['dad','The Dad version of the frame, visualized from CAD','Dad · CAD render'],['back','Custom Christmas greeting on the back of the frame','Engraving']]},
- {title:'ROV Claw',path:'rov-claw/',lab:'#cad',action:'Operate the claw',meta:'Robotics + 3D design',story:'I designed a water-powered claw from scratch over three months. Our team was the only one to retrieve every object in the school challenge.',photos:[['claw','Final black claw and syringe beside the pool','Final prototype'],['top','Top view of the final claw','Jaw geometry'],['pool','The ROV at the pool with a floating task prop','Pool testing']]}
+ {title:'ROV Claw',path:'rov-claw/',lab:'#cad',action:'Operate the claw',meta:'Robotics + 3D design',story:'I designed a water-powered claw from scratch over three months. Our team was the only one to retrieve every object in the school challenge.',photos:[['claw','Final black claw and syringe beside the pool','Final prototype'],['top','Top view of the final claw','Jaw geometry'],['pool','The ROV at the pool with a floating task prop','Pool testing']]},
+ {title:'WALL-E Flashlight',path:'flashlight/',lab:'#design',action:'Explore the design',meta:'3D design + electronics',story:'A fully functional emergency flashlight and charging holder. I designed the complete CAD assembly and programmed the Raspberry Pi Pico.',photos:[]}
 ];
 function link(href,txt,cls){const a=el('a',cls,txt);a.href=href;return a}
 function galleryPhoto(p){
@@ -214,7 +215,7 @@ function render(){
   head.append(link(p.path,p.title+' ↗','project-name'));
   actions.append(link(p.path+p.lab,p.action+' →','textlink'),link(p.path+(p.path==='candybot/'?'#engineering':'#process'),'Build notes','subtle'));
   body.append(el('div','tag',p.meta),head,el('p','',p.story),actions);
-  card.append(galleryPhoto(p),body);gallery.append(card)
+  if(p.photos.length){card.append(galleryPhoto(p),body)}else{card.classList.add('no-photo');card.append(body)}gallery.append(card)
  }
 for(const p of projects.filter(p=>p.id!=="frame"&&p.id!=="mayrov"&&(filter==="All"||p.category===filter))){const card=el("article","project entry");if(p.photos?.length&&safePhoto(p.photos[0])){const im=el("div","project-image"),img=el("img");img.src=p.photos[0];img.alt=p.title;im.append(img);card.append(im)}else{card.classList.add("no-photo")}const body=el("div","project-body");body.append(el("div","tag",p.category+" · "+p.status),el("h3","",p.id==="mayrov"?p.title.replace("MayROV","MATE ROV"):p.title),el("p","",p.id==="mayrov"?p.summary.replace("MayROV","MATE ROV"):p.summary));const actions=el("div","card-actions");if(p.id==="mayrov")actions.append(link("#models","Try the grip test ↓","textlink"));actions.append(button(p.id==="mayrov"?"Project details":"View project ↗",()=>showDetail(p),p.id==="mayrov"?"subtle":"textlink"));body.append(actions);card.append(body);gallery.append(card)}
 document.querySelectorAll(".tab").forEach(t=>{t.classList.toggle("active",t.dataset.filter===filter);t.setAttribute("aria-pressed",String(t.dataset.filter===filter))})}
