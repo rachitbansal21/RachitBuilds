@@ -26,6 +26,7 @@ function coin(x,y,rotation=0){
 function ball(x,y){
  disk(x,y,12,'#9d2a19');disk(x,y-2,11,fire);disk(x-4,y-6,3,'#ffd7b7')
 }
+const solidMeshes={};
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
  const W=Math.round(w*Math.min(2,devicePixelRatio||1)),H=Math.round(W*.56);
@@ -35,8 +36,28 @@ function cutaway(){
  function text(t,x,y,size=13,c=ink){pen.font=size+'px system-ui,sans-serif';pen.textAlign='center';pen.fillStyle=c;pen.fillText(t,x,y)}
  function grad(x,y,w,h,stops){let g=pen.createLinearGradient(x,y,x+w,y+h);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));return g}
  function shadow(x,y,rx,ry){pen.save();pen.translate(x,y);pen.scale(rx,ry);let g=pen.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#29241d35');g.addColorStop(1,'#29241d00');disk(0,0,1,g);pen.restore()}
- function candy(x,y,k){let colors=[['#e98a77','#a72820','#5b1713'],['#8eb6dc','#326ca2','#183d68'],['#9fc67d','#4b8438','#264c1e'],['#f5c46d','#c17b20','#774511']][k%4];pen.save();pen.translate(x,y);pen.scale(1,.86);disk(1,3,11,'#0003');let g=pen.createRadialGradient(-4,-5,1,0,0,13);colors.forEach((c,i)=>g.addColorStop(i/2,c));disk(0,0,10,g);pen.restore()}
- function quarter(x,y){disk(1,3,15,'#0003');disk(0,0,15,grad(x-15,y-15,30,30,['#f9faf9','#9ca4a9','#e4e7e7','#858d92']));pen.strokeStyle='#777f84';pen.lineWidth=1;pen.stroke();disk(0,0,12,'#cbd0d2');text('25¢',x,y+4,10,'#51595d')}
+ function solid(x,y,k,coin=false,t=0){
+ if(!gl)return;
+ const size=96,d=coin?16:11;
+ if(!solidMeshes[coin?'coin':'candy']){
+ const pos=[],norm=[];
+ const profile=coin?[[0,-.12],[.83,-.12],[.94,-.12],[1,-.065],[1,.065],[.94,.12],[.83,.12],[0,.12]]:Array.from({length:25},(_,i)=>[Math.sin(i*Math.PI/24),-.48*Math.cos(i*Math.PI/24)]);
+ const N=96;
+ function v(i,j){let [r,z]=profile[i],a=j*TAU/N; if(coin&&(i===3||i===4))r*=j%2?1:.985;return [r*Math.cos(a),z,r*Math.sin(a)]}
+ for(let i=0;i<profile.length-1;i++)for(let j=0;j<N;j++){
+ const a=v(i,j),b=v(i+1,j),c=v(i+1,j+1),e=v(i,j+1);
+ for(const tri of [[a,b,c],[a,c,e]]){let u=tri[1].map((q,k)=>q-tri[0][k]),v=tri[2].map((q,k)=>q-tri[0][k]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;for(const p of tri){pos.push(...p);let nn=coin?n.map(q=>q/l):[p[0],p[1]/(.48*.48),p[2]];let ll=Math.hypot(...nn)||1;norm.push(...nn.map(q=>q/ll))}}
+ }
+ solidMeshes[coin?'coin':'candy']={pos:buffer(pos),norm:buffer(norm),count:pos.length/3};
+ }
+ const m=solidMeshes[coin?'coin':'candy'];canvas.width=size;canvas.height=size;gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ let angle=coin?.38+t*TAU:.40+k*.19;
+ gl.uniform2f(loc.orbit,Math.sin(angle),Math.cos(angle));gl.uniform2f(loc.pitch,Math.cos(.23),Math.sin(.23));gl.uniform2f(loc.fit,.82,.82);gl.uniform3fv(loc.shift,[0,0,0]);gl.uniform3fv(loc.axis,[0,0,0]);gl.uniform2f(loc.turn,1,0);gl.uniform1f(loc.lines,0);
+ gl.uniform3fv(loc.color,coin?[.76,.79,.81]:[[.78,.09,.06],[.05,.32,.75],[.12,.56,.13],[.91,.52,.04]][k%4]);attr('position',m.pos);attr('normal',m.norm);gl.drawArrays(gl.TRIANGLES,0,m.count);
+ pen.drawImage(canvas,x-d*1.22,y-d*1.22,d*2.44,d*2.44);
+ }
+ function candy(x,y,k){solid(x,y,k)}
+ function quarter(x,y,t=0){solid(x,y,0,true,t)}
  shadow(175,477,105,17);shadow(500,477,155,17);shadow(817,477,140,17);
  // Render the original STEP meshes with a dedicated orthographic camera.
  if(gl&&parts.length){
@@ -67,8 +88,8 @@ function cutaway(){
  // Candy centers follow the real wheel's eight pockets, not the spokes.
  for(let k=0;k<8;k++){let a=k*TAU/8+TAU/16-Math.PI/2-wheel;if(Math.sin(a)>.91&&count)continue;candy(817+56*Math.cos(a),274.6+56*Math.sin(a),k)}
  if(sweet!==null)candy(817,345+113*sweet*sweet,count);else if(count)candy(817,458,count-1);
- if(dropping!==null)quarter(175,75+220*dropping*dropping);
- if(returning!==null)quarter(175,340+118*returning*returning);else if(returned)quarter(175,458);
+ if(dropping!==null)quarter(175,75+220*dropping*dropping,dropping);
+ if(returning!==null)quarter(175,340+118*returning*returning,returning);else if(returned)quarter(175,458);
  text('Coin holder',175,523,15);text('LCD & controller',500,523,15);text('Dispenser',817,523,15);
 }
 
