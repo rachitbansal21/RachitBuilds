@@ -31,27 +31,27 @@ prototypePhoto.onload=()=>{dirty=true};
 prototypePhoto.src='assets/candybot-clean.jpg';
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
- const dpr=Math.min(2,devicePixelRatio||1),scale=w*dpr/1200;
- if(machine.width!==Math.round(1200*scale)||machine.height!==Math.round(900*scale)){machine.width=Math.round(1200*scale);machine.height=Math.round(900*scale)}
- pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,1200,900);
- if(!prototypePhoto.complete||!prototypePhoto.naturalWidth)return;
+ const scale=w*Math.min(2,devicePixelRatio||1)/1200;
+ const W=Math.round(1200*scale),H=Math.round(900*scale);
+ if(machine.width!==W||machine.height!==H){machine.width=W;machine.height=H}
+ pen.setTransform(W/1200,0,0,H/900,0,0);
+ if(!prototypePhoto.naturalWidth)return;
  pen.drawImage(prototypePhoto,0,0,1200,900);
- // Animate the photographed rotor only, retaining the real stationary housing.
- if(Math.abs(wheel)>0.0001){
-  pen.save();pen.translate(909,440);pen.scale(1,.94);pen.beginPath();pen.arc(0,0,163,0,TAU);pen.clip();pen.rotate(-wheel);pen.scale(1,1/.94);pen.drawImage(prototypePhoto,-909,-440,1200,900);pen.restore();
- }
- // LCD text is drawn over the actual photographed display.
- if($('lcd').textContent!=='Insert quarter:'){
-  box(433,762,244,43,'#0758df',2);
-  pen.font='23px monospace';pen.textAlign='left';pen.fillStyle='#b9f5ff';pen.fillText($('lcd').textContent,445,786);
- }
- if(dropping!==null){
-  pen.save();pen.globalAlpha=Math.min(1,(1-dropping)*5);coin(255,145+205*dropping*dropping,dropping*1.4);pen.restore();
- }
- if(detected&&pulse>0){pen.save();pen.shadowColor='#77ff92';pen.shadowBlur=16;disk(576,589,5,'#baffb7');pen.restore()}
- if(returning!==null)coin(266,660+145*returning*returning,returning*2);
- else if(returned)coin(266,814,.15);
- if(sweet!==null){pen.save();pen.translate(855,570+174*sweet*sweet);pen.scale(.8,.8);ball(0,0);pen.restore()}
+ const cx=909,cy=440,rx=164,ry=151;
+ // Rotate the photographed wheel in its own elliptical plane.
+ pen.save();pen.translate(cx,cy);pen.scale(rx,ry);pen.beginPath();pen.arc(0,0,1,0,TAU);pen.clip();pen.rotate(-wheel);pen.scale(1/rx,1/ry);pen.drawImage(prototypePhoto,-cx,-cy,1200,900);pen.restore();
+ // Pocket centers are halfway between adjacent spokes. The photo's upper
+ // left spoke is approximately -108 degrees; the next is -63 degrees.
+ const colors=['#a52c22','#316d38','#c98117','#61402b','#245f9e'];
+ function candy(x,y,c){pen.save();pen.translate(x,y);pen.scale(1,.78);pen.shadowColor='#41280088';pen.shadowBlur=5;pen.shadowOffsetY=3;let g=pen.createRadialGradient(-4,-5,1,0,0,14);g.addColorStop(0,'#fff8');g.addColorStop(.32,c);g.addColorStop(1,c);disk(0,0,14,g);pen.restore()}
+ for(let k=0;k<3;k++){const a=(-85.5+k*45)*Math.PI/180-wheel;candy(cx+104*Math.cos(a),cy+96*Math.sin(a),colors[(k+count)%colors.length])}
+ // Replace only the lit portion of the original central LCD.
+ const g=pen.createLinearGradient(0,761,0,810);g.addColorStop(0,'#0647bd');g.addColorStop(1,'#0879f6');box(434,761,244,48,g,2);
+ pen.font='22px monospace';pen.textAlign='left';pen.fillStyle='#bceeff';pen.fillText($('lcd').textContent,445,787,224);
+ function quarter(x,y,t){pen.save();pen.translate(x,y);pen.scale(.55+.45*Math.abs(Math.cos(t*4)),1);let g=pen.createLinearGradient(-20,-20,20,20);g.addColorStop(0,'#f6f7f5');g.addColorStop(.5,'#aeb3b7');g.addColorStop(1,'#e1e3e3');disk(0,0,22,'#747b80');disk(0,-1,20,g);pen.strokeStyle='#777e82';pen.lineWidth=1;pen.beginPath();pen.arc(0,-1,16,0,TAU);pen.stroke();label('25¢',0,5,'#50565b',11);pen.restore()}
+ if(dropping!==null){pen.save();pen.globalAlpha=Math.min(1,(1-dropping)*8);quarter(255,125+220*dropping*dropping,dropping);pen.restore()}
+ if(returning!==null)quarter(266,663+151*returning*returning,returning);else if(returned)quarter(266,815,0);
+ if(sweet!==null)candy(855,570+174*sweet*sweet,colors[count%colors.length]);
 }
 
 function modeSet(m){
