@@ -15,7 +15,34 @@
 })();
 </script>
 <link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/"><meta name="description" content="Rachit's portfolio of Arduino electronics, robotics, and 3D modeling projects.">
-<link rel="stylesheet" href="studio.css?v=12"><style>dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;max-width:min(720px,94vw);width:100%;max-height:88vh;padding:0}dialog::backdrop{background:#20251fc0}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}.modal-head h2{margin:0;font-size:24px}.iconbtn{border:1px solid var(--line);background:transparent;line-height:1;width:34px;height:34px;color:var(--text);font-size:20px}.modal-content{padding:24px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}.form-grid .full{grid-column:1/-1}input,textarea,select{color:var(--text);background:white;border:1px solid #b6b8ab;min-width:0;padding:9px;border-radius:3px;width:100%}textarea{min-height:90px;resize:vertical}.hint{font-weight:400;color:var(--muted);font-size:12px}.modal-bottom{display:flex;justify-content:space-between;margin-top:22px}.detail-image{width:100%;max-height:360px;object-fit:contain}.detail-title{font-size:30px;line-height:1.17;letter-spacing:-.04em}.detail-section{padding:13px 0;border-top:1px solid var(--line)}.detail-section h3{margin:0;font-size:14px}.detail-section p{white-space:pre-wrap;margin:0;color:var(--muted)}#notice{display:none;position:fixed;bottom:18px;right:18px;max-width:85vw;background:#293a1b;color:#fff;padding:12px;z-index:20}.hidden,[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="studio.css?v=12"><style>dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;max-width:min(720px,94vw);width:100%;max-height:88vh;padding:0}dialog::backdrop{background:#20251fc0}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}.modal-head h2{margin:0;font-size:24px}.iconbtn{border:1px solid var(--line);background:transparent;line-height:1;width:34px;height:34px;color:var(--text);font-size:20px}.modal-content{padding:24px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}.form-grid .full{grid-column:1/-1}input,textarea,select{color:var(--text);background:white;border:1px solid #b6b8ab;min-width:0;padding:9px;border-radius:3px;width:100%}textarea{min-height:90px;resize:vertical}.hint{font-weight:400;color:var(--muted);font-size:12px}.modal-bottom{display:flex;justify-content:space-between;margin-top:22px}.detail-image{width:100%;max-height:360px;object-fit:contain}.detail-title{font-size:30px;line-height:1.17;letter-spacing:-.04em}.detail-section{padding:13px 0;border-top:1px solid var(--line)}.detail-section h3{margin:0;font-size:14px}.detail-section p{white-space:pre-wrap;margin:0;color:var(--muted)}#notice{display:none;position:fixed;bottom:18px;right:18px;max-width:85vw;background:#293a1b;color:#fff;padding:12px;z-index:20}.hidden,[hidden]{display:none!important}
+/* About: match the existing studio's restrained orange, ink and paper palette. */
+.about{gap:28px 36px;align-items:start}
+.about .about-intro p{max-width:48ch}
+.about-full{grid-column:1/-1;min-width:0}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 46px}
+.achievement-grid>div{display:flex;flex-direction:column;min-width:0;min-height:134px;padding:18px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:4px}
+.achievement-grid dt{order:2;font-weight:650;font-size:15px;line-height:1.25;margin-top:6px}
+.achievement-grid dd{order:1;margin:0;font-size:clamp(27px,3.5vw,40px);font-weight:750;line-height:1.05;letter-spacing:-.055em;color:var(--accent)}
+.achievement-grid small{order:3;display:block;font-size:13px;color:var(--muted);margin-top:5px;line-height:1.35}
+.about-subsection{margin-top:34px;min-width:0}.about-subsection h3{margin:0 0 16px;font-size:clamp(26px,2.8vw,36px)}
+.about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.about-card{min-width:0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.about h4{margin:0 0 9px;line-height:1.25;font-size:18px;letter-spacing:-.025em}
+.about .about-card p,.about .about-story p,.about .about-timeline p{max-width:none;font-size:16px;line-height:1.5;letter-spacing:normal;margin:0 0 10px;color:var(--muted)}
+.about .about-card p:last-child,.about .about-story p:last-child,.about .about-timeline p:last-child{margin-bottom:0}
+.about-card ul{padding-left:18px;margin:9px 0 0;color:var(--muted);font-size:15px}.about-card li+li{margin-top:8px}
+.about-card .skills-list{list-style:none;padding:0;margin:0}
+.skills-list li{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);margin:0;color:var(--text)}
+.skills-list li:last-child{border-bottom:0;padding-bottom:0}.skills-list small{font-size:13px;color:var(--muted);text-align:right}
+.about-lower{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.about-story{padding:15px 0;border-top:1px solid var(--line)}.about-story:last-child{padding-bottom:0}
+.about-timeline{list-style:none;border-left:2px solid var(--line);padding:3px 0 0 19px;margin:0 0 0 5px}
+.about-timeline li{position:relative;padding:0 0 23px 5px}.about-timeline li:last-child{padding-bottom:0}
+.about-timeline li:before{content:"";position:absolute;left:-26px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid var(--bg)}
+@media(max-width:790px){.about-full{width:100%}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:30px}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-lower{grid-template-columns:1fr;gap:0}}
+@media(max-width:540px){.achievement-grid{gap:8px}.achievement-grid>div{padding:14px;min-height:118px}.achievement-grid dd{font-size:29px}.about-grid{grid-template-columns:1fr}.about-card{padding:17px}}
+</style>
 </head>
 <body>
 <header><a href="./" class="brand" aria-label="RachitBuilds home"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#models">CAD lab</a><a href="#about">About</a><a class="gh" href="https://github.com/rachitbansal21/RachitBuilds">GitHub ↗</a></nav></header>
@@ -34,7 +61,47 @@
 <output id="rpm" for="ratio speed">4 → 6 rpm</output>
 </div></div></section>
 <section class="section work" id="projects"><div class="section-head"><h2>Projects</h2><div class="tabs" role="group" aria-label="Filter projects"><button class="tab active" data-filter="All">All</button><button class="tab" data-filter="3D Modeling">3D design</button><button class="tab" data-filter="Arduino">Arduino</button></div></div><div class="gallery" id="gallery"></div></section>
-<section id="models" class="section lab-section"><div class="section-head"><div><h2>CAD lab</h2><p>Spin a concept model, pull the assembly apart or open a file from your device.</p></div><div class="lab-upload"><label for="model-upload" class="btn">Open STL / OBJ</label><input type="file" id="model-upload" accept=".stl,.obj"><small>Local preview</small></div></div><div class="hero-lab"><div class="stage"><div class="stage-head"><strong>Model viewer</strong></div><div class="stage-viewport"><canvas id="hero-model">Your browser needs canvas support to view 3D models.</canvas><div class="stage-label"><div><small id="model-tag">ILLUSTRATIVE MECHANISM</small><br><b id="model-name">Robotic claw</b></div><span>Drag to rotate · Select + scroll to zoom</span></div></div><div class="stage-controls"><div class="controls-group"><button class="tool" id="spin-btn" aria-pressed="true" type="button">Spin</button><button class="tool" id="wire-btn" aria-pressed="false" type="button">Wireframe</button><button class="tool" id="explode-btn" aria-pressed="false" type="button">Explode</button><button class="tool" id="reset-model" type="button">Reset</button><button class="tool" id="zoom-in" type="button" aria-label="Zoom in">＋</button><button class="tool" id="zoom-out" type="button" aria-label="Zoom out">−</button></div><button id="grip-btn" class="tool" aria-pressed="false">Grip test</button><label class="jaw-control" id="jaw-controls">Jaw opening<input type="range" min="0" max="100" value="60" id="jaw-range" aria-label="Adjust claw jaw angle"></label><label class="jaw-control">Layer preview <input type="range" min="0" max="100" value="100" id="layer-range" aria-label="Preview print layers"><span id="layer-value">100%</span></label></div></div><div id="grip-test" hidden><label class="jaw-control">Block width <input type="range" id="load-size" min="20" max="110" step="1" value="78"><output id="load-pct">78%</output></label><button class="tool" id="grip-run">Grab &amp; lift</button><span id="grip-note" role="status"></span></div><div class="stage-caption"><p id="model-description"></p></div></div><div id="model-grid" class="model-grid"></div><div class="lab-status" id="lab-status" role="status"></div></section><section id="about" class="section about"><h2>About me</h2><div><p>I’ve wanted to build a gumball machine for as long as I can remember. Once I learned CAD and circuits, I finally had a way to try it.</p><p>My workbench has a Bambu Lab P1S, an Arduino Uno and plenty of jumper wires. I share my files, sketches and the things that went wrong along the way.</p><a class="textlink" href="https://github.com/rachitbansal21/RachitBuilds">View the source on GitHub ↗</a></div></section></div></main>
+<section id="models" class="section lab-section"><div class="section-head"><div><h2>CAD lab</h2><p>Spin a concept model, pull the assembly apart or open a file from your device.</p></div><div class="lab-upload"><label for="model-upload" class="btn">Open STL / OBJ</label><input type="file" id="model-upload" accept=".stl,.obj"><small>Local preview</small></div></div><div class="hero-lab"><div class="stage"><div class="stage-head"><strong>Model viewer</strong></div><div class="stage-viewport"><canvas id="hero-model">Your browser needs canvas support to view 3D models.</canvas><div class="stage-label"><div><small id="model-tag">ILLUSTRATIVE MECHANISM</small><br><b id="model-name">Robotic claw</b></div><span>Drag to rotate · Select + scroll to zoom</span></div></div><div class="stage-controls"><div class="controls-group"><button class="tool" id="spin-btn" aria-pressed="true" type="button">Spin</button><button class="tool" id="wire-btn" aria-pressed="false" type="button">Wireframe</button><button class="tool" id="explode-btn" aria-pressed="false" type="button">Explode</button><button class="tool" id="reset-model" type="button">Reset</button><button class="tool" id="zoom-in" type="button" aria-label="Zoom in">＋</button><button class="tool" id="zoom-out" type="button" aria-label="Zoom out">−</button></div><button id="grip-btn" class="tool" aria-pressed="false">Grip test</button><label class="jaw-control" id="jaw-controls">Jaw opening<input type="range" min="0" max="100" value="60" id="jaw-range" aria-label="Adjust claw jaw angle"></label><label class="jaw-control">Layer preview <input type="range" min="0" max="100" value="100" id="layer-range" aria-label="Preview print layers"><span id="layer-value">100%</span></label></div></div><div id="grip-test" hidden><label class="jaw-control">Block width <input type="range" id="load-size" min="20" max="110" step="1" value="78"><output id="load-pct">78%</output></label><button class="tool" id="grip-run">Grab &amp; lift</button><span id="grip-note" role="status"></span></div><div class="stage-caption"><p id="model-description"></p></div></div><div id="model-grid" class="model-grid"></div><div class="lab-status" id="lab-status" role="status"></div></section><section id="about" class="section about">
+<div class="about-heading"><h2>About me</h2></div>
+<div class="about-intro">
+<p>I'm a ninth-grade student at <strong>Tesla STEM High School, Class of 2030</strong>, and I aspire to pursue mechanical engineering.</p>
+<p>I’ve wanted to build a gumball machine for as long as I can remember. Once I learned CAD and circuits, I finally had a way to try it.</p>
+<p>My workbench has a Bambu Lab P1S, an Arduino Uno and plenty of jumper wires. I share my files, sketches and the things that went wrong along the way.</p>
+<a class="textlink" href="https://github.com/rachitbansal21/RachitBuilds">View the source on GitHub ↗</a>
+</div>
+<div class="about-full">
+<dl class="achievement-grid" aria-label="Achievements at a glance">
+<div><dt>Volunteer hours</dt><dd>100+</dd><small>Robotics competitions &amp; summer camps</small></div>
+<div><dt>Completed projects</dt><dd id="completed-count">5+</dd></div>
+<div><dt>Designs created</dt><dd id="design-count">5+</dd></div>
+<div><dt>Graduating class</dt><dd>2030</dd><small>Tesla STEM High School</small></div>
+<div><dt>Robotics competitions</dt><dd>10+</dd><small>Including state championships</small></div>
+<div><dt>VEX IQ Robotics</dt><dd>3 years</dd><small>Sixth–eighth grade</small></div>
+<div><dt>Team captain</dt><dd>3 years</dd><small>VEX IQ Robotics</small></div>
+<div><dt>Baseball experience</dt><dd>~6 years</dd><small>Shortstop</small></div>
+</dl>
+<section class="about-subsection" aria-labelledby="skills-heading"><h3 id="skills-heading">Engineering toolbox</h3>
+<div class="about-grid">
+<article class="about-card"><h4>Programming</h4><ul class="skills-list"><li><span>Python</span></li><li><span>C++</span><small>Foundational knowledge</small></li></ul></article>
+<article class="about-card"><h4>CAD &amp; design</h4><ul class="skills-list"><li><span>Onshape</span></li><li><span>Tinkercad</span></li><li><span>Fusion 360</span><small>Currently learning</small></li></ul></article>
+<article class="about-card"><h4>Fabrication</h4><ul class="skills-list"><li><span>3D printing</span></li><li><span>Laser cutting</span></li><li><span>Soldering</span></li></ul></article>
+</div></section>
+<section class="about-subsection" aria-labelledby="activities-heading"><h3 id="activities-heading">Activities &amp; competitions</h3>
+<div class="about-grid">
+<article class="about-card"><h4>FBLA</h4><p>Future Business Leaders of America</p><ul><li>Intro to Business Presentation</li><li>Intro to Supply Management</li></ul></article>
+<article class="about-card"><h4>TSA</h4><p>Technology Student Association</p><ul><li>Structural Design and Engineering</li><li>Robotics</li></ul></article>
+<article class="about-card"><h4>MATE ROV</h4><p>Ranger division</p><p>Underwater robotics and mechanical design.</p></article>
+</div></section>
+<div class="about-lower">
+<section class="about-subsection" aria-labelledby="leadership-heading"><h3 id="leadership-heading">Leadership &amp; community</h3>
+<article class="about-story"><h4>VEX IQ State Championship Qualification</h4><p>I served as team captain for three years, from sixth through eighth grade, participated in over ten competitions and qualified for state.</p></article>
+<article class="about-story"><h4>Community volunteering</h4><p>I've completed more than 100 volunteer hours at middle school robotics competitions and children's summer camps.</p></article>
+<article class="about-story"><h4>Competitive baseball</h4><p>I played baseball for around six years, including competitive baseball with the Redmond Dudes, as a shortstop.</p></article>
+</section>
+<section class="about-subsection" aria-labelledby="journey-heading"><h3 id="journey-heading">My journey</h3>
+<ol class="about-timeline"><li><h4>Sixth grade</h4><p>Started VEX IQ Robotics and became team captain.</p></li><li><h4>Seventh–eighth grade</h4><p>Continued leading my team and competing, including qualifying for the state championship.</p></li><li><h4>Ninth grade · Current</h4><p>Tesla STEM, FBLA, TSA, robotics and engineering projects.</p></li><li><h4>Class of 2030</h4><p>My goal is to continue building engineering skills and pursue mechanical engineering.</p></li></ol>
+</section></div>
+</div></section></div></main>
 <footer class="footer"><a href="#top" class="brand"><i></i>RachitBuilds</a><details><summary>Project tools</summary><p>Edits and new projects stay in this browser. Export a backup before changing devices.</p><div class="footer-actions"><button class="btn primary" id="addTop">Add project +</button><button class="btn" id="export">Export projects</button><button class="btn" id="import">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div></details></footer>
 <dialog id="editor"><div class="modal-head"><h2 id="editorTitle">Add project</h2><button class="iconbtn" data-close="editor" aria-label="Close">×</button></div><form id="form" class="modal-content"><div class="form-grid"><label class="full">Project name<input name="title" required placeholder="e.g. Sensor-controlled lights"></label><label>Collection<select name="category"><option>Arduino</option><option>3D Modeling</option></select></label><label>Project status<select name="status"><option>Completed</option><option>In progress</option><option>Prototype</option></select></label><label class="full">Short summary<textarea name="summary" required placeholder="What did you build?"></textarea></label><label class="full">Tools, software &amp; components<input name="tools" placeholder="Arduino Uno, sensors, CAD software, etc."></label><label class="full">How it works<textarea name="process" placeholder="Explain the design, circuit, code or build process."></textarea></label><label class="full">Challenges &amp; lessons<textarea name="lessons" placeholder="What did you change, fix, or learn?"></textarea></label><label class="full">Project photos<input name="photos" id="photos" type="file" accept="image/*" multiple><span class="hint">Add your real build photos or CAD screenshots. Images are saved locally, so export a backup.</span></label><div id="photoPreview" class="full" style="display:flex;gap:8px;flex-wrap:wrap"></div></div><div class="modal-bottom"><button type="button" class="btn" data-close="editor">Cancel</button><button type="submit" class="btn primary">Save project</button></div></form></dialog>
 <dialog id="detail"><div class="modal-head"><h2>Project details</h2><button class="iconbtn" data-close="detail" aria-label="Close">×</button></div><div id="detailBody" class="modal-content"></div></dialog><div id="notice" role="status"></div>
@@ -89,7 +156,15 @@ function galleryPhoto(p){
  bar.append(label,stepper(-1),stepper(1),close);big.append(full,bar);
  box.append(open,controls,big);display(0);return box
 }
+// Counts reflect the publicly documented builds; the existing 5+ totals also include offline work.
+function updateAchievementCounts(){
+ const listed=builds.length+seeds.filter(p=>p.id!=="frame"&&p.status==="Completed").length;
+ const designs=builds.filter(p=>/3D design|3D printing/i.test(p.meta)).length+seeds.filter(p=>p.id!=="frame"&&p.status==="Completed"&&p.category==="3D Modeling").length;
+ document.getElementById("completed-count").textContent=Math.max(5,listed)+"+";
+ document.getElementById("design-count").textContent=Math.max(5,designs)+"+";
+}
 function render(){
+ updateAchievementCounts();
  gallery.replaceChildren();
  for(const p of builds){
   if(filter==='Arduino'&&p.path!=='candybot/')continue;
