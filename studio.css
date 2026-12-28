@@ -18,10 +18,10 @@ nav{gap:clamp(20px,3vw,44px);font-size:15px;font-weight:550;letter-spacing:-.4px
 nav a{padding:10px 0}
 nav a:hover,.project-name:hover,.subtle:hover,.jump:hover,.textlink:hover,summary:hover{color:var(--accent)}
 nav .gh{border-left:1px solid var(--line);padding:0 0 0 30px}
-.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:3%;align-items:center;padding:31px 0 43px}
+.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:3%;align-items:center;padding:23px 0 36px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(52px,6.75vw,94px);letter-spacing:-.082em;line-height:1;font-weight:700}
-h1 span,.jump span{color:var(--orange)}
+h1{font-size:clamp(52px,6.75vw,94px);letter-spacing:-.068em;line-height:1;font-weight:700}
+h1 span{margin-left:.026em}h1 span,.jump span{color:var(--orange)}
 .intro p{font-size:clamp(19px,1.65vw,25px);max-width:20em;line-height:1.38;letter-spacing:-.035em;margin:20px 0 28px;color:#47484a}
 .jump{display:inline-flex;align-items:center;gap:14px;font-weight:600;letter-spacing:-.02em}
 .jump span{font-size:22px;transition:transform .25s}.jump:hover span{transform:translateY(4px)}
@@ -145,3 +145,10 @@ h3{font-size:clamp(27px,2.7vw,38px);letter-spacing:-.055em;line-height:1.12;marg
 }
 @media(max-width:385px){nav{gap:11px}.brand{font-size:18px}nav a{font-size:12px}.tab{padding:7px}#rpm{font-size:10px;min-width:9ch}.gear-controls{gap:4px}.gear-controls input{width:13vw}.gear-controls select{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+#grip-test{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:0 16px 16px;padding:12px;background:#323539;font-size:14px}
+#grip-run{border-color:var(--orange);background:#ff692e;color:#131415;font-weight:bold;min-width:105px}
+#grip-run:disabled{opacity:.6}
+#grip-note{font-size:13px;color:#fff1e8}
+#grip-test .jaw-control{margin:0}
+#load-pct{font:13px var(--mono);width:4ch}
+@media(max-width:650px){.stage-controls{padding:12px}.stage-label{bottom:6px;left:10px}.stage-label b{font-size:15px}.stage-label small{font-size:9px}.stage-viewport{height:340px}.tool{padding:8px 9px}.controls-group{gap:5px}.stage-controls .jaw-control{margin-left:3px}}

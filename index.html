@@ -15,7 +15,7 @@
 })();
 </script>
 <link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/"><meta name="description" content="Rachit's portfolio of Arduino electronics, robotics, and 3D modeling projects.">
-<link rel="stylesheet" href="studio.css?v=10"><style>dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;max-width:min(720px,94vw);width:100%;max-height:88vh;padding:0}dialog::backdrop{background:#20251fc0}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}.modal-head h2{margin:0;font-size:24px}.iconbtn{border:1px solid var(--line);background:transparent;line-height:1;width:34px;height:34px;color:var(--text);font-size:20px}.modal-content{padding:24px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}.form-grid .full{grid-column:1/-1}input,textarea,select{color:var(--text);background:white;border:1px solid #b6b8ab;min-width:0;padding:9px;border-radius:3px;width:100%}textarea{min-height:90px;resize:vertical}.hint{font-weight:400;color:var(--muted);font-size:12px}.modal-bottom{display:flex;justify-content:space-between;margin-top:22px}.detail-image{width:100%;max-height:360px;object-fit:contain}.detail-title{font-size:30px;line-height:1.17;letter-spacing:-.04em}.detail-section{padding:13px 0;border-top:1px solid var(--line)}.detail-section h3{margin:0;font-size:14px}.detail-section p{white-space:pre-wrap;margin:0;color:var(--muted)}#notice{display:none;position:fixed;bottom:18px;right:18px;max-width:85vw;background:#293a1b;color:#fff;padding:12px;z-index:20}.hidden,[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="studio.css?v=12"><style>dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;max-width:min(720px,94vw);width:100%;max-height:88vh;padding:0}dialog::backdrop{background:#20251fc0}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}.modal-head h2{margin:0;font-size:24px}.iconbtn{border:1px solid var(--line);background:transparent;line-height:1;width:34px;height:34px;color:var(--text);font-size:20px}.modal-content{padding:24px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}.form-grid .full{grid-column:1/-1}input,textarea,select{color:var(--text);background:white;border:1px solid #b6b8ab;min-width:0;padding:9px;border-radius:3px;width:100%}textarea{min-height:90px;resize:vertical}.hint{font-weight:400;color:var(--muted);font-size:12px}.modal-bottom{display:flex;justify-content:space-between;margin-top:22px}.detail-image{width:100%;max-height:360px;object-fit:contain}.detail-title{font-size:30px;line-height:1.17;letter-spacing:-.04em}.detail-section{padding:13px 0;border-top:1px solid var(--line)}.detail-section h3{margin:0;font-size:14px}.detail-section p{white-space:pre-wrap;margin:0;color:var(--muted)}#notice{display:none;position:fixed;bottom:18px;right:18px;max-width:85vw;background:#293a1b;color:#fff;padding:12px;z-index:20}.hidden,[hidden]{display:none!important}</style>
 </head>
 <body>
 <header><a href="./" class="brand" aria-label="RachitBuilds home"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#models">CAD lab</a><a href="#about">About</a><a class="gh" href="https://github.com/rachitbansal21/RachitBuilds">GitHub ↗</a></nav></header>
@@ -34,7 +34,7 @@
 <output id="rpm" for="ratio speed">4 → 6 rpm</output>
 </div></div></section>
 <section class="section work" id="projects"><div class="section-head"><h2>Projects</h2><div class="tabs" role="group" aria-label="Filter projects"><button class="tab active" data-filter="All">All</button><button class="tab" data-filter="3D Modeling">3D design</button><button class="tab" data-filter="Arduino">Arduino</button></div></div><div class="gallery" id="gallery"></div></section>
-<section id="models" class="section lab-section"><div class="section-head"><div><h2>CAD lab</h2><p>Spin a concept model, pull the assembly apart or open a file from your device.</p></div><div class="lab-upload"><label for="model-upload" class="btn">Open STL / OBJ</label><input type="file" id="model-upload" accept=".stl,.obj"><small>Local preview</small></div></div><div class="hero-lab"><div class="stage"><div class="stage-head"><strong>Model viewer</strong></div><div class="stage-viewport"><canvas id="hero-model">Your browser needs canvas support to view 3D models.</canvas><div class="stage-label"><div><small id="model-tag">ILLUSTRATIVE MECHANISM</small><br><b id="model-name">Robotic claw</b></div><span>Drag to rotate · Select + scroll to zoom</span></div></div><div class="stage-controls"><div class="controls-group"><button class="tool" id="spin-btn" aria-pressed="true" type="button">Spin</button><button class="tool" id="wire-btn" aria-pressed="false" type="button">Wireframe</button><button class="tool" id="explode-btn" aria-pressed="false" type="button">Explode</button><button class="tool" id="reset-model" type="button">Reset</button><button class="tool" id="zoom-in" type="button" aria-label="Zoom in">＋</button><button class="tool" id="zoom-out" type="button" aria-label="Zoom out">−</button></div><label class="jaw-control" id="jaw-controls">Claw grip<input type="range" min="0" max="100" value="60" id="jaw-range" aria-label="Adjust claw jaw angle"></label><label class="jaw-control">Layer preview <input type="range" min="0" max="100" value="100" id="layer-range" aria-label="Preview print layers"><span id="layer-value">100%</span></label></div></div><div class="stage-caption"><p id="model-description"></p></div></div><div id="model-grid" class="model-grid"></div><div class="lab-status" id="lab-status" role="status"></div></section><section id="about" class="section about"><h2>About me</h2><div><p>I’ve wanted to build a gumball machine for as long as I can remember. Once I learned CAD and circuits, I finally had a way to try it.</p><p>My workbench has a Bambu Lab P1S, an Arduino Uno and plenty of jumper wires. I share my files, sketches and the things that went wrong along the way.</p><a class="textlink" href="https://github.com/rachitbansal21/RachitBuilds">View the source on GitHub ↗</a></div></section></div></main>
+<section id="models" class="section lab-section"><div class="section-head"><div><h2>CAD lab</h2><p>Spin a concept model, pull the assembly apart or open a file from your device.</p></div><div class="lab-upload"><label for="model-upload" class="btn">Open STL / OBJ</label><input type="file" id="model-upload" accept=".stl,.obj"><small>Local preview</small></div></div><div class="hero-lab"><div class="stage"><div class="stage-head"><strong>Model viewer</strong></div><div class="stage-viewport"><canvas id="hero-model">Your browser needs canvas support to view 3D models.</canvas><div class="stage-label"><div><small id="model-tag">ILLUSTRATIVE MECHANISM</small><br><b id="model-name">Robotic claw</b></div><span>Drag to rotate · Select + scroll to zoom</span></div></div><div class="stage-controls"><div class="controls-group"><button class="tool" id="spin-btn" aria-pressed="true" type="button">Spin</button><button class="tool" id="wire-btn" aria-pressed="false" type="button">Wireframe</button><button class="tool" id="explode-btn" aria-pressed="false" type="button">Explode</button><button class="tool" id="reset-model" type="button">Reset</button><button class="tool" id="zoom-in" type="button" aria-label="Zoom in">＋</button><button class="tool" id="zoom-out" type="button" aria-label="Zoom out">−</button></div><button id="grip-btn" class="tool" aria-pressed="false">Grip test</button><label class="jaw-control" id="jaw-controls">Jaw opening<input type="range" min="0" max="100" value="60" id="jaw-range" aria-label="Adjust claw jaw angle"></label><label class="jaw-control">Layer preview <input type="range" min="0" max="100" value="100" id="layer-range" aria-label="Preview print layers"><span id="layer-value">100%</span></label></div></div><div id="grip-test" hidden><label class="jaw-control">Block width <input type="range" id="load-size" min="20" max="110" step="1" value="78"><output id="load-pct">78%</output></label><button class="tool" id="grip-run">Grab &amp; lift</button><span id="grip-note" role="status"></span></div><div class="stage-caption"><p id="model-description"></p></div></div><div id="model-grid" class="model-grid"></div><div class="lab-status" id="lab-status" role="status"></div></section><section id="about" class="section about"><h2>About me</h2><div><p>I’ve wanted to build a gumball machine for as long as I can remember. Once I learned CAD and circuits, I finally had a way to try it.</p><p>My workbench has a Bambu Lab P1S, an Arduino Uno and plenty of jumper wires. I share my files, sketches and the things that went wrong along the way.</p><a class="textlink" href="https://github.com/rachitbansal21/RachitBuilds">View the source on GitHub ↗</a></div></section></div></main>
 <footer class="footer"><a href="#top" class="brand"><i></i>RachitBuilds</a><details><summary>Project tools</summary><p>Edits and new projects stay in this browser. Export a backup before changing devices.</p><div class="footer-actions"><button class="btn primary" id="addTop">Add project +</button><button class="btn" id="export">Export projects</button><button class="btn" id="import">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div></details></footer>
 <dialog id="editor"><div class="modal-head"><h2 id="editorTitle">Add project</h2><button class="iconbtn" data-close="editor" aria-label="Close">×</button></div><form id="form" class="modal-content"><div class="form-grid"><label class="full">Project name<input name="title" required placeholder="e.g. Sensor-controlled lights"></label><label>Collection<select name="category"><option>Arduino</option><option>3D Modeling</option></select></label><label>Project status<select name="status"><option>Completed</option><option>In progress</option><option>Prototype</option></select></label><label class="full">Short summary<textarea name="summary" required placeholder="What did you build?"></textarea></label><label class="full">Tools, software &amp; components<input name="tools" placeholder="Arduino Uno, sensors, CAD software, etc."></label><label class="full">How it works<textarea name="process" placeholder="Explain the design, circuit, code or build process."></textarea></label><label class="full">Challenges &amp; lessons<textarea name="lessons" placeholder="What did you change, fix, or learn?"></textarea></label><label class="full">Project photos<input name="photos" id="photos" type="file" accept="image/*" multiple><span class="hint">Add your real build photos or CAD screenshots. Images are saved locally, so export a backup.</span></label><div id="photoPreview" class="full" style="display:flex;gap:8px;flex-wrap:wrap"></div></div><div class="modal-bottom"><button type="button" class="btn" data-close="editor">Cancel</button><button type="submit" class="btn primary">Save project</button></div></form></dialog>
 <dialog id="detail"><div class="modal-head"><h2>Project details</h2><button class="iconbtn" data-close="detail" aria-label="Close">×</button></div><div id="detailBody" class="modal-content"></div></dialog><div id="notice" role="status"></div>
@@ -75,6 +75,14 @@ function galleryPhoto(p){
  const close=button('×',()=>big.close(),'step');close.setAttribute('aria-label','Close photos');
  big.addEventListener('click',e=>{if(e.target===big)big.close()});
  for (const node of [big,open]){
+  let touch=null;
+  node.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+  node.addEventListener('touchend',e=>{
+   if(!touch||!e.changedTouches.length)return;
+   const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6){if(e.cancelable)e.preventDefault();display(dx<0?1:-1)}
+   touch=null
+  },{passive:false});
   node.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();display(e.key==='ArrowRight'?1:-1)}});
  }
  controls.append(caption,stepper(-1),stepper(1));
@@ -87,11 +95,11 @@ function render(){
   if(filter==='Arduino'&&p.path!=='candybot/')continue;
   const card=el('article','project'),body=el('div','project-body'),head=el('h3'),actions=el('div','card-actions');
   head.append(link(p.path,p.title+' ↗','project-name'));
-  actions.append(link(p.path+p.lab,p.action+' →','textlink'),link(p.path,'Build notes','subtle'));
+  actions.append(link(p.path+p.lab,p.action+' →','textlink'),link(p.path+(p.path==='candybot/'?'#engineering':'#process'),'Build notes','subtle'));
   body.append(el('div','tag',p.meta),head,el('p','',p.story),actions);
   card.append(galleryPhoto(p),body);gallery.append(card)
  }
-for(const p of projects.filter(p=>p.id!=="frame"&&(filter==="All"||p.category===filter))){const card=el("article","project entry");if(p.photos?.length&&safePhoto(p.photos[0])){const im=el("div","project-image"),img=el("img");img.src=p.photos[0];img.alt=p.title;im.append(img);card.append(im)}else{card.classList.add("no-photo")}const body=el("div","project-body");body.append(el("div","tag",p.category+" · "+p.status),el("h3","",p.title),el("p","",p.summary));const actions=el("div","card-actions");if(p.id==="mayrov")actions.append(link("#models","Explore the claw concept ↓","textlink"));actions.append(button(p.id==="mayrov"?"Project details":"View project ↗",()=>showDetail(p),p.id==="mayrov"?"subtle":"textlink"));body.append(actions);card.append(body);gallery.append(card)}
+for(const p of projects.filter(p=>p.id!=="frame"&&(filter==="All"||p.category===filter))){const card=el("article","project entry");if(p.photos?.length&&safePhoto(p.photos[0])){const im=el("div","project-image"),img=el("img");img.src=p.photos[0];img.alt=p.title;im.append(img);card.append(im)}else{card.classList.add("no-photo")}const body=el("div","project-body");body.append(el("div","tag",p.category+" · "+p.status),el("h3","",p.title),el("p","",p.summary));const actions=el("div","card-actions");if(p.id==="mayrov")actions.append(link("#models","Try the grip test ↓","textlink"));actions.append(button(p.id==="mayrov"?"Project details":"View project ↗",()=>showDetail(p),p.id==="mayrov"?"subtle":"textlink"));body.append(actions);card.append(body);gallery.append(card)}
 document.querySelectorAll(".tab").forEach(t=>{t.classList.toggle("active",t.dataset.filter===filter);t.setAttribute("aria-pressed",String(t.dataset.filter===filter))})}
 function openEditor(p,category="Arduino"){if(detail.open)detail.close();editing=p?.id||null;pendingPhotos=[...(p?.photos||[])];form.reset();$("#editorTitle").textContent=p?"Edit project":"New project template";for(const k of ["title","category","status","summary","tools","process","lessons"]){if(p&&p[k]!=null)form.elements[k].value=p[k]}if(!p)form.elements.category.value=category;showPreview();editor.showModal()}
 function showPreview(){const preview=$("#photoPreview");preview.replaceChildren();pendingPhotos.forEach((s,i)=>{if(!safePhoto(s))return;const box=el("div");box.style.cssText="position:relative;width:105px;height:85px";const img=el("img");img.src=s;img.alt="Project photo";img.style.cssText="width:100%;height:100%;object-fit:contain;border-radius:7px";let remove=button("×",()=>{pendingPhotos.splice(i,1);showPreview()},"iconbtn");remove.setAttribute("aria-label","Remove photo");remove.style.cssText="position:absolute;right:2px;top:2px;background:#08111c;width:26px;height:26px";box.append(img,remove);preview.append(box)})}
@@ -107,7 +115,7 @@ $("#export").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([J
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),vadd=(a,b)=>a.map((v,i)=>v+b[i]),vsub=(a,b)=>a.map((v,i)=>v-b[i]),vmul=(a,s)=>a.map(v=>v*s),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>vmul(a,1/(Math.hypot(...a)||1));
 const metal='#aabdc9',dark='#273e51',cyan='#ff672e',gold='#efb263',black='#112634',white='#dce8eb';
 const models=[
- {id:'claw',title:'Robotic claw',sub:'Mechanisms / 3D design',detail:'Articulated two-finger gripper inspired by the MayROV claw. Operate the jaws and examine the assembly.',tag:'ILLUSTRATIVE MECHANISM'},
+ {id:'claw',title:'Robotic claw',sub:'Mechanisms / 3D design',detail:'A two-finger concept inspired by my robotics claw. The grip test checks the jaw opening and assumes enough friction to hold a block.',tag:'ILLUSTRATIVE MECHANISM'},
  {id:'board',title:'Microcontroller',sub:'Arduino / electronics',detail:'Explore a modeled microcontroller board, its headers, processor, ports and components.',tag:'ILLUSTRATIVE ELECTRONICS'},
  {id:'frame',title:'Picture frame',sub:'3D design / personalization',detail:'A stylized model of a customizable standing picture frame, inspired by the Christmas gift project.',tag:'ILLUSTRATIVE DESIGN'},
  {id:'gear',title:'Planetary gearbox',sub:'Engineering / concept',detail:'Explore a rotating mechanical gear assembly. This is a visualization concept, not a documented completed project.',tag:'CONCEPT MODEL'},
@@ -139,19 +147,98 @@ class Viewer{
  render(dt){if(!this.visible||!this.w||!this.ctx)return;if(this.auto&&!this.drag){this.yaw+=dt*.23;this.t+=dt*.58;this.dirty=true}if(!this.dirty)return;this.dirty=false;const c=this.ctx,w=this.w,h=this.h,center=[w/2,h*.48],scale=Math.min(w,h)*.178*this.zoom,cy=Math.cos(this.yaw),sy=Math.sin(this.yaw),cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);
  const transform=p=>{const x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp;return[x,y,p[1]*sp+z*cp]},proj=p=>{const f=Math.max(.35,7/(7-p[2]));return[center[0]+p[0]*scale*f,center[1]-p[1]*scale*f]};
  c.clearRect(0,0,w,h);const glow=c.createRadialGradient(w*.52,h*.47,5,w*.52,h*.47,w*.55);glow.addColorStop(0,'rgba(152,168,180,.11)');glow.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=glow;c.fillRect(0,0,w,h);c.save();c.strokeStyle='rgba(100,213,229,.095)';c.lineWidth=1;for(let i=-5;i<=5;i++){let a=proj(transform([i*.65,-1.9,-3.3])),b=proj(transform([i*.65,-1.9,3.3]));c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();a=proj(transform([-3.3,-1.9,i*.65]));b=proj(transform([3.3,-1.9,i*.65]));c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}c.restore();
- if(!this.mesh||this.lastId!==this.id||this.id==='gear'&&this.auto||this.id==='claw'&&this.lastOpen!==this.open){this.mesh=model(this.id,this.t,this.open);this.lastId=this.id;this.lastOpen=this.open}
+ if(!this.mesh||this.lastId!==this.id||this.id==='gear'&&this.auto||this.id==='claw'&&this.lastOpen!==this.open){this.mesh=!this.mini&&this.id==="claw"&&grip.enabled?testMesh(this.open):model(this.id,this.t,this.open);this.lastId=this.id;this.lastOpen=this.open}
  const faces=[];let cut=Infinity;if(this.layer<100){let lo=Infinity,hi=-Infinity;for(const f of this.mesh.faces)for(const p of f.p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}cut=lo+(hi-lo)*this.layer/100}function clipLayer(points){if(cut===Infinity)return points;let out=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],ai=a[1]<=cut,bi=b[1]<=cut;if(ai)out.push(a);if(ai!==bi){let t=(cut-a[1])/(b[1]-a[1]);out.push(a.map((x,j)=>x+(b[j]-x)*t))}}return out}for(const f of this.mesh.faces){const source=clipLayer(f.p);if(source.length<3)continue;const p=source.map(p=>transform(this.explode&&f.group?[p[0]*1.23,p[1]+.35,p[2]+.30]:p));let n=norm(cross(vsub(p[1],p[0]),vsub(p[2],p[0])));let shade=.56+Math.abs(n[0]*-.32+n[1]*.68+n[2]*.48)*.59;let z=p.reduce((a,b)=>a+b[2],0)/p.length;faces.push({p:p.map(proj),z,col:rgb(f.c).map(v=>clamp(Math.round(v*shade),0,255))})}faces.sort((a,b)=>a.z-b.z);for(const f of faces){c.beginPath();c.moveTo(...f.p[0]);for(let i=1;i<f.p.length;i++)c.lineTo(...f.p[i]);c.closePath();if(!this.wire){c.fillStyle='rgb('+f.col.join(',')+')';c.fill()}c.strokeStyle=this.wire?'rgba(119,237,244,.72)':'rgba(10,29,38,.22)';c.lineWidth=this.wire?.8:.48;c.stroke()}
  }
 }
 const mainCanvas=document.querySelector('#hero-model'),main=new Viewer(mainCanvas,'claw'),all=[main];const cards=document.querySelector('#model-grid'),heroName=document.querySelector('#model-name'),heroTag=document.querySelector('#model-tag'),heroDesc=document.querySelector('#model-description'),jaw=document.querySelector('#jaw-controls'),status=document.querySelector('#lab-status'),spinBtn=document.querySelector('#spin-btn'),wireBtn=document.querySelector('#wire-btn'),explodeBtn=document.querySelector('#explode-btn');
-function choose(id){const item=models.find(m=>m.id===id)||{title:'Your imported 3D model',detail:'Preview is stored only in your browser session. Drag to inspect your mesh.',tag:'YOUR LOCAL FILE'};heroName.textContent=item.title;heroTag.textContent=item.tag;heroDesc.textContent=item.detail;jaw.hidden=id!=='claw';main.set(id);cards.querySelectorAll('button[data-model]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===id)));status.textContent='Viewing '+item.title;}
+// Concept only. The grip check uses the same linkage and pad dimensions as
+// the displayed claw. Widths are relative to the largest jaw opening.
+const gripBtn=document.querySelector('#grip-btn'),testBar=document.querySelector('#grip-test'),testSize=document.querySelector('#load-size'),gripRun=document.querySelector('#grip-run'),gripNote=document.querySelector('#grip-note'),jawRange=document.querySelector('#jaw-range');
+const grip={enabled:false,stage:'ready',progress:0,raise:0,width:.78,contact:0};
+const gap=open=>2*.70*(.70+.42*open+.76*Math.sin(.8*open+.1)-.24);
+const ease=t=>t*t*(3-2*t);
+function testMesh(open){
+ const m=claw(open),mount=-1.48+.70*(1.35+.76*Math.cos(.8*open+.1))+1.28*grip.raise;
+ for(const face of m.faces){
+  face.p=face.p.map(([x,y,z])=>[x*.70,mount-y*.70,z*.70])
+ }
+ const y=-1.48+1.28*grip.progress,w=gap(1)*grip.width;
+ m.box(0,y,0,w,.84,.91,'#e9a334');
+ m.box(0,y,.458,w*.46,.39,.016,black);
+ for(const s of [-1,1])m.box(s*w*.34,y,0,.057,.856,.925,'#ffe7aa');
+ m.box(0,y,.478,w*.30,.09,.02,white);
+ m.box(0,-1.96,0,3.1,.12,1.65,dark);
+ return m
+}
+function gripStatus(msg){
+ gripNote.textContent=msg;
+ gripRun.textContent=grip.stage==='held'?'Release':'Grab & lift';
+ const lock=grip.stage!=='ready';
+ gripRun.disabled=lock&&grip.stage!=='held';
+ testSize.disabled=jawRange.disabled=lock;
+ document.querySelector('#load-pct').textContent=testSize.value+'%';
+ main.mesh=null;main.dirty=true
+}
+function gripMode(enable){
+ grip.enabled=enable;testBar.hidden=!enable;gripBtn.setAttribute('aria-pressed',String(enable));
+ grip.stage='ready';grip.progress=0;grip.raise=1;grip.width=+testSize.value/100;
+ if(enable){
+  main.auto=false;main.yaw=-.31;main.pitch=.19;main.zoom=1;main.explode=false;main.layer=100;
+  explodeBtn.setAttribute('aria-pressed','false');
+  document.querySelector('#layer-range').value=100;document.querySelector('#layer-value').textContent='100%';
+ }
+ main.open=enable?1:.6;jawRange.value=main.open*100;
+ gripStatus('Size the block, set the jaws, then try to lift it.')
+}
+gripBtn.onclick=()=>gripMode(!grip.enabled);
+testSize.oninput=()=>{grip.width=+testSize.value/100;gripStatus('Width is a percentage of the widest grip.')};
+gripRun.onclick=()=>{
+ if(grip.stage==='held'){grip.stage='drop';grip.time=0;gripStatus('Opening the jaws…');return}
+ if(grip.stage!=='ready')return;
+ const width=grip.width*gap(1);
+ if(width>gap(1)){gripStatus('Too wide for the claw. Make the block smaller.');return}
+ if(width>gap(main.open)){gripStatus('The jaws are too close together. Open them wider.');return}
+ let lo=0,hi=1;
+ for(let i=0;i<18;i++){let mid=(lo+hi)/2;if(gap(mid)<width)lo=mid;else hi=mid}
+ grip.contact=hi;grip.miss=width<gap(0);grip.start=main.open;grip.time=0;grip.stage='lift';
+ gripStatus('Lowering the claw…')
+};
+function advanceGrip(dt){
+ if(!grip.enabled||!['drop','lift'].includes(grip.stage))return;
+ grip.time+=dt;
+ const t=grip.time;
+ if(grip.stage==='drop'){
+  main.open=grip.contact+(1-grip.contact)*ease(Math.min(t/.38,1));
+  grip.progress=1-Math.min(1,Math.pow(Math.max(t-.06,0)/.49,2));
+  if(t>.57){grip.stage='ready';gripStatus('Released. Try a different block width.')}
+ }else{
+  if(t<.68)grip.raise=1-ease(t/.68);
+  else if(t<1.3){
+   grip.raise=0;main.open=grip.start+(grip.contact-grip.start)*ease((t-.68)/.62);
+   gripNote.textContent='Closing the jaws…'
+  }else{
+   main.open=grip.contact;grip.raise=ease(Math.min(1,(t-1.3)/.7));
+   grip.progress=grip.miss?0:grip.raise;
+   gripNote.textContent=grip.miss?'No contact.':'Lifting…';
+   if(t>=2){
+    grip.stage=grip.miss?'ready':'held';
+    if(grip.miss)main.open=1;
+    gripStatus(grip.miss?'The jaws closed without touching. Try a wider block.':'Lifted! Rotate the claw to inspect the grip.')
+   }
+  }
+ }
+ jawRange.value=Math.round(100*main.open);main.mesh=null;main.dirty=true
+}
+
+function choose(id){if(grip.enabled)gripMode(false);gripBtn.hidden=id!=='claw';const item=models.find(m=>m.id===id)||{title:'Your imported 3D model',detail:'Preview is stored only in your browser session. Drag to inspect your mesh.',tag:'YOUR LOCAL FILE'};heroName.textContent=item.title;heroTag.textContent=item.tag;heroDesc.textContent=item.detail;jaw.hidden=id!=='claw';main.set(id);cards.querySelectorAll('button[data-model]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===id)));status.textContent='Viewing '+item.title;}
 function toggle(btn,key){main[key]=!main[key];main.dirty=true;btn.setAttribute('aria-pressed',String(main[key]))}
-spinBtn.onclick=()=>toggle(spinBtn,'auto');wireBtn.onclick=()=>toggle(wireBtn,'wire');explodeBtn.onclick=()=>toggle(explodeBtn,'explode');document.querySelector('#reset-model').onclick=()=>{main.reset();main.wire=false;main.explode=false;main.layer=100;document.querySelector("#layer-range").value=100;document.querySelector("#layer-value").textContent="100%";wireBtn.setAttribute('aria-pressed','false');explodeBtn.setAttribute('aria-pressed','false')};document.querySelector('#jaw-range').oninput=e=>{main.open=Number(e.target.value)/100;main.dirty=true};document.querySelector('#layer-range').oninput=e=>{main.layer=Number(e.target.value);document.querySelector('#layer-value').textContent=main.layer+'%';main.dirty=true};document.querySelector('#zoom-in').onclick=()=>{main.zoom=clamp(main.zoom*1.14,.45,2.4);main.dirty=true};document.querySelector('#zoom-out').onclick=()=>{main.zoom=clamp(main.zoom/1.14,.45,2.4);main.dirty=true};
+spinBtn.onclick=()=>toggle(spinBtn,'auto');wireBtn.onclick=()=>toggle(wireBtn,'wire');explodeBtn.onclick=()=>toggle(explodeBtn,'explode');document.querySelector('#reset-model').onclick=()=>{gripMode(false);main.reset();main.wire=false;main.explode=false;main.layer=100;document.querySelector("#layer-range").value=100;document.querySelector("#layer-value").textContent="100%";wireBtn.setAttribute('aria-pressed','false');explodeBtn.setAttribute('aria-pressed','false')};document.querySelector('#jaw-range').oninput=e=>{main.open=Number(e.target.value)/100;main.dirty=true};document.querySelector('#layer-range').oninput=e=>{main.layer=Number(e.target.value);document.querySelector('#layer-value').textContent=main.layer+'%';main.dirty=true};document.querySelector('#zoom-in').onclick=()=>{main.zoom=clamp(main.zoom*1.14,.45,2.4);main.dirty=true};document.querySelector('#zoom-out').onclick=()=>{main.zoom=clamp(main.zoom/1.14,.45,2.4);main.dirty=true};
 for(const item of models){let card=document.createElement('article');card.className='model-card';let view=document.createElement('div');view.className='mini-stage';let canvas=document.createElement('canvas');view.append(canvas);let b=document.createElement('button');b.type='button';b.className='model-select';b.dataset.model=item.id;b.setAttribute('aria-pressed',String(item.id==='claw'));let head=document.createElement('span');head.textContent=item.title;let sub=document.createElement('small');sub.textContent=item.sub;b.append(head,sub);b.onclick=()=>{choose(item.id);document.querySelector('#models').scrollIntoView({behavior:'smooth'})};card.append(view,b);cards.append(card);let v=new Viewer(canvas,item.id,true);all.push(v);view.addEventListener('pointerenter',()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){v.auto=true;v.dirty=true}});view.addEventListener('pointerleave',()=>v.auto=false)}
 function normalizeMesh(faces){if(!faces.length)throw Error('No triangles found');let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let f of faces)for(let p of f)for(let i=0;i<3;i++){if(!Number.isFinite(p[i]))throw Error('Invalid vertex');lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}let center=lo.map((v,i)=>(v+hi[i])/2),s=3.4/(Math.max(...hi.map((v,i)=>v-lo[i]))||1),m=new Mesh();for(let f of faces)m.face(f.map(p=>vmul(vsub(p,center),s)),metal);return m}
 async function loadModel(file){if(!file||file.size>18e6)throw Error('Select a model under 18 MB.');const buf=await file.arrayBuffer(),ext=file.name.split('.').pop().toLowerCase(),faces=[];if(ext==='stl'){let d=new DataView(buf),count=buf.byteLength>=84?d.getUint32(80,true):0;if(buf.byteLength===84+count*50){let every=Math.max(1,Math.ceil(count/12000));for(let i=0;i<count;i+=every){let p=[];for(let j=0;j<3;j++){let o=84+i*50+12+j*12;p.push([d.getFloat32(o,true),d.getFloat32(o+4,true),d.getFloat32(o+8,true)])}faces.push(p)}}else{let t=new TextDecoder().decode(buf),matches=[...t.matchAll(/vertex\s+([-+\deE.]+)\s+([-+\deE.]+)\s+([-+\deE.]+)/g)];let every=Math.max(1,Math.ceil(matches.length/36000));for(let i=0;i+2<matches.length;i+=3*every)faces.push(matches.slice(i,i+3).map(a=>a.slice(1,4).map(Number)))}}else if(ext==='obj'){let verts=[],t=new TextDecoder().decode(buf);for(let line of t.split(/\r?\n/)){let a=line.trim().split(/\s+/);if(a[0]==='v')verts.push(a.slice(1,4).map(Number));if(a[0]==='f'){let ix=a.slice(1).map(v=>parseInt(v.split('/')[0],10)).map(v=>v<0?verts.length+v:v-1);for(let i=1;i<ix.length-1&&faces.length<12000;i++){let tri=[verts[ix[0]],verts[ix[i]],verts[ix[i+1]]];if(tri.every(Boolean))faces.push(tri)}}}}else throw Error('Use STL or OBJ files.');imported=normalizeMesh(faces);choose('imported');status.textContent='Loaded '+file.name+' · '+faces.length.toLocaleString()+' preview triangles';document.querySelector('#models').scrollIntoView({behavior:'smooth'})}
 document.querySelector('#model-upload').onchange=async e=>{try{await loadModel(e.target.files[0])}catch(err){status.textContent=err.message}e.target.value=''};
-let last=0;function tick(now){let dt=Math.min(.06,(now-last)/1000||0);last=now;for(let v of all)v.render(dt);spinBtn.setAttribute('aria-pressed',String(main.auto));requestAnimationFrame(tick)}document.querySelector('#gallery').addEventListener('click',e=>{if(e.target.closest('a[href="#models"]'))choose('claw')});choose('claw');requestAnimationFrame(tick);
+let last=0;function tick(now){let dt=Math.min(.06,(now-last)/1000||0);last=now;advanceGrip(dt);for(let v of all)v.render(dt);if(spinBtn.getAttribute('aria-pressed')!==String(main.auto))spinBtn.setAttribute('aria-pressed',String(main.auto));requestAnimationFrame(tick)}document.querySelector('#gallery').addEventListener('click',e=>{if(e.target.closest('a[href="#models"]')){choose('claw');gripMode(true)}});choose('claw');requestAnimationFrame(tick);
 })();
-</script><script src="gears.js?v=10"></script></body></html>
+</script><script src="gears.js?v=12"></script></body></html>
 

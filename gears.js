@@ -32,7 +32,7 @@ function shape(teeth,r){
 }
 function layout(){
  const sum=n+24,space=Math.min(245,sum*6.25),a=space*24/sum,b=space-a;
- const x=300-(space*cos(tilt)+b-a)/2,y=163;
+ const x=300-(space*cos(tilt)+b-a)/2,y=157;
  pair=[[x,y,a,24],[x+space*cos(tilt),y+space*sin(tilt)*flatten,b,n]].map(([x,y,r,t])=>({x,y,r,t,path:shape(t,r)}));
  render()
 }
@@ -44,14 +44,15 @@ function disk(x,y,r,fill,stroke=ink,lw=1.35){
 function line(x,y,u,v,col,lw=1){
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke()
 }
-function gear({x,y,r,path,t},a,second){
+function gear({x,y,r,path,t},a,second,layer){
  ctx.save();ctx.translate(x,y);ctx.scale(1,flatten);ctx.rotate(a);
  const face=second?'#454b52':orange;
- for(let depth=22;depth>=0;depth-=2){
+ {const depth=layer;
   ctx.save();ctx.translate(depth*sin(a),depth*cos(a));ctx.fillStyle=depth?(second?'#21262c':'#b3360c'):face;
   ctx.strokeStyle=depth===22||!depth?'#17191d':ctx.fillStyle;ctx.lineWidth=depth?2:1.7;
   ctx.fill(path,'evenodd');ctx.stroke(path);ctx.restore()
  }
+ if(layer){ctx.restore();return}
  const rim=r*(1-3/t);
  disk(0,0,rim,null,second?'#959ca1':'#922b08',1.25);
  disk(0,0,rim-3,null,second?'#2a2f36':'#ff8754',1);
@@ -83,13 +84,15 @@ function render(){
   disk(0,0,g.r+11,'#181d2320',null);ctx.restore();
   line(g.x,15,g.x,298,'#85878988');line(g.x-g.r-34,g.y,g.x+g.r+34,g.y,'#85878988')
  }
- gear(pair[0],tilt+phase,false);
- gear(pair[1],tilt+Math.PI+Math.PI/n-phase*24/n,true);
+ for(let depth=22;depth>=0;depth-=2){
+  gear(pair[0],tilt+phase,false,depth);
+  gear(pair[1],tilt+Math.PI+Math.PI/n-phase*24/n,true,depth);
+ }
  ctx.font='bold 14px monospace';ctx.fillStyle='#414448';
  ctx.fillText('24T',26,46);ctx.fillText(n+'T',546,244);
  line(26,53,77,53,ink);line(77,53,113,89,ink);
  line(510,251,574,251,ink);line(510,251,480,221,ink);
- ctx.font='15px monospace';ctx.fillText('↔ Drag to turn',365,289)
+ ctx.font='17px monospace';ctx.fillText('↔ Drag to turn',365,289)
 }
 function tick(t){
  request=0;if(!visible||!on)return;
