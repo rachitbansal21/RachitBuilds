@@ -26,32 +26,57 @@ function coin(x,y,rotation=0){
 function ball(x,y){
  disk(x,y,12,'#9d2a19');disk(x,y-2,11,fire);disk(x-4,y-6,3,'#ffd7b7')
 }
-const prototypePhoto=new Image();
-prototypePhoto.onload=()=>{dirty=true};
-prototypePhoto.src='assets/candybot-clean.jpg';
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
- const scale=w*Math.min(2,devicePixelRatio||1)/1200;
- const W=Math.round(1200*scale),H=Math.round(900*scale);
+ const W=Math.round(w*Math.min(2,devicePixelRatio||1)),H=Math.round(W*560/1000);
  if(machine.width!==W||machine.height!==H){machine.width=W;machine.height=H}
- pen.setTransform(W/1200,0,0,H/900,0,0);
- if(!prototypePhoto.naturalWidth)return;
- pen.drawImage(prototypePhoto,0,0,1200,900);
- const cx=909,cy=440,rx=164,ry=151;
- // Rotate the photographed wheel in its own elliptical plane.
- pen.save();pen.translate(cx,cy);pen.scale(rx,ry);pen.beginPath();pen.arc(0,0,1,0,TAU);pen.clip();pen.rotate(-wheel);pen.scale(1/rx,1/ry);pen.drawImage(prototypePhoto,-cx,-cy,1200,900);pen.restore();
- // Pocket centers are halfway between adjacent spokes. The photo's upper
- // left spoke is approximately -108 degrees; the next is -63 degrees.
- const colors=['#a52c22','#316d38','#c98117','#61402b','#245f9e'];
- function candy(x,y,c){pen.save();pen.translate(x,y);pen.scale(1,.78);pen.shadowColor='#41280088';pen.shadowBlur=5;pen.shadowOffsetY=3;let g=pen.createRadialGradient(-4,-5,1,0,0,14);g.addColorStop(0,'#fff8');g.addColorStop(.32,c);g.addColorStop(1,c);disk(0,0,14,g);pen.restore()}
- for(let k=0;k<3;k++){const a=(-85.5+k*45)*Math.PI/180-wheel;candy(cx+104*Math.cos(a),cy+96*Math.sin(a),colors[(k+count)%colors.length])}
- // Replace only the lit portion of the original central LCD.
- const g=pen.createLinearGradient(0,761,0,810);g.addColorStop(0,'#0647bd');g.addColorStop(1,'#0879f6');box(434,761,244,48,g,2);
- pen.font='22px monospace';pen.textAlign='left';pen.fillStyle='#bceeff';pen.fillText($('lcd').textContent,445,787,224);
- function quarter(x,y,t){pen.save();pen.translate(x,y);pen.scale(.55+.45*Math.abs(Math.cos(t*4)),1);let g=pen.createLinearGradient(-20,-20,20,20);g.addColorStop(0,'#f6f7f5');g.addColorStop(.5,'#aeb3b7');g.addColorStop(1,'#e1e3e3');disk(0,0,22,'#747b80');disk(0,-1,20,g);pen.strokeStyle='#777e82';pen.lineWidth=1;pen.beginPath();pen.arc(0,-1,16,0,TAU);pen.stroke();label('25¢',0,5,'#50565b',11);pen.restore()}
- if(dropping!==null){pen.save();pen.globalAlpha=Math.min(1,(1-dropping)*8);quarter(255,125+220*dropping*dropping,dropping);pen.restore()}
- if(returning!==null)quarter(266,663+151*returning*returning,returning);else if(returned)quarter(266,815,0);
- if(sweet!==null)candy(855,570+174*sweet*sweet,colors[count%colors.length]);
+ pen.setTransform(W/1000,0,0,H/560,0,0);pen.clearRect(0,0,1000,560);
+ const ink='#343b40',gold='#e8b943',edge='#9c7426',paper='#f5f3ee';
+ function rect(x,y,w,h,c,r=4,stroke=ink){box(x,y,w,h,c,r);pen.strokeStyle=stroke;pen.lineWidth=1.4;pen.stroke()}
+ function txt(t,x,y,size=13,c=ink,align='center'){pen.font=size+'px system-ui,sans-serif';pen.textAlign=align;pen.fillStyle=c;pen.fillText(t,x,y)}
+ function line(p,c=ink,width=1.5){path(p,c,width)}
+ function part(x,y,w,h){rect(x+9,y-9,w,h,'#b78b30',5,edge);rect(x,y,w,h,gold,5,edge)}
+ function candy(x,y,k){const colors=['#a83b32','#356b83','#46734a','#b87828'];pen.save();pen.translate(x,y);pen.scale(1,.87);disk(0,2,12,'#0002');disk(0,0,11,colors[k%4]);pen.strokeStyle='#0003';pen.lineWidth=1;pen.stroke();pen.beginPath();pen.ellipse(-3,-4,4,2,-.4,0,TAU);pen.fillStyle='#ffffff65';pen.fill();pen.restore()}
+ function quarter(x,y){disk(x,y+2,17,'#0002');disk(x,y,16,'#b9c0c3');pen.strokeStyle='#747d82';pen.lineWidth=1.5;pen.stroke();disk(x,y,12,'#d9ddde');txt('25¢',x,y+4,10,'#535e65')}
+ txt('01  /  COIN HOLDER',170,45,14);txt('02  /  CONTROLLER',500,45,14);txt('03  /  DISPENSER',818,45,14);
+ line([[45,485],[955,485]],'#c8c5bc',1);
+ // Open-front coin channel, with a fixed guide and movable release.
+ part(95,112,150,320);rect(113,130,114,272,'#e9e6dc',3,edge);
+ rect(135,130,70,233,'#f9f8f4',2,'#b6b4ab');
+ rect(137,104,66,13,'#3d4244',3);line([[170,76],[170,98]],'#8d9292',1);
+ for(let k=0;k<Math.min(held,5);k++)quarter(170,345-k*32);
+ if(dropping!==null)quarter(170,79+266*dropping*dropping);
+ const shift=slider/travel*60;
+ rect(114-shift,366,110,12,'#aeb7b9',2);rect(98-shift,359,23,26,gold,3,edge);
+ rect(107,403,126,25,'#c4a052',3,edge);
+ if(returning!==null)quarter(170,382+66*returning*returning);else if(returned)quarter(170,450);
+ txt('Release slider',170,512,13);
+ // Central electronics, independently drawn, no photo overlay.
+ line([[245,270],[300,270],[300,339],[375,339]],'#9c5d43',2);
+ line([[625,339],[682,339],[682,292],[714,292]],'#9c5d43',2);
+ rect(375,268,250,151,'#346d79',8,'#244a54');
+ rect(386,290,40,44,'#b9c3c6',3);rect(455,318,70,25,'#263238',3);
+ for(let k=0;k<12;k++){rect(435+k*13,280,8,8,'#d5c6a1',1,'#293b3e');rect(435+k*13,399,8,8,'#d5c6a1',1,'#293b3e')}
+ txt('ARDUINO',500,377,17,'#e7f0ed');disk(603,301,5,pulse>0?'#a8f178':'#294e42');
+ rect(355,148,290,92,'#416c57',5,'#2e4d40');rect(367,160,266,68,'#263b36',4);rect(379,172,242,44,'#b9d8ad',2,'#6c9275');
+ pen.font='19px monospace';pen.textAlign='center';pen.fillStyle='#263e2c';pen.fillText($('lcd').textContent,500,200,230);
+ line([[500,240],[500,268]],'#7e8279',2);txt('Sound-triggered control',500,512,13);
+ // Hopper and eight radial pockets, shown as an open engineering view.
+ const cx=818,cy=292,R=108;
+ path([[735,104],[901,104],[873,184],[763,184]],edge,1.5,gold);
+ path([[751,117],[885,117],[861,172],[775,172]],edge,1.2,'#f8e5a8');
+ for(let k=0;k<5;k++)candy(780+k*18,137+(k%2)*18,k);
+ disk(cx+7,cy-6,R+9,'#ad8131');disk(cx,cy,R+9,gold);disk(cx,cy,R,'#f4df9e');pen.strokeStyle=edge;pen.lineWidth=2;pen.stroke();
+ pen.save();pen.translate(cx,cy);pen.rotate(wheel);
+ for(let k=0;k<8;k++){pen.save();pen.rotate(k*TAU/8);rect(-5,-R,10,R-17,gold,1,edge);pen.restore()}
+ // Candy centers are exactly halfway between adjacent radial dividers.
+ for(let k=0;k<8;k++){const a=k*TAU/8+TAU/16-Math.PI/2;const bottom=Math.sin(a+wheel)>.91;if(!bottom||sweet===null&&count===0)candy(77*Math.cos(a),77*Math.sin(a),k)}
+ disk(0,0,19,'#b38a39');disk(0,0,10,'#707b80');disk(0,0,4,'#d8dcdd');pen.restore();
+ // Fixed outlet and collection tray.
+ path([[790,400],[846,400],[840,440],[796,440]],edge,1.5,gold);
+ rect(764,451,108,23,'#c4a052',3,edge);
+ if(sweet!==null)candy(818,405+49*sweet*sweet,count);else if(count)candy(818,453,count-1);
+ txt('45° per dispense',818,512,13);
 }
 
 function modeSet(m){
