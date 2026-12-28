@@ -47,7 +47,7 @@ function toast(message){const n=$("#notice");n.textContent=message;n.style.displ
 function persist(next){try{localStorage.setItem(KEY,JSON.stringify(next));projects=next;render();return true}catch{toast("Not enough browser storage. Try fewer or smaller photos, or export a backup.");return false}}
 function safePhoto(s){return typeof s==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,/i.test(s)}
 const builds=[
- {title:'CandyBot',path:'candybot/',lab:'#lab',action:'Run the machine',meta:'Arduino + 3D printing',story:'I used the clink of a quarter to turn a candy wheel. A loud clap works, too.',
+ {title:'CandyBot',path:'candybot/',lab:'#lab',action:'Run the machine',meta:'Arduino + 3D printing',story:'I used the clink of a quarter to turn a candy wheel. ',
  photos:[['candybot-clean','The complete candy vending machine, from the coin slot to the dispensing wheel','Full build'],['coin-clean','The sound sensor inside the yellow coin holder','Coin sensor'],['dispenser-clean','The back of the dispenser with its stepper motor','Motor mount']]},
  {title:'Christmas frames',path:'frames/',lab:'#cad',action:'Try a photo',meta:'3D design + printing',story:'A Christmas gift for my parents, with a hidden message on the back of each frame.',
  photos:[['mom','Black and red Mom frame with reindeer antlers','Mom'],['dad','The Dad version of the frame, visualized from CAD','Dad · CAD render'],['back','Custom Christmas greeting on the back of the frame','Engraving']]}
