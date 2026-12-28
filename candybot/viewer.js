@@ -29,7 +29,7 @@ function ball(x,y){
 function cutaway(){
  const w=machine.clientWidth;if(!w)return;
  const scale=Math.min(2,devicePixelRatio||1)*w/640;
- if(machine.width!==Math.round(scale*640)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*430)}
+ if(machine.width!==Math.round(scale*640)||machine.height!==Math.round(scale*430)){machine.width=Math.round(scale*640);machine.height=Math.round(scale*430)}
  pen.setTransform(scale,0,0,scale,0,0);pen.clearRect(0,0,640,430);
  for(let x=10;x<640;x+=20)for(let y=10;y<430;y+=20)box(x,y,1.6,1.6,'#464b52');
  path([[34,369],[606,369]],'#747a7f');

@@ -29,7 +29,7 @@ h2{letter-spacing:-.065em}.hero h1{font-weight:700;font-size:clamp(56px,6.5vw,93
 #picture-tools{margin-bottom:16px}
 #picture-options{margin-top:15px}#save-frame{margin-top:8px}.control:disabled{opacity:.45;cursor:default}
 .sensor-card.final{border-color:var(--orange)}
-#machine{cursor:auto;aspect-ratio:640/430;height:auto;touch-action:pan-y;background:#292d31}
+#machine{display:block;width:100%;cursor:auto;aspect-ratio:640/430;height:auto;touch-action:pan-y;background:#292d31}
 .sim-buttons{display:flex;flex-wrap:wrap;padding:16px;gap:10px;margin:0;border-top:1px solid #45474b}
 .sim-buttons .btn{flex:auto}
 .lab .sensor-line{padding:7px 0}
