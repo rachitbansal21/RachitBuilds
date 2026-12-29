@@ -79,3 +79,9 @@ html body button.gesture{display:block;margin:10px auto 18px;min-height:44px;bac
 html body button.gesture[hidden]{display:none}
 html body button.gesture[aria-pressed=true]{background:#243038;color:white}
 .bench:has(+button.gesture){padding-bottom:0}
+html body.rb-project header{background:var(--paper,#fbfaf7)!important}
+@media(max-width:1100px),(pointer:coarse){
+ html body.rb-project header{position:static!important}
+ html body.rb-project header .nav{width:100%;box-sizing:border-box;padding-inline:0}
+ html body.rb-project header nav a:nth-child(n){display:inline-flex!important}
+}
