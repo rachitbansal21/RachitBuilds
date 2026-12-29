@@ -9,9 +9,10 @@ const items=[
  {key:'flash',name:'WALL-E flashlight',type:'Electronics · CAD',url:'flashlight/',photo:'flashlight/assets/final.jpg'},
  {key:'mom',name:'Mom frame',type:'3D printing',url:'frames/?part=mom#cad',photo:'frames/assets/mom.jpg'},
  {key:'dad',name:'Dad frame',type:'3D printing',url:'frames/?part=dad#cad',photo:'frames/assets/dad.jpg'},
- {key:'stand',name:'Frame stand',type:'Functional CAD',url:'frames/?part=stand#cad',photo:'frames/assets/mom.jpg'}
+ {key:'stand',name:'Frame stand',type:'Functional CAD',url:'frames/?part=stand#cad',photo:'frames/assets/mom.jpg'},
+ {key:'mouse',name:'Humane mousetrap',type:'Print-in-place mechanism',url:'mousetrap/#cad',photo:'mousetrap/assets/product.webp'}
 ];
-const baseAngle=[.52,.65,.83,-.97,.25,-.27,.72],baseTilt=[.22,.22,.65,.35,.13,.13,.38];
+const baseAngle=[.52,.65,.83,-.97,.25,-.27,.72,-.92],baseTilt=[.22,.22,.65,.35,.13,.13,.38,.28];
 const easeAngle=(current,target,dt)=>current+Math.atan2(Math.sin(target-current),Math.cos(target-current))*Math.min(1,dt*4);
 const reduced=()=>window.rbPaused;
 const cache=new Map();
@@ -148,7 +149,7 @@ for(const box of document.querySelectorAll('.bench'))active(box,async()=>{
  const c=box.querySelector('canvas'),e=engine(c),q=s=>box.querySelector(s);
  await loadAll(e,box);
  let angleSide=0,target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
- const idx=n=>(n%7+7)%7;
+ const idx=n=>(n%items.length+items.length)%items.length;
  function select(n){target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=item.url;q('a').textContent=item.name+' ↗';q('[data-split]').textContent='Explode';box.wake()}
  select(target);q('[data-prev]').onclick=()=>select(target-1);q('[data-next]').onclick=()=>select(target+1);
  if(q('[data-reset]'))q('[data-reset]').onclick=()=>select(2);
@@ -230,9 +231,9 @@ if(play)active(play,async()=>{
  function reset(){
   narrow=layout();bounds=narrow?2.62:5.4;
   objects=Array.from({length:narrow?9:10},(_,i)=>({
-   i:i%7,x:narrow?(i%3-1)*1.88:(i%5-2)*2.06,
+   i:i%items.length,x:narrow?(i%3-1)*1.88:(i%5-2)*2.06,
    y:narrow?1.52-Math.floor(i/3)*1.58:(i<5?.55:-1.23),
-   size:narrow?1.35:1.52,angle:baseAngle[i%7],tilt:baseTilt[i%7],
+   size:narrow?1.35:1.52,angle:baseAngle[i%items.length],tilt:baseTilt[i%items.length],
    roll:0,vx:0,vy:0,spin:0,thrown:false,lift:0
   }));
   drag=null;hover=null

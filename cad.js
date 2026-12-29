@@ -6,6 +6,10 @@ async function groups(key){
   candy ||= fetch(base+'candybot/geometry.json').then(r=>{if(!r.ok)throw Error('CAD');return r.json()}).catch(err=>{candy=null;throw err});
   return (await candy).filter(p=>p.assembly===key).map(p=>({v:p.vertices,t:p.triangles,c:p.color}));
  }
+ if(key==='mouse'){
+  const r=await fetch(base+'mousetrap/models/assembly.json.gz');if(!r.ok)throw Error(key);
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+ }
  if(key==='claw'||key==='flash'){
   const r=await fetch(base+(key==='claw'?'rov-claw/models/final.json.gz':'flashlight/models/demo.json.gz'));if(!r.ok)throw Error(key);
   const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();

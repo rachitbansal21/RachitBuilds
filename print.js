@@ -7,7 +7,8 @@ const entries=[
  ['Coin holder','candybot/','coin','candybot/assets/coin-clean.jpg'],
  ['Dad frame','frames/','dad','frames/assets/dad.jpg'],
  ['ROV claw','rov-claw/','claw','rov-claw/assets/claw.jpg'],
- ['WALL-E flashlight','flashlight/','flash','flashlight/assets/final.jpg']
+ ['WALL-E flashlight','flashlight/','flash','flashlight/assets/final.jpg'],
+ ['Humane mousetrap','mousetrap/','mouse','mousetrap/assets/product.webp']
 ];
 async function geometry(key){
  const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
@@ -136,7 +137,7 @@ function renderer(canvas){
  return {set,draw}
 }
 function mount(root){
- const q=s=>root.querySelector(s),start=Number(root.dataset.print)||0,ids=root.dataset.only?root.dataset.only.split(',').map(Number):[0,1,2,3,4,5];
+ const q=s=>root.querySelector(s),start=Number(root.dataset.print)||0,ids=root.dataset.only?root.dataset.only.split(',').map(Number):entries.map((_,i)=>i);
  root.innerHTML=`<div class="print-stage"><canvas tabindex="0" aria-label="3D print preview. Drag or use arrow keys to rotate."></canvas><img hidden alt=""><div class="print-info"><a></a><span>Drag to rotate</span></div><div class="print-value"></div></div>
  <div class="print-bar"><button class="print-run" type="button"></button><input type="range" min="0" max="100" value="0" aria-label="Print progress"><button type="button" class="print-replay">Replay</button></div>
  <div class="print-options" role="group" aria-label="Select a CAD model"></div>`;

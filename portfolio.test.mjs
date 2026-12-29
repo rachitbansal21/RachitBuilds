@@ -154,3 +154,20 @@ test('the reel plays in view, respects a manual pause, and keeps the task when c
  assert.ok(player.paused)
  assert.equal(player.src,'candybot/assets/mobile.mp4')
 })
+
+test('mousetrap CAD and prototype page are connected to project and model collections',async()=>{
+ const parts=await context.window.readCAD('mouse')
+ assert.deepEqual(parts.map(p=>p.name),['Enclosure','One-way flap','Removable lid'])
+ for(const p of parts){assert.ok(p.v.length&&p.t.length);assert.ok(p.t.every(t=>t.every(i=>i>=0&&i<p.v.length)))}
+ for(const path of ['assets/product.webp','assets/open.webp','assets/lid.webp','assets/flap.webp','models/assembly.step','models/case.stl','models/flap.stl','models/lid.stl'])
+  assert.ok(fs.statSync('mousetrap/'+path).size>0)
+ const page=read('mousetrap/index.html')
+ assert.match(page,/have not tested it with an actual mouse yet/)
+ assert.match(page,/data-view="exploded"/)
+ assert.match(html,/title:'Humane mousetrap'/)
+ assert.match(html,/href="mousetrap\/#cad" data-model-card/)
+ assert.match(read('kinetic.js'),/key:'mouse'/)
+ assert.match(read('kinetic.js'),/n%items.length/)
+ assert.match(read('print.js'),/'mousetrap\/','mouse'/)
+ new vm.Script(read('mousetrap/viewer.js'))
+})
