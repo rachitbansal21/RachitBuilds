@@ -118,7 +118,16 @@ if(gl){
  gl_Position=vec4(-x*fit.x,(p.z*pitch.x-y*pitch.y)*fit.y,-(y*pitch.x+p.z*pitch.y)/800.,1.);
  float nx=q.x*orbit.x-q.y*orbit.y;float ny=q.x*orbit.y+q.y*orbit.x; n=vec3(-nx,q.z*pitch.x-ny*pitch.y,ny*pitch.x+q.z*pitch.y);}`;
  const frag=`precision mediump float; uniform vec3 color; uniform float lines; varying vec3 n;
- void main(){vec3 norm=normalize(n); float shade=.38+.56*max(0.,dot(norm,normalize(vec3(-.45,.65,.85))))+.12*max(0.,dot(norm,normalize(vec3(.8,.1,.4)))); float spec=.12*pow(max(0.,dot(norm,normalize(vec3(-.25,.35,1.)))),24.); gl_FragColor=vec4(mix(color*shade+vec3(.045+spec),vec3(1.,.85,.36),lines),1.);}`;
+ vec3 studioLight(vec3 surface,vec3 paint){vec3 n=normalize(surface);if(!gl_FrontFacing)n=-n;
+    vec3 L=normalize(vec3(-.55,.83,.66)),V=vec3(0.,0.,1.);
+    float key=max(dot(n,L),0.),edge=pow(1.-abs(n.z),3.);
+    vec3 R=reflect(-V,n);
+    float softbox=smoothstep(.64,.95,dot(R,normalize(vec3(-.72,.6,.42))));
+    float strip=smoothstep(.935,.993,dot(R,normalize(vec3(.9,.25,.4))));
+    vec3 fill=mix(vec3(.23,.24,.27),vec3(.75,.82,.90),n.y*.5+.5);
+    vec3 shaded=paint*(fill+.62*key+.12*max(0.,n.z))+.19*softbox+.28*strip+.12*edge;
+return shaded;}
+void main(){gl_FragColor=vec4(mix(studioLight(n,color),vec3(1.,.85,.36),lines),1.);}`;
  const compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
  program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vert));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
  for(const name of ['position','normal'])loc[name]=gl.getAttribLocation(program,name);for(const name of ['orbit','pitch','fit','shift','turn','axis','color','lines'])loc[name]=gl.getUniformLocation(program,name);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);

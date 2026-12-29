@@ -11,7 +11,16 @@ if(gl){
  float nx=normal.x*orbit.x-normal.y*orbit.y;float ny=normal.x*orbit.y+normal.y*orbit.x;n=vec3(-nx,normal.z*pitch.x-ny*pitch.y,ny*pitch.x+normal.z*pitch.y);}`;
  const frag=`precision mediump float;uniform vec3 color;uniform float lines;varying vec3 n;varying vec2 texcoord;
  uniform sampler2D printImage;uniform float usePicture;
- void main(){if(usePicture>0.5){gl_FragColor=texture2D(printImage,texcoord);return;}float shade=.55+.45*abs(dot(normalize(n),normalize(vec3(-.32,.62,.8))));gl_FragColor=vec4(mix(color*shade+vec3(.036),vec3(.93,.88,.68),lines),1.);}`;
+ vec3 studioLight(vec3 surface,vec3 paint){vec3 n=normalize(surface);if(!gl_FrontFacing)n=-n;
+    vec3 L=normalize(vec3(-.55,.83,.66)),V=vec3(0.,0.,1.);
+    float key=max(dot(n,L),0.),edge=pow(1.-abs(n.z),3.);
+    vec3 R=reflect(-V,n);
+    float softbox=smoothstep(.64,.95,dot(R,normalize(vec3(-.72,.6,.42))));
+    float strip=smoothstep(.935,.993,dot(R,normalize(vec3(.9,.25,.4))));
+    vec3 fill=mix(vec3(.23,.24,.27),vec3(.75,.82,.90),n.y*.5+.5);
+    vec3 shaded=paint*(fill+.62*key+.12*max(0.,n.z))+.19*softbox+.28*strip+.12*edge;
+return shaded;}
+void main(){if(usePicture>0.5){gl_FragColor=texture2D(printImage,texcoord);return;}gl_FragColor=vec4(mix(studioLight(n,color),vec3(.93,.88,.68),lines),1.);}`;
  const make=(t,s)=>{let sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh};
  program=gl.createProgram();gl.attachShader(program,make(gl.VERTEX_SHADER,vert));gl.attachShader(program,make(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const a of ['position','normal'])loc[a]=gl.getAttribLocation(program,a);for(const a of ['orbit','pitch','fit','shift','color','lines','usePicture'])loc[a]=gl.getUniformLocation(program,a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
 }

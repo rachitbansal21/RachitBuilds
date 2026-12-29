@@ -3,7 +3,16 @@ const $=id=>document.getElementById(id), canvas=$('model'), gl=canvas.getContext
 let version='final', meshes={}, loading={}, hideCover=false, stroke=55, yaw=Math.PI-.30, pitch=1.03, zoom=1, drag=null, anim=0, dirty=true;
 const finalColors=[[.13,.155,.16],[.34,.39,.40],[.23,.27,.28],[.13,.155,.16],[.34,.39,.40],[.23,.27,.28],[.29,.33,.34],[.17,.20,.21],[.17,.20,.21],[.29,.33,.34],[.40,.44,.45],[.20,.24,.25]];
 const vs=`attribute vec3 position;attribute vec3 normal;uniform vec3 center;uniform vec3 shift;uniform vec2 pivot;uniform vec2 turn;uniform vec2 orbit;uniform vec2 elev;uniform vec2 fit;uniform float depth;varying vec3 n;void main(){vec2 p=position.xy-pivot;vec3 v=vec3(p.x*turn.x-p.y*turn.y,p.x*turn.y+p.y*turn.x,position.z)+vec3(pivot,0.)+shift-center;vec3 q=vec3(normal.x*turn.x-normal.y*turn.y,normal.x*turn.y+normal.y*turn.x,normal.z);float x=v.x*orbit.x-v.y*orbit.y;float y=v.x*orbit.y+v.y*orbit.x;gl_Position=vec4(x*fit.x,(y*elev.y+v.z*elev.x)*fit.y,(y*elev.x-v.z*elev.y)/depth,1.);float nx=q.x*orbit.x-q.y*orbit.y;float ny=q.x*orbit.y+q.y*orbit.x;n=vec3(nx,ny*elev.y+q.z*elev.x,-ny*elev.x+q.z*elev.y);}`;
-const fs=`precision mediump float;uniform vec3 color;varying vec3 n;void main(){vec3 N=normalize(n);float light=.46+.63*max(0.,dot(N,normalize(vec3(-.38,.62,.9))))+.13*max(0.,dot(N,normalize(vec3(.75,-.15,.45))));float spec=.045*pow(max(0.,dot(N,normalize(vec3(-.35,.3,1.)))),25.);gl_FragColor=vec4(color*light+vec3(spec),1.);}`;
+const fs=`precision mediump float;uniform vec3 color;varying vec3 n;vec3 studioLight(vec3 surface,vec3 paint){vec3 n=normalize(surface);if(!gl_FrontFacing)n=-n;
+    vec3 L=normalize(vec3(-.55,.83,.66)),V=vec3(0.,0.,1.);
+    float key=max(dot(n,L),0.),edge=pow(1.-abs(n.z),3.);
+    vec3 R=reflect(-V,n);
+    float softbox=smoothstep(.64,.95,dot(R,normalize(vec3(-.72,.6,.42))));
+    float strip=smoothstep(.935,.993,dot(R,normalize(vec3(.9,.25,.4))));
+    vec3 fill=mix(vec3(.23,.24,.27),vec3(.75,.82,.90),n.y*.5+.5);
+    vec3 shaded=paint*(fill+.62*key+.12*max(0.,n.z))+.19*softbox+.28*strip+.12*edge;
+return shaded;}
+void main(){gl_FragColor=vec4(studioLight(n,color),1.);}`;
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 let program,loc={};
 if(gl){program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(let a of ['position','normal'])loc[a]=gl.getAttribLocation(program,a);for(let u of ['center','shift','pivot','turn','orbit','elev','fit','depth','color'])loc[u]=gl.getUniformLocation(program,u);gl.enable(gl.DEPTH_TEST)}

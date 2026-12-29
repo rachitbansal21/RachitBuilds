@@ -35,9 +35,9 @@ vec3 rx(vec3 p,float a){return vec3(p.x,cos(a)*p.y-sin(a)*p.z,sin(a)*p.y+cos(a)*
 vec3 rz(vec3 p,float a){return vec3(cos(a)*p.x-sin(a)*p.y,sin(a)*p.x+cos(a)*p.y,p.z);}`;
 function engine(canvas,offscreen=false){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:offscreen});if(!gl)throw Error('WebGL unavailable');
- const p=program(gl,`attribute vec3 pos,nor,col; uniform vec3 center,angles; uniform vec2 fit; uniform float size;
+ const p=program(gl,`attribute vec3 pos,nor,col; uniform vec3 center,angles;uniform vec2 view; uniform vec2 fit; uniform float size;
  varying vec3 N,C;varying float Y; ${rotation}
- void main(){Y=pos.y;vec3 v=rz(rx(ry(pos,angles.y),angles.x),angles.z)*size+center; gl_Position=vec4(v.xy*fit,-v.z*.10,1.);N=rz(rx(ry(nor,angles.y),angles.x),angles.z);C=col;}`,
+ void main(){Y=pos.y;vec3 v=rz(rx(ry(pos,angles.y),angles.x),angles.z)*size+center; v=ry(rx(v,view.x),view.y); gl_Position=vec4(v.xy*fit,-v.z*.10,1.);N=rz(rx(ry(nor,angles.y),angles.x),angles.z);N=ry(rx(N,view.x),view.y);C=col;}`,
  `precision mediump float;varying vec3 N,C;varying float Y;uniform float opacity;
    uniform float cut;
   void main(){
@@ -53,7 +53,7 @@ function engine(canvas,offscreen=false){
     vec3 color=C*(fill+.62*key+.12*max(0.,n.z))+.19*softbox+.28*strip+.12*edge;
     gl_FragColor=vec4(color,opacity);
   }`);
- const u=Object.fromEntries(['cut','center','angles','fit','size','opacity'].map(k=>[k,gl.getUniformLocation(p,k)])),a=Object.fromEntries(['pos','nor','col'].map(k=>[k,gl.getAttribLocation(p,k)])),meshes=new Map();
+ const u=Object.fromEntries(['view','cut','center','angles','fit','size','opacity'].map(k=>[k,gl.getUniformLocation(p,k)])),a=Object.fromEntries(['pos','nor','col'].map(k=>[k,gl.getAttribLocation(p,k)])),meshes=new Map();
  let fit=[1,1],w=1,h=1,unit=1;
  function buffer(data,mode=gl.TRIANGLES){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return{b,n:data.length/9,mode}}
  let shadow=[];for(let i=0;i<40;i++){let a=i*2*Math.PI/40,b=(i+1)*2*Math.PI/40;for(let v of [[0,0,0],[Math.cos(a),Math.sin(a)*.17,0],[Math.cos(b),Math.sin(b)*.17,0]])shadow.push(...v,0,0,0,.22,.29,.33)}const sh=buffer(new Float32Array(shadow));
@@ -73,7 +73,7 @@ function engine(canvas,offscreen=false){
  function shade(center,size,alpha=.1){gl.depthMask(false);mesh(sh,center,size,[0,0,0],alpha);gl.depthMask(true)}
  function point(x,y){return[(x-w/2)/unit,(h/2-y)/unit]}
  function project(x,y){return[w/2+x*unit,h/2-y*unit]}
- return{mesh,buffer,meshes,gl,resize,clear,load,draw,shade,point,project,get unit(){return unit},get fit(){return fit},get w(){return w},get h(){return h}}
+ return{view:(a,b)=>{gl.useProgram(p);gl.uniform2f(u.view,a,b)},mesh,buffer,meshes,gl,resize,clear,load,draw,shade,point,project,get unit(){return unit},get fit(){return fit},get w(){return w},get h(){return h}}
 }
 function side(P,M,R,newY,sign){let dx=R[0]-P[0],dy=newY-P[1],d=Math.hypot(dx,dy),L=Math.hypot(M[0]-P[0],M[1]-P[1]),K=Math.hypot(M[0]-R[0],M[1]-R[1]);let a=(L*L-K*K+d*d)/(2*d),h=Math.sqrt(Math.max(0,L*L-a*a));let X=[P[0]+a*dx/d+sign*h*dy/d,P[1]+a*dy/d-sign*h*dx/d];return {angle:Math.atan2(X[1]-P[1],X[0]-P[0])-Math.atan2(M[1]-P[1],M[0]-P[0]),linkAngle:Math.atan2(X[1]-newY,X[0]-R[0])-Math.atan2(M[1]-R[1],M[0]-R[0]),jaw:[2*(X[0]-M[0]),2*(X[1]-M[1]),0]}}
 function transformations(stroke){let y=49+20*stroke/100,dy=y-66.18,L=side([10.50,17.03],[-1.82,44.57],[19.98,66.19],y,-1),R=side([42.26,17.03],[54.54,44.59],[32.72,66.18],y,1);return {1:[[0,dy,0],[0,0],0,[32.72,66.18],R.linkAngle],2:[[0,0,0],[42.26,17.03],R.angle],4:[[0,dy,0],[0,0],0,[19.98,66.19],L.linkAngle],5:[[0,0,0],[10.50,17.03],L.angle],6:[[0,0,0],[42.26,-4.15],R.angle],7:[R.jaw,[0,0],0],8:[L.jaw,[0,0],0],9:[[0,0,0],[10.50,-4.15],L.angle],10:[[0,dy,0],[0,0],0]}}
@@ -123,7 +123,7 @@ function shadow(e,x,y,w){for(let j=1;j<=8;j++)e.shade([x,y,-1],w*(.35+j*.09),.03
 for(const box of document.querySelectorAll('.bench'))active(box,async()=>{
  const c=box.querySelector('canvas'),e=engine(c),q=s=>box.querySelector(s);
  await loadAll(e,box);
- let target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
+ let angleSide=0,target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
  const idx=n=>(n%7+7)%7;
  function select(n){target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=item.url;q('a').textContent=item.name+' ↗';q('[data-split]').textContent='Explode';box.wake()}
  select(target);q('[data-prev]').onclick=()=>select(target-1);q('[data-next]').onclick=()=>select(target+1);
@@ -140,13 +140,13 @@ for(const box of document.querySelectorAll('.bench'))active(box,async()=>{
    const n=Math.round(pos)+j,i=idx(n),d=n-pos,f=Math.exp(-d*d*2.6),m=e.meshes.get(items[i].key);
    const x=(narrow?2.5:1.76)*d+Math.tanh(3*d)*(narrow?.18:.63),y=.28*Math.abs(d)-.17+(over===n?.18:0),size=1.42+1.66*f;
    spots.push({n,x,y,r:size*.55});if(!m)continue;
-   if(over===n&&n===target&&!reduced())angle+=dt*.55;
-   const angles=[baseTilt[i]+tilt*f,baseAngle[i]+angle*f+d*.22,-.07*d];
+   if(over===n&&!reduced()){if(n===target)angle+=dt*.55;else angleSide+=dt*1.22}
+   const angles=[baseTilt[i]+tilt*f,baseAngle[i]+angle*f+d*.22+(over===n&&n!==target?angleSide:0),-.07*d];
    shadow(e,x,y-size*.47,size*.47);
    if(f*explode<.002)e.mesh(m,[x,y,0],size,angles);
    else m.ranges.forEach((r,l)=>{let a=2*Math.PI*l/m.ranges.length;e.mesh(m,[x+.86*explode*f*Math.cos(a),y+.86*explode*f*Math.sin(a),0],size*(1-.25*f*explode),angles,1,r)})
   }
-  return Math.abs(pos-target)>.001||Math.abs(+split-explode)>.001||over===target
+  return Math.abs(pos-target)>.001||Math.abs(+split-explode)>.001||over!==null
  }
 });
 // Parametric hard-surface parts for the printer, tank and test objects.
@@ -179,7 +179,7 @@ active(printer,async()=>{
  return dt=>{
   if(reduced()&&!done)finish();else if(!done){t+=dt;if(t>=8.5)finish()}
   let a=yaw+(1-smooth(t/2))*.68,b=tilt+.09*Math.sin(t*.68);
-  e.resize(6.1,6.15);e.clear();shadow(e,0,-2.51,2.55);
+  e.resize(6.1,6.65);e.clear();shadow(e,0,-2.51,2.55);
   function at(x,y,z){let X=x*Math.cos(a)+z*Math.sin(a),Z=z*Math.cos(a)-x*Math.sin(a);return [X,y*Math.cos(b)-Z*Math.sin(b),y*Math.sin(b)+Z*Math.cos(b)]}
   const block=(x,y,z,w,h,d,c,n)=>part(at(x,y,z),[w,h,d],c,[b,a,0],n);
   const ink='#22292f',steel='#a5afb3',light='#e4e9ea',black='#11181e',orange='#ff6531';
@@ -196,10 +196,10 @@ active(printer,async()=>{
   block(1.54,2.06,1.76,.25,.25,.02,'#50cfb4');
   block(0,2.32,0,3.55,.12,1.7,black);
   for(let j=0;j<4;j++){let x=(j-1.5)*.79;for(let i of [-1,1])part(at(x+i*.32,2.61,0),[.85,.06,.85],ink,[b,a,Math.PI/2],40);part(at(x,2.61,0),[.73,.61,.73],[orange,'#ffbd2d','#dbe1e1','#478d9e'][j],[b,a,Math.PI/2],40)}
-  const f=smooth((t-.45)/6.8),lift=smooth((t-7.2)/1.25),h=2.85*(m.high-m.low),bed=.45-h*f-lift*.44;
+  const f=smooth((t-.45)/6.8),lift=smooth((t-7.2)/1.25),h=1.82*(m.high-m.low),bed=.45-h*f-lift*.18;
   block(0,bed-.13,0,3.5,.22,2.88,black);block(0,bed,0,3.48,.038,2.84,'#99825d');
-  e.mesh(m,at(0,bed+.02-m.low*2.85,0),2.85,[b,a,0],1,null,m.low+(m.high-m.low)*f+.0001);
-  let x=Math.sin(t*12)*.84*(1-lift)+1.43*lift,z=Math.cos(t*4.2)*.67*(1-lift)-lift;
+  e.mesh(m,at(0,bed+.02-m.low*1.82,0),1.82,[b,a,0],1,null,m.low+(m.high-m.low)*f+.0001);
+  let x=Math.sin(t*12)*.36*(1-lift)+1.17*lift,z=Math.cos(t*4.2)*.18*(1-lift)-lift;
   block(0,1.02,z,3.72,.18,.17,steel);block(0,1.15,z,3.7,.06,.18,black);
   block(x,1.1,z+.14,.72,.84,.53,ink);block(x,1.16,z+.43,.66,.62,.06,light);
   for(let i=-3;i<=3;i++)block(x+i*.072,1.22,z+.47,.032,.3,.02,ink);
@@ -249,6 +249,30 @@ active(film,async()=>{
  const q=s=>film.querySelector(s),canvas=q('canvas'),e=engine(canvas),part=solids(e),video=q('video'),play=q('[data-play]');
  let shot='claw',t=0,rolling=true,yaw=0,pitch=0;
  await loadAll(e,film);
+ const gl=e.gl, water=program(gl,`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,.98,1.);}`,
+ `precision mediump float;varying vec2 uv;uniform float time;
+ float caustic(vec2 v){
+   vec2 p=v*9.;
+   for(int i=1;i<5;i++){float k=float(i);p+=.63*vec2(sin(p.y*k*.64+time*.8),cos(p.x*.68+time*.47+k));}
+   return pow(max(0.,1.-abs(sin(p.x+p.y*.56))),5.);
+ }
+ void main(){
+   float y=uv.y;float x=uv.x;
+   vec2 p=vec2(x*1.9,y);
+   vec3 c=mix(vec3(.018,.15,.25),vec3(.025,.59,.7),y);
+   c+=vec3(.12,.32,.25)*exp(-5.*distance(p,vec2(.79,1.09)));
+   float beam=x-.24*y+.012*sin(time*.5+x*13.);
+   c+=vec3(.19,.24,.21)*y*pow(.5+.5*sin(beam*44.+sin(beam*22.)),4.)*.44;
+   float floorY=.225+.014*sin(x*4.);
+   if(y<floorY){
+    vec2 floorUV=vec2(x-.5,.26)/(floorY-y+.25);
+    c=mix(c,vec3(.075,.42,.51)+caustic(floorUV)*vec3(.09,.20,.18),smoothstep(0.,.18,floorY-y));
+   }
+   if(y>.78)c+=smoothstep(.78,1.,y)*caustic(vec2(x*1.6,y*7.))*.34;
+   gl_FragColor=vec4(c,1.);
+ }`);
+ const sheet=e.buffer(new Float32Array([-1,-1,3,-1,-1,3]));
+ function pool(t){gl.useProgram(water);gl.bindBuffer(gl.ARRAY_BUFFER,sheet.b);const i=gl.getAttribLocation(water,'p');gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,2,gl.FLOAT,false,0,0);gl.uniform1f(gl.getUniformLocation(water,'time'),t);gl.drawArrays(gl.TRIANGLES,0,3)}
  const titles=['Retrieve the bucket','Lift the coral prop','Recover the surface float','Handshake test'];
  const sceneLinks={claw:'rov-claw/',flash:'flashlight/',candy:'candybot/'};
  function sync(){
@@ -269,7 +293,7 @@ active(film,async()=>{
  return dt=>{
   if(rolling&&!reduced())t+=dt;
   if(shot==='candy'){q('.caption').textContent='';return false}
-  const small=canvas.clientWidth<620;e.resize(small?6:10,6.6);e.clear();
+  const small=canvas.clientWidth<620;e.resize(small?6:10,6.6);e.clear();e.view(0,0);
   if(shot==='flash'){
    const u=t%12,spread=smooth((u-7)/1.6)*(1-smooth((u-10)/1.7)),m=e.meshes.get('flash');
    const hue=(t*54)%360;film.style.setProperty('--hue',hue);
@@ -281,16 +305,16 @@ active(film,async()=>{
    });
    return rolling
   }
-  const n=Math.floor(t/7)%4,u=t%7,close=smooth((u-1.75)/.9)*(1-smooth((u-5.2)/.68)),lift=smooth((u-2.7)/1.2)*(1-smooth((u-4.3)/.9)),reach=smooth(u/1.72)*(1-smooth((u-5.9)/1.1));
+  pool(t);const n=Math.floor(t/7)%4,u=t%7,close=smooth((u-1.75)/.9)*(1-smooth((u-5.2)/.68)),lift=smooth((u-2.7)/1.2)*(1-smooth((u-4.3)/.9)),reach=smooth(u/1.72)*(1-smooth((u-5.9)/1.1));
   const wave=n===3?Math.sin(t*8)*.16*close:0,level=n===2?-.12:-1.48,y=level+lift*(n===2?.46:1.22)+wave;
   q('.caption').textContent=titles[n];
   const m=e.meshes.get('claw'),s=2.68,Y=y+1.03+(1-reach)*1.25;
   if(m){
-   const tr=transformations(close*97),a=yaw+.12*Math.sin(t*.9),b=pitch-.15;
+   e.view(pitch,yaw+.13*Math.sin(t*.9));const tr=transformations(close*97),a=yaw+.12*Math.sin(t*.9),b=pitch-.15;
    for(const [i,r] of m.ranges.entries()){
     const f=tr[i]||[[0,0],[0,0],0],p=f.length===5?f[3]:f[1],rot=f.length===5?f[4]:f[2],x=p[0]-m.mid[0],v=p[1]-m.mid[1],k=s/m.size;
     let dx=(x*(1-Math.cos(rot))+v*Math.sin(rot)+f[0][0])*k,dy=-(v*(1-Math.cos(rot))-x*Math.sin(rot)+f[0][1])*k;
-    e.mesh(m,[dx*Math.cos(a),Y+dy,-dx*Math.sin(a)],s,[-Math.PI/2+b,0,-rot],1,r)
+    e.mesh(m,[dx,Y+dy,0],s,[-Math.PI/2,0,-rot],1,r)
    }
    part([0,Y+1.62,-.17],[.34,1.35,.34],'#b3d6dd',[0,0,0],32);
    part([0,Y+1.49+.28*close,-.16],[.36,.12,.36],'#26434d',[0,0,0],30);
@@ -307,7 +331,9 @@ active(film,async()=>{
   }else if(n===2){
    rod(0,0,.19,2.75,'#f7f6e9',0,1.57);for(let j of [-1,1])rod(j*1.1,0,.64,.7,'#3686f6',0,1.57)
   }else{
-   rod(0,-.44,.42,1.04,'#edb691');rod(.16,-.12,.18,.5,'#efbe9d',0,-.46);rod(0,-1.61,.52,1.67,'#265972')
+   part([0,y-.33,0],[.47,.62,.29],'#e7ab84',[0,0,0],24);
+   for(let i=0;i<4;i++){let x=(i-1.5)*.108;rod(x,.12,.105,.38+.09*Math.cos(i-1.3),'#efbc96',.04,-x*.63)}
+   rod(.26,-.23,.15,.46,'#efbe9d',.08,-.46);rod(0,-.77,.36,.34,'#de9975');rod(0,-1.95,.52,2.27,'#265972')
   }
   for(let j=0;j<32;j++){const z=(t*(.29+j%5*.1)+j*.277)%7;part([Math.sin(j*8.9)*4.8+.09*Math.sin(z*4),z-3.5,-1.5],[.04,.04,.04],'#d7ffff',[0,0,0],8,.52)}
   return rolling

@@ -5,7 +5,16 @@ const configs={demo:[.64,.72],interior:[.64,.88],dock:[.8,.64],complete:[.7,.65]
 const stepColors={"demo":[[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.627,0.627,0.627,1],[0.498,0.784,0.973,1],[0.647,0.647,0.647,1],[0.557,0.267,0.678,1],[0.89,0.149,0.18,1],[0.122,0.306,0.6,1],[0.647,0.647,0.647,1],[0.514,0.737,0.408,1],[1,0,0,1],[0.086,0.627,0.522,1]],"interior":[[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.627,0.627,0.627,1],[0.498,0.784,0.973,1],[0.647,0.647,0.647,1],[0.557,0.267,0.678,1],[0.89,0.149,0.18,1],[0.122,0.306,0.6,1],[0.647,0.647,0.647,1],[0.514,0.737,0.408,1],[0.086,0.627,0.522,1]],"complete":[[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.918,0.918,0.918,1],[0.102,0.102,0.102,1],[0.627,0.627,0.627,1],[0.498,0.784,0.973,1],[0.647,0.647,0.647,1],[0.557,0.267,0.678,1],[0.89,0.149,0.18,1],[0.122,0.306,0.6,1],[0.647,0.647,0.647,1],[0.514,0.737,0.408,1],[0.176,0.176,0.176,1],[0.918,0.918,0.918,0.24],[1,0,0,1],[0.086,0.627,0.522,1]],"final":[[0.122,0.306,0.6,1],[0.086,0.627,0.522,1],[1,0,0,1],[0.498,0.784,0.973,1],[0.557,0.267,0.678,1],[1,0,0,1]],"dock":[[0.176,0.176,0.176,1],[0.918,0.918,0.918,0.24]]};
 let gl=canvas.getContext('webgl',{antialias:true,alpha:false}),active='demo',yaw=.64,pitch=.72,zoom=1,drag=null,meshes={},loading={},current=null,program,loc={};
 const vs=`attribute vec3 position;attribute vec3 normal;uniform vec3 center;uniform vec2 orbit;uniform vec2 elev;uniform vec2 fit;uniform float depth;varying vec3 n;void main(){vec3 v=position-center;float x=v.x*orbit.x-v.y*orbit.y;float y=v.x*orbit.y+v.y*orbit.x;gl_Position=vec4(x*fit.x,(y*elev.y+v.z*elev.x)*fit.y,(y*elev.x-v.z*elev.y)/depth,1.);float nx=normal.x*orbit.x-normal.y*orbit.y;float ny=normal.x*orbit.y+normal.y*orbit.x;n=vec3(nx,ny*elev.y+normal.z*elev.x,-ny*elev.x+normal.z*elev.y);}`;
-const fs=`precision mediump float;uniform vec3 color;uniform float opacity;varying vec3 n;void main(){vec3 N=normalize(n);if(!gl_FrontFacing)N=-N;float light=.55+.45*max(0.,dot(N,normalize(vec3(-.45,.65,.9))))+.07*max(0.,dot(N,normalize(vec3(.75,-.2,.5))));gl_FragColor=vec4(clamp(color*light,0.,1.),opacity);}`;
+const fs=`precision mediump float;uniform vec3 color;uniform float opacity;varying vec3 n;vec3 studioLight(vec3 surface,vec3 paint){vec3 n=normalize(surface);if(!gl_FrontFacing)n=-n;
+    vec3 L=normalize(vec3(-.55,.83,.66)),V=vec3(0.,0.,1.);
+    float key=max(dot(n,L),0.),edge=pow(1.-abs(n.z),3.);
+    vec3 R=reflect(-V,n);
+    float softbox=smoothstep(.64,.95,dot(R,normalize(vec3(-.72,.6,.42))));
+    float strip=smoothstep(.935,.993,dot(R,normalize(vec3(.9,.25,.4))));
+    vec3 fill=mix(vec3(.23,.24,.27),vec3(.75,.82,.90),n.y*.5+.5);
+    vec3 shaded=paint*(fill+.62*key+.12*max(0.,n.z))+.19*softbox+.28*strip+.12*edge;
+return shaded;}
+void main(){gl_FragColor=vec4(studioLight(n,color),opacity);}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 function init(){if(!gl)return;program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const a of ['position','normal'])loc[a]=gl.getAttribLocation(program,a);for(const u of ['center','orbit','elev','fit','depth','color','opacity'])loc[u]=gl.getUniformLocation(program,u);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
 function buf(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return b}
@@ -20,3 +29,4 @@ canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setP
 canvas.addEventListener('wheel',e=>{e.preventDefault();updateZoom(Math.exp(-e.deltaY*.0015))},{passive:false});canvas.addEventListener('keydown',e=>{const keys={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};if(keys[e.key]){e.preventDefault();yaw+=keys[e.key][0];pitch=Math.max(-1.5,Math.min(1.5,pitch+keys[e.key][1]));draw()}else if(e.key==='+'||e.key==='=')updateZoom(1.15);else if(e.key==='-')updateZoom(1/1.15)});
 new ResizeObserver(draw).observe(canvas);try{init()}catch(e){gl=null;console.error(e)}load('demo');
 })();
+
