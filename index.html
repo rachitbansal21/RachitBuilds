@@ -163,7 +163,7 @@ const builds=[
 ];
 function link(href,txt,cls){const a=el('a',cls,txt);a.href=href;return a}
 function galleryPhoto(p){
- if(p.path==='flashlight/'){const box=el('div','album');const frame=el('iframe');frame.src=p.path+'model.html';frame.title='Interactive flashlight CAD';frame.loading='lazy';frame.style.cssText='display:block;width:100%;height:360px;border:0;background:#e8e9e2';box.append(frame);return box}
+ if(p.path==='flashlight/'){const box=el('div','album');const open=link(p.path,p.title,'project-image');open.textContent='';open.setAttribute('aria-label','View WALL-E flashlight project');open.style.cssText='background:#fff;display:grid;place-items:center;overflow:hidden;';const img=el('img');img.src=p.path+'assets/flashlight-actual.webp';img.alt='Actual red flashlight and charging holder';img.style.cssText='width:100%;height:100%;object-fit:contain;padding:16px;background:#fff';open.append(img);box.append(open);return box}
 
  const box=el('div','album'), open=button('',()=>{big.showModal();display(0)},'project-image');
  const img=el('img'),controls=el('div','gallery-controls'),caption=el('span','caption');
