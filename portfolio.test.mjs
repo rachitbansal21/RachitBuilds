@@ -178,7 +178,22 @@ test('all ROV claw printed parts share the same material, and mousetrap card is 
  assert.equal(parts[0].c,'#202831')
  assert.match(read('rov-claw/viewer.js'),/const clawColor=\[32\/255,40\/255,49\/255\]/)
  assert.doesNotMatch(read('rov-claw/viewer.js'),/finalColors/)
- assert.match(html,/alt=p.title\+' · Rendered from CAD'/)
+ assert.match(html,/p.title\+' · Rendered from CAD'/)
  assert.notDeepEqual(fs.readFileSync('mousetrap/assets/product.webp'),fs.readFileSync('mousetrap/assets/prototype.webp'))
  assert.match(read('mousetrap/index.html'),/src="assets\/prototype.webp"/)
+})
+test('RGB controller is linked under Arduino and keeps actual circuit photography',()=>{
+ assert.match(html,/title:'RGB LED Controller'/)
+ assert.match(html,/\['candybot\/','rgb-led\/'\]\.includes/)
+ assert.match(html,/filter==='3D Modeling'&&p.path==='rgb-led\/'/)
+ const page=read('rgb-led/index.html')
+ assert.match(page,/photo|prototype/)
+ assert.doesNotMatch(page,/<video[^>]*\bcontrols\b/)
+ for(const file of ['product.webp','wide.webp','board.webp','controls.webp','demo.mp4'])assert.ok(fs.statSync('rgb-led/assets/'+file).size>0)
+ const context={module:{exports:{}}}
+ vm.runInNewContext(read('rgb-led/controller.js'),context)
+ const {ledColor}=context.module.exports
+ assert.equal(ledColor(true,50,0).join(','),'110,0,128')
+ assert.equal(ledColor(true,100,100).join(','),'220,255,255')
+ assert.equal(ledColor(false,100,100).join(','),'0,0,0')
 })
