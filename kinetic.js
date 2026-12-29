@@ -95,7 +95,9 @@ function active(container,setup){
   if(!visible){last=0;return}
   if(!started){
    started=true;
-   try{render=await setup()}catch(err){
+   container.setAttribute('aria-busy','true');
+   try{render=await setup();container.removeAttribute('aria-busy')}catch(err){
+    container.removeAttribute('aria-busy');
     console.warn(err);const msg=document.createElement('p');
     msg.textContent='3D preview unavailable. ';const a=document.createElement('a');a.href='#projects';a.textContent='View projects';msg.append(a);container.prepend(msg);
     container.querySelector('canvas')?.setAttribute('hidden','');container.classList.remove('intro');return
@@ -173,7 +175,7 @@ active(printer,async()=>{
  function finish(){t=8.5;done=true;printer.classList.remove('intro');printer.querySelector('[data-skip]').hidden=true;printer.wake()}
  function start(){t=0;done=false;printer.classList.add('intro');printer.querySelector('[data-skip]').hidden=false;printer.wake()}
  try{if(!location.hash&&!reduced()&&!sessionStorage.getItem('studioSeen')){start();sessionStorage.setItem('studioSeen','1')}else finish()}catch{finish()}
- printer.querySelector('[data-skip]').onclick=finish;printer.querySelector('[data-replay]').onclick=()=>{if(!reduced())start();else finish()};
+ printer.querySelector('[data-skip]').onclick=finish;printer.querySelector('[data-replay]').onclick=()=>{if(reduced())document.querySelector('[data-motion]').click();start()};
  window.addEventListener('hashchange',finish);
  controls(printer,(x,y)=>{yaw+=x;tilt=clamp(tilt+y,-.45,.7)});
  return dt=>{
@@ -296,9 +298,15 @@ active(film,async()=>{
   const small=canvas.clientWidth<620;e.resize(small?6:10,6.6);e.clear();e.view(0,0);
   if(shot==='flash'){
    const u=t%12,spread=smooth((u-7)/1.6)*(1-smooth((u-10)/1.7)),m=e.meshes.get('flash');
+   const ang=-.88+yaw+Math.sin(t*.65)*.27,el=.36+pitch,roll=-.18;
+   const dx=Math.sin(ang),dy=-Math.sin(el)*Math.cos(ang);
+   const x=dx*Math.cos(roll)-dy*Math.sin(roll),y=dx*Math.sin(roll)+dy*Math.cos(roll);
+   const [px,py]=e.project(.6+1.7*x,1.7*y);
+   film.style.setProperty('--px',px+'px');film.style.setProperty('--py',py+'px');
+   film.style.setProperty('--dir',Math.atan2(-y,x)+'rad');
    const hue=(t*54)%360;film.style.setProperty('--hue',hue);
-   film.style.setProperty('--beam',String((1-spread)*(.68+.28*Math.sin(t*3))));
-   q('.caption').textContent=spread>.1?'Inside the enclosure':'RGB color and brightness';
+   film.style.setProperty('--beam',String((1-spread)*(.68+.28*Math.sin(t*3))*clamp(Math.hypot(x,y)*1.7)));
+   const label=spread>.1?'Inside the enclosure':'RGB color and brightness';if(q('.caption').textContent!==label)q('.caption').textContent=label;
    if(m)m.ranges.forEach((range,i)=>{
     const a=i*2.4;
     e.mesh(m,[.6+spread*1.65*Math.sin(a),spread*1.6*Math.cos(a),spread*.25*i],3.4-spread,[.36+pitch,-.88+yaw+Math.sin(t*.65)*.27,-.18],1,range)
@@ -307,7 +315,7 @@ active(film,async()=>{
   }
   pool(t);const n=Math.floor(t/7)%4,u=t%7,close=smooth((u-1.75)/.9)*(1-smooth((u-5.2)/.68)),lift=smooth((u-2.7)/1.2)*(1-smooth((u-4.3)/.9)),reach=smooth(u/1.72)*(1-smooth((u-5.9)/1.1));
   const wave=n===3?Math.sin(t*8)*.16*close:0,level=n===2?-.12:-1.48,y=level+lift*(n===2?.46:1.22)+wave;
-  q('.caption').textContent=titles[n];
+  if(q('.caption').textContent!==titles[n])q('.caption').textContent=titles[n];
   const m=e.meshes.get('claw'),s=2.68,Y=y+1.03+(1-reach)*1.25;
   if(m){
    e.view(pitch,yaw+.13*Math.sin(t*.9));const tr=transformations(close*97),a=yaw+.12*Math.sin(t*.9),b=pitch-.15;
