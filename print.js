@@ -9,32 +9,9 @@ const entries=[
  ['ROV claw','rov-claw/','claw','rov-claw/assets/claw.jpg'],
  ['WALL-E flashlight','flashlight/','flash','flashlight/assets/final.jpg']
 ];
-let candy;const cache=new Map();
 async function geometry(key){
- if(key==='coin'||key==='dispenser'){
-  candy ||= fetch(new URL('candybot/geometry.json',base)).then(r=>r.json());
-  return (await candy).filter(p=>p.assembly===key).map(p=>({...p,color:p.name.includes('wheel')||p.name.includes('slider')?'#ff6a21':p.color}));
- }
- if(cache.has(key))return cache.get(key);
- if(key==='claw'||key==='flash'){
-  const path=key==='claw'?'rov-claw/models/final.json.gz':'flashlight/models/demo.json.gz';
-  const r=await fetch(new URL(path,base));if(!r.ok)throw Error('CAD unavailable');
-  const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
-  const hex=c=>'#'+c.map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');
-  const groups=data.map((p,i)=>({vertices:p.v,triangles:p.t,color:p.c?hex(p.c):(i===4?'#8a9da9':'#394752')}));
-  cache.set(key,groups);return groups
- }
- const d=new DataView(await (await fetch(new URL('frames/models/'+key+'.mesh',base))).arrayBuffer());
- let offset=0;
- function read(type,n){const a=d[type](offset,true);offset+=n;return a}
- const groups=read('getUint32',4),a=[];
- for(let k=0;k<groups;k++){
-  const v=read('getUint32',4),t=read('getUint32',4);
-  const vertices=Array.from({length:v},()=>Array.from({length:3},()=>read('getInt16',2)/100));
-  const triangles=Array.from({length:t},()=>Array.from({length:3},()=>read('getUint16',2)));
-  a.push({vertices,triangles,color:k?'#e74429':'#353c46'});
- }
- cache.set(key,a);return a
+ const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+ return (await readCAD(key)).map(p=>({vertices:p.v,triangles:p.t,color:Array.isArray(p.c)?hex(p.c):p.c}))
 }
 function renderer(canvas){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
@@ -192,7 +169,7 @@ function mount(root){
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
   value.textContent='Loading CAD…';
-  if(viewer)try{const groups=await geometry(key);if(ticket!==serial)return;viewer.set(groups)}catch{viewer=null}
+  try{viewer ||= renderer(canvas);const groups=await geometry(key);if(ticket!==serial)return;viewer.set(groups);canvas.hidden=false;photo.hidden=true;q('.print-info span').textContent='Drag to rotate'}catch{if(ticket!==serial)return;viewer=null}
   if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='3D unavailable · photo'}
   ready=true;paint();schedule()
  }
@@ -247,4 +224,5 @@ if(story){
  story.querySelectorAll('.rb-steps button').forEach((b,i)=>b.addEventListener('click',()=>selectView(['drawing','print','photo'][i])));
 }
 })();
+
 

@@ -12,8 +12,8 @@
  });
  const links=[...document.querySelectorAll('header nav a[href^="#"]')];
  const title=document.title;
- const names={projects:'Projects',models:'3D models',experience:'Experience',about:'About me',contact:'Feedback',process:'Inside CandyBot','gears-lab':'Gear bench'};
- const parent={process:'projects','gears-lab':'models'};
+ const names={projects:'Projects',models:'3D models',experience:'Experience',about:'About me',contact:'Feedback',process:'Inside CandyBot'};
+ const parent={process:'projects'};
  function openPage(initial){
   const id=location.hash.slice(1);
   if(id==='main-content')return;
@@ -39,3 +39,4 @@
  window.addEventListener('hashchange',()=>openPage(false));
  openPage(true);
 })();
+
