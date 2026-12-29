@@ -11,6 +11,8 @@ const items=[
  {key:'dad',name:'Dad frame',type:'3D printing',url:'frames/#cad',photo:'frames/assets/dad.jpg'},
  {key:'stand',name:'Frame stand',type:'Functional CAD',url:'frames/#cad',photo:'frames/assets/mom.jpg'}
 ];
+const baseAngle=[.52,.65,.83,.35,.25,-.27,.72],baseTilt=[.22,.22,.65,.35,.13,.13,.38];
+const easeAngle=(current,target,dt)=>current+Math.atan2(Math.sin(target-current),Math.cos(target-current))*Math.min(1,dt*4);
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||window.rbPaused;
 let candy;
 const cache=new Map();
@@ -57,7 +59,7 @@ function engine(canvas,offscreen=false){
  varying vec3 N,C; ${rotation}
  void main(){vec3 v=rz(rx(ry(pos,angles.y),angles.x),angles.z)*size+center; gl_Position=vec4(v.xy*fit,-v.z*.10,1.);N=rz(rx(ry(nor,angles.y),angles.x),angles.z);C=col;}`,
  `precision mediump float;varying vec3 N,C;uniform float opacity;
- void main(){if(length(N)<.1){gl_FragColor=vec4(C,opacity);return;}vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;vec3 l=normalize(vec3(-.48,.72,1.));float diffuse=.58+.48*max(0.,dot(n,l))+.12*max(0.,dot(n,normalize(vec3(.8,-.3,.4))));float spec=.14*pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),26.);gl_FragColor=vec4(clamp(C*diffuse+spec,0.,1.),opacity);}`);
+ void main(){if(length(N)<.1){gl_FragColor=vec4(C,opacity);return;}vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;vec3 l=normalize(vec3(-.48,.72,1.));float diffuse=.68+.52*max(0.,dot(n,l))+.16*max(0.,dot(n,normalize(vec3(.8,-.3,.4))));float spec=.14*pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),26.);gl_FragColor=vec4(clamp(C*diffuse+spec,0.,1.),opacity);}`);
  const u=Object.fromEntries(['center','angles','fit','size','opacity'].map(k=>[k,gl.getUniformLocation(p,k)])),a=Object.fromEntries(['pos','nor','col'].map(k=>[k,gl.getAttribLocation(p,k)])),meshes=new Map();
  let fit=[1,1],w=1,h=1,unit=1;
  function buffer(data,mode=gl.TRIANGLES){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return{b,n:data.length/9,mode}}
@@ -97,7 +99,7 @@ function link(obj){location.href=items[obj.i].url}
 const rail=document.querySelector('#model-rail');
 if(rail)active(rail,async()=>{
  const canvas=rail.querySelector('canvas'),e=engine(canvas),labels=[...rail.querySelectorAll('[data-rail]')];await loadAll(e);
- const objects=items.map((_,i)=>({i,x:(i-3)*1.83,y:0,size:1.38,angle:.35+i*.38,lift:0}));
+ const objects=items.map((_,i)=>({i,x:(i-3)*1.83,y:0,size:1.38,angle:baseAngle[i],lift:0}));
  let hover=null;
  function setHover(o){hover=o;canvas.style.cursor=o?'pointer':'default';labels.forEach((a,i)=>a.classList.toggle('active',o?.i===i))}
  canvas.addEventListener('pointermove',ev=>setHover(nearest(objects,eventPoint(canvas,ev,e),1.3)));
@@ -105,9 +107,9 @@ if(rail)active(rail,async()=>{
  labels.forEach((a,i)=>{a.addEventListener('pointerenter',()=>setHover(objects[i]));a.addEventListener('pointerleave',()=>setHover(null));a.addEventListener('focus',()=>setHover(objects[i]));a.addEventListener('blur',()=>setHover(null))});
  rail.querySelector('.scene-status').textContent='Hover a model to lift it · Click to open its project';
  return dt=>{if(!e.resize(13.3,3.2))return;e.clear();for(let o of objects){
-  let on=hover===o;o.lift+=(Number(on)*.70-o.lift)*Math.min(1,dt*9);if(on&&!reduced())o.angle+=dt*1.55;
+  o.x=(o.i-3)*(e.w/7/e.unit);let on=hover===o;o.lift+=(Number(on)*.70-o.lift)*Math.min(1,dt*9);if(on&&!reduced())o.angle+=dt*1.55;else if(!on)o.angle=easeAngle(o.angle,baseAngle[o.i],dt);
   e.shade([o.x,-.77,-.7],.58*(1-o.lift*.15),.12-o.lift*.075);
-  e.draw(items[o.i].key,[o.x,o.lift-.05,.2],o.size*(1+o.lift*.18),[.23,o.angle,-.10]);
+  e.draw(items[o.i].key,[o.x,o.lift-.05,.2],o.size*(1+o.lift*.18),[baseTilt[o.i],o.angle,-.10]);
  }}
 });
 /* Actual photographic Earth with exaggerated interactive terrain. */
@@ -121,7 +123,7 @@ async function makeEarth(e){
  function vertex(i,j){const u=i/cols,v=j/rows,phi=u*2*Math.PI,theta=v*Math.PI,n=[-Math.sin(theta)*Math.cos(phi),Math.cos(theta),Math.sin(theta)*Math.sin(phi)],h=elev(u,v);return[...n,u,v,h]}
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let a=vertex(i,j),b=vertex(i+1,j),c=vertex(i,j+1),d=vertex(i+1,j+1);verts.push(...a,...c,...b,...b,...c,...d)}
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
- const p=program(gl,`attribute vec3 sphere;attribute vec2 uv;attribute float elevation;uniform vec2 fit;uniform float yaw,pitch,radius,relief;varying vec2 U;varying vec3 N;varying float E;${rotation}void main(){N=rx(ry(sphere,yaw),pitch);vec3 pos=N*radius*(1.+relief*elevation*.13);gl_Position=vec4(pos.xy*fit,-pos.z*.10,1.);U=uv;E=elevation;}`,
+ const p=program(gl,`attribute vec3 sphere;attribute vec2 uv;attribute float elevation;uniform vec2 fit;uniform float yaw,pitch,radius,relief;varying vec2 U;varying vec3 N;varying float E;${rotation}void main(){N=rx(ry(sphere,yaw),pitch);vec3 pos=N*radius*(1.+relief*elevation*.095);gl_Position=vec4(pos.xy*fit,-pos.z*.10,1.);U=uv;E=elevation;}`,
  `precision highp float;uniform sampler2D surface,heightMap;uniform float relief;varying vec2 U;varying vec3 N;varying float E;void main(){vec3 color=texture2D(surface,U).rgb;float d=dot(normalize(N),normalize(vec3(-.65,.55,1.)));float h1=texture2D(heightMap,U+vec2(.0015,0.)).r,h2=texture2D(heightMap,U-vec2(.0015,0.)).r;float h3=texture2D(heightMap,U+vec2(0.,.002)).r,h4=texture2D(heightMap,U-vec2(0.,.002)).r;float terrain=(h2-h1+h4-h3)*relief*.75;float light=.47+.63*max(0.,d)+terrain;float fresnel=pow(1.-max(0.,N.z),3.5);vec3 col=color*light+vec3(.14,.37,.62)*fresnel*.7;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`);
  const u=Object.fromEntries(['fit','yaw','pitch','radius','relief','surface','heightMap'].map(k=>[k,gl.getUniformLocation(p,k)]));
  const a=Object.fromEntries(['sphere','uv','elevation'].map(k=>[k,gl.getAttribLocation(p,k)]));
@@ -143,7 +145,7 @@ if(globe)active(globe,async()=>{
  const canvas=globe.querySelector('canvas'),e=engine(canvas),tip=globe.querySelector('.world-tip'),status=globe.querySelector('.scene-status'),pause=globe.querySelector('[data-globe-pause]'),reset=globe.querySelector('[data-globe-reset]');
  const [earth]=await Promise.all([makeEarth(e),loadAll(e)]);
  let yaw=-.95,pitch=.12,zoom=1,auto=!reduced(),drag=null,overGlobe=false,relief=.17,hover=null;
- let objects=Array.from({length:18},(_,i)=>({i:i%7,slot:i,angle:.55+i*.8,x:0,y:0,size:.81,lift:0}));
+ let objects=Array.from({length:18},(_,i)=>({i:i%7,slot:i,angle:baseAngle[i%7],x:0,y:0,size:.81,lift:0}));
  function state(){pause.textContent=auto?'Pause rotation':'Play rotation';pause.setAttribute('aria-pressed',String(!auto))}
  function onHover(ev){let p=eventPoint(canvas,ev,e);overGlobe=Math.hypot(...p)<2.32*zoom;hover=nearest(objects,p,1.24);canvas.style.cursor=hover?'pointer':drag?'grabbing':'grab';if(hover){tip.hidden=false;tip.textContent=items[hover.i].name;let [x,y]=e.project(hover.x,hover.y+.62);tip.style.left=x+'px';tip.style.top=y+'px'}else tip.hidden=true}
  canvas.addEventListener('pointermove',ev=>{if(drag){let dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>1){auto=false;state();yaw+=dx*.008;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.007));drag.x=ev.clientX;drag.y=ev.clientY}}onHover(ev)});
@@ -158,9 +160,9 @@ if(globe)active(globe,async()=>{
  let target=globe.querySelector('[data-terrain]').getAttribute('aria-pressed')==='true'?1:overGlobe?.85:.11;relief+=(target-relief)*Math.min(1,dt*5);earth.draw(yaw,pitch,2.19*zoom,relief);
  // Two staggered constellations around Earth; each copy is the same real CAD object.
  for(let o of objects){let i=o.slot,side=i<9?-1:1,j=i%9,col=j%2,row=Math.floor(j/2);let a=t*.0004+i*.82;
-  o.x=side*(3.12+col*1.63+.12*Math.sin(a));o.y=2.25-row*1.14+(col?.38:0)+.12*Math.cos(a);o.size=.87+(hover===o?.24:0);o.lift+=(Number(hover===o)*.24-o.lift)*Math.min(1,dt*7);if(!reduced())o.angle+=dt*(hover===o?1.65:.13);
+  o.x=side*(3.12+col*1.63+.12*Math.sin(a));o.y=2.25-row*1.14+(col?.38:0)+.12*Math.cos(a);o.size=.87+(hover===o?.24:0);o.lift+=(Number(hover===o)*.24-o.lift)*Math.min(1,dt*7);if(hover===o&&!reduced())o.angle+=dt*1.65;else o.angle=easeAngle(o.angle,baseAngle[o.i]+(reduced()?0:.18*Math.sin(a)),dt);
   e.shade([o.x,o.y-.55,-.35],.42,.06);
-  e.draw(items[o.i].key,[o.x,o.y+o.lift,.7],o.size,[.20,o.angle,.1*Math.sin(a)]);
+  e.draw(items[o.i].key,[o.x,o.y+o.lift,.7],o.size,[baseTilt[o.i],o.angle,.07*Math.sin(a)]);
  }
  }
 });
@@ -169,7 +171,7 @@ const play=document.querySelector('#cad-playground');
 if(play)active(play,async()=>{
  const canvas=play.querySelector('canvas'),e=engine(canvas),status=play.querySelector('.scene-status');await loadAll(e);
  let objects=[],hover=null,drag=null,lastMove=0;
- function reset(){objects=Array.from({length:10},(_,i)=>({i:i%7,x:(i%5-2)*2.06,y:i<5?.55:-1.23,size:1.20,angle:.45+i*.7,tilt:.22,roll:0,vx:0,vy:0,spin:0,thrown:false,lift:0}));drag=null;hover=null}
+ function reset(){objects=Array.from({length:10},(_,i)=>({i:i%7,x:(i%5-2)*2.06,y:i<5?.55:-1.23,size:1.20,angle:baseAngle[i%7],tilt:baseTilt[i%7],roll:0,vx:0,vy:0,spin:0,thrown:false,lift:0}));drag=null;hover=null}
  reset();play.querySelector('[data-play-reset]').onclick=reset;
  const get=ev=>eventPoint(canvas,ev,e);
  canvas.addEventListener('pointermove',ev=>{
@@ -180,7 +182,7 @@ if(play)active(play,async()=>{
  canvas.addEventListener('pointerup',ev=>{if(!drag)return;let moved=Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy);if(moved<6){link(drag);drag=null;return}if(performance.now()-lastMove>110)drag.vx=drag.vy=0;drag.vx=Math.max(-12,Math.min(12,drag.vx));drag.vy=Math.max(-10,Math.min(10,drag.vy));drag.spin=drag.vx*.9;drag.thrown=true;drag=null;canvas.style.cursor='grab'});
  canvas.addEventListener('pointercancel',()=>{drag=null});canvas.addEventListener('pointerleave',()=>{if(!drag){hover=null;status.textContent='Grab a CAD model and flick it across the workbench'}});
  status.textContent='Grab a CAD model and flick it across the workbench';
- return(dt)=>{if(!e.resize(12.1,4.8))return;e.clear();for(let o of objects){
+ return(dt)=>{if(!e.resize(12.1,4.8))return;e.clear();for(let a=0;a<objects.length;a++)for(let b=a+1;b<objects.length;b++){let p=objects[a],q=objects[b];if((!p.thrown&&!q.thrown)||p===drag||q===drag)continue;let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),r=.69;if(d>0.001&&d<r){let nx=dx/d,ny=dy/d,closing=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;if(closing>0){let force=closing*.72; p.vx-=force*nx;p.vy-=force*ny;q.vx+=force*nx;q.vy+=force*ny;p.thrown=q.thrown=true;q.spin+=force*.55;p.spin-=force*.43}let shift=(r-d)*.5;p.x-=nx*shift;p.y-=ny*shift;q.x+=nx*shift;q.y+=ny*shift}}for(let o of objects){
   if(o===drag){o.angle+=dt*.75}else if(o.thrown){o.vy-=dt*12;o.x+=o.vx*dt;o.y+=o.vy*dt;o.angle+=o.spin*dt;o.roll+=o.spin*dt*.23;
    if(o.x>5.4||o.x< -5.4){o.x=Math.max(-5.4,Math.min(5.4,o.x));o.vx*=-.69}
    if(o.y>1.9){o.y=1.9;o.vy*=-.62}if(o.y< -1.5){o.y=-1.5;o.vy=Math.abs(o.vy)*.55;o.vx*=.80;o.spin*=.80;if(o.vy<.3){o.vy=0;if(Math.abs(o.vx)<.05){o.thrown=false;o.spin=0}}}
@@ -193,9 +195,9 @@ if(play)active(play,async()=>{
 const library=document.querySelector('#cad-catalog');
 if(library)active(library,async()=>{
  const off=document.createElement('canvas');off.width=480;off.height=330;const e=engine(off,true);await loadAll(e);
- const cards=[...library.querySelectorAll('[data-model-card]')],angles=cards.map((_,i)=>.5+i*.23);let hover=-1;
+ const cards=[...library.querySelectorAll('[data-model-card]')],angles=cards.map((_,i)=>baseAngle[i]);let hover=-1,lastHover=-1;
  cards.forEach((c,i)=>{c.addEventListener('pointerenter',()=>hover=i);c.addEventListener('pointerleave',()=>hover=-1);c.addEventListener('focusin',()=>hover=i);c.addEventListener('focusout',()=>hover=-1)});
- function paint(i){const canvas=cards[i].querySelector('canvas'),ctx=canvas.getContext('2d');if(!e.resize(3.3,2.6))return;e.clear();e.shade([0,-.85,-.5],.82,.11);e.draw(items[i].key,[0,.03,.3],1.95,[.24,angles[i],-.10]);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(off,0,0,canvas.width,canvas.height)}
- cards.forEach((_,i)=>paint(i));return dt=>{if(hover>=0&&!reduced()){angles[hover]+=dt*1.8;paint(hover)}}
+ function paint(i){const canvas=cards[i].querySelector('canvas'),ctx=canvas.getContext('2d');if(!e.resize(3.3,2.6))return;e.clear();e.shade([0,-.85,-.5],.82,.11);e.draw(items[i].key,[0,.03,.3],1.95,[baseTilt[i],angles[i],-.10]);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(off,0,0,canvas.width,canvas.height)}
+ cards.forEach((_,i)=>paint(i));return dt=>{if(hover>=0&&!reduced()){angles[hover]+=dt*1.8;paint(hover)}if(lastHover>=0&&lastHover!==hover){angles[lastHover]=baseAngle[lastHover];paint(lastHover)}lastHover=hover}
 });
 })();

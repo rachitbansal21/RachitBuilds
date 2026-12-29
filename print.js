@@ -42,7 +42,7 @@ function renderer(canvas){
  const program=gl.createProgram();
  function add(type,s){const sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}
  add(gl.VERTEX_SHADER,`attribute vec3 pos,norm,rgb;
- uniform vec2 turn,tilt,fit; uniform vec3 headOffset;
+ uniform vec2 turn,tilt,fit; uniform vec3 headOffset; uniform float verticalOffset;
  varying vec3 N,C;
  varying float h;
  vec3 orbit(vec3 v){
@@ -52,7 +52,7 @@ function renderer(canvas){
  }
  void main(){
  vec3 p=orbit(pos+headOffset);
- gl_Position=vec4(p.xy*fit+vec2(0.,.025),-p.z*.43,1.);
+ gl_Position=vec4(p.xy*fit+vec2(0.,verticalOffset),-p.z*.43,1.);
  N=orbit(norm); C=rgb;h=pos.z;
  }`);
  add(gl.FRAGMENT_SHADER,`precision highp float;
@@ -70,7 +70,7 @@ function renderer(canvas){
  gl_FragColor=vec4(col,1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- const u=Object.fromEntries(['level','turn','tilt','fit','pass','headOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const u=Object.fromEntries(['level','turn','tilt','fit','pass','headOffset','verticalOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  ['pos','norm','rgb'].forEach((k,i)=>{const a=gl.getAttribLocation(program,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
  let count,edges,grid,height,scale,headStart,headCount,sections=[],headPos=null;
@@ -135,7 +135,7 @@ function renderer(canvas){
   if(!w||!h)return;
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  let s=nozzleMode?Math.min(h*.305,w*.33):Math.min(h*.385,w*.35); gl.uniform3f(u.headOffset,0,0,0);
+  let s=nozzleMode?Math.min(h*.42,h*.56/(height*.5+.62),w*.39):Math.min(h*.385,w*.35); gl.uniform3f(u.headOffset,0,0,0);gl.uniform1f(u.verticalOffset,nozzleMode?-.18:.025);
   gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(u.fit,2*s/w,2*s/h);gl.uniform1f(u.level,level>=1?2:(level-.5)*height);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
