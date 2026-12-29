@@ -37,7 +37,7 @@ if(media){
  return
 }
 const steps=document.querySelectorAll('.rb-steps button'),picture=q('.rb-story img'),video=q('.rb-story video');
-const shots=[['coin-clean','Coin holder and sound sensor'],['dispenser-clean','Printed dispenser and stepper motor'],['candybot-clean','CandyBot prototype demonstration']];
+const shots=[['coin-clean','Coin holder and sound sensor'],['dispenser-clean','Printed dispenser and stepper motor'],['candybot-clean','CandyBot · CAD animation']];
 function stage(i){
  steps.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  const [file,label]=shots[i];picture.hidden=i===2;video.hidden=i!==2;
@@ -59,3 +59,4 @@ form.onsubmit=e=>{
  window.location.assign('https://github.com/rachitbansal21/RachitBuilds/issues/new?'+params)
 };
 })();
+

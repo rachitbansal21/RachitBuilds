@@ -23,17 +23,75 @@ test('CAD loading can recover from a network error',async()=>{
  app.fetch=context.fetch
  assert.ok((await app.window.readCAD('coin')).length)
 })
-test('project reel has four MP4 files and native playback',()=>{
+test('three rendered project films with chapters, no camera footage',()=>{
  assert.match(html,/<video controls muted playsinline/)
- for(const f of ['rov-claw/assets/testing','candybot/assets/demo','flashlight/assets/showcase','frames/assets/showcase']){
-  const data=fs.readFileSync(f+'.mp4')
+ assert.doesNotMatch(html,/assets\/(testing|demo|showcase)\.mp4|data-clip="frames"/)
+ assert.deepEqual([...html.matchAll(/data-seek="(\d+)"/g)].map(m=>+m[1]),[0,5,10,15])
+ for(const f of ['rov-claw','candybot','flashlight']){
+  const data=fs.readFileSync(f+'/assets/mobile.mp4')
   assert.equal(data.toString('ascii',4,8),'ftyp')
-  assert.ok(data.includes('moov')&&data.includes('mdat'))
+  assert.ok(data.indexOf('moov')>0&&data.indexOf('moov')<data.indexOf('mdat'))
+  assert.ok(fs.statSync(f+'/assets/poster.webp').size>0)
  }
 })
-test('project gallery leads with photos and opens project pages',()=>{
+test('project gallery uses static renders linked to full projects',()=>{
  const gallery=html.slice(html.indexOf('function galleryPhoto'),html.indexOf('// Counts reflect'))
- for(const f of ['claw.jpg','printed.jpg','flashlight-actual.webp','IMG_2439.jpg'])assert.ok(gallery.includes(f))
+ for(const f of ['rov-claw','candybot','flashlight','frames'])assert.ok(fs.statSync(f+'/assets/product.webp').size>0)
+ assert.match(gallery,/product.webp/)
  assert.match(gallery,/link\(p.path/)
  assert.doesNotMatch(gallery,/canvas|\.mesh|\.json.gz/)
+})
+test('the five-second opening is available on every home load',()=>{
+ assert.match(html,/Rachit Bansal Portfolio/)
+ assert.match(html,/data-nozzle/)
+ assert.doesNotMatch(html,/id="printer"/)
+ const js=read('studio-motion.js')
+ assert.doesNotMatch(js,/sessionStorage/)
+ assert.match(js,/ms<5000/)
+ assert.match(js,/Skip|skip.onclick/)
+ assert.match(js,/replay.onclick/)
+})
+test('swiping and random selection are both wired up',()=>{
+ assert.match(html,/data-random/)
+ const js=read('kinetic.js')
+ assert.match(js,/select\(target-Math.sign\(dx\)\)/)
+ assert.match(js,/random.onclick/)
+ assert.match(js,/Math.random\(\)\*\(items.length-1\)/)
+})
+test('home anchors, navigation and accessibility controls have unique targets',()=>{
+ const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1])
+ assert.equal(ids.length,new Set(ids).size)
+ for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),id)
+})
+test('site scripts parse',()=>{
+ for(const [,file] of html.matchAll(/<script [^>]*src="([^"?]+)/g))new vm.Script(read(file),{filename:file})
+ for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code)
+})
+test('the workbench moves one model per swipe and keeps taps and cancellation separate',async()=>{
+ const source=read('kinetic.js')
+ const code=source.slice(source.indexOf('for(const box of document.querySelectorAll(\'.bench\'))'),source.indexOf('// Parametric hard-surface'))
+ const canvas={addEventListener(){},classList:{contains:()=>false},clientWidth:350,setPointerCapture(){}}
+ const controls={canvas,a:{},'[data-prev]':{},'[data-next]':{},'[data-split]':{},'[data-random]':{}}
+ const box={querySelector:key=>controls[key],wake(){}}
+ let loaded
+ vm.runInNewContext(code,{
+  document:{querySelectorAll:()=>[box]},engine:()=>({}),loadAll:async()=>{},
+  active:(_,run)=>loaded=run(),items:Array.from({length:7},(_,i)=>({url:String(i)})),
+  clamp:(v,l,h)=>Math.max(l,Math.min(h,v))
+ })
+ await loaded
+ const point=x=>({clientX:x,clientY:25,isPrimary:true})
+ function swipe(x,y){
+  canvas.onpointerdown(point(x));canvas.onpointermove(point(y));canvas.onpointerup(point(y))
+ }
+ assert.equal(controls.a.href,'2')
+ swipe(42,240);assert.equal(controls.a.href,'1')
+ swipe(250,50);assert.equal(controls.a.href,'2')
+ canvas.onpointerdown(point(250));canvas.onpointermove(point(150));canvas.onpointercancel()
+ assert.equal(controls.a.href,'2')
+ for(let i=0;i<20;i++){
+  const last=controls.a.href
+  controls['[data-random]'].onclick()
+  assert.notEqual(controls.a.href,last)
+ }
 })

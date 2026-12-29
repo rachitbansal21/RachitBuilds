@@ -108,7 +108,7 @@ function renderer(canvas){
  }
  function draw(angle,pitch,level){
   if(!count)return;
-  const d=Math.min(2,devicePixelRatio||1),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
+  const d=Math.min(3,Math.max(2,devicePixelRatio||1)),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
   if(!w||!h)return;
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -119,7 +119,7 @@ function renderer(canvas){
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
   if(level<1&&!canvas.closest('[data-showcase]')&&!nozzleMode){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
-  if(nozzleMode&&headCount){
+  if(nozzleMode&&headCount&&level<1){
    let k=Math.min(63,Math.round(level*63)),points=sections[k],cycle=level*16;
    let pos=points&&points.length?points[Math.min(points.length-1,Math.floor((cycle%1)*points.length))]:[0,0];
    if(level>=1)pos=[1.15,-.2];
@@ -141,20 +141,26 @@ function mount(root){
   q('.print-info span').textContent='';
   if(!root.hasAttribute("data-nozzle"))root.append(q('.print-info'));
  }
+ const layers=document.createElement('output');
+ if(root.hasAttribute('data-nozzle')){layers.className='layer-count';layers.setAttribute('aria-hidden','true');q('.print-info').append(layers)}
  const canvas=q('canvas'),slider=q('input'),run=q('.print-run'),replay=q('.print-replay'),value=q('.print-value'),name=q('a'),photo=q('img');
  let viewer,idx=start,progress=0,angle=-.58,pitch=.29,playing=!window.rbPaused,visible=false,ready=false,elapsed=0,last=0,frame=0,serial=0,drag=null;
  try{viewer=renderer(canvas)}catch{}
  function controls(){run.textContent=showcase?(playing?'Ⅱ':'▶'):(playing?'Pause':'Play');run.setAttribute('aria-label',playing?'Pause print':'Play print')}
  function paint(){
   const per=Math.round(progress*100);
+  if(layers.isConnected){
+   const label=viewer?'Layer '+Math.max(1,Math.ceil(progress*160))+' / 160':'CAD render';
+   if(layers.textContent!==label)layers.textContent=label
+  }
   slider.value=per;value.textContent=ready?per+'%':'Loading CAD…';
   slider.style.setProperty('--amount',per+'%');
-  if(ready&&viewer)viewer.draw(angle,pitch,progress);
+  if(ready&&viewer)viewer.draw(angle,pitch,root.hasAttribute("data-nozzle")?Math.floor(progress*160)/160:progress);
   if(!viewer&&!showcase)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
  }
- function schedule(){if(!frame&&playing&&ready&&visible&&!root.hidden)frame=requestAnimationFrame(tick)}
+ function schedule(){if(document.documentElement.classList.contains("printing"))return;if(!frame&&playing&&ready&&visible&&!root.hidden)frame=requestAnimationFrame(tick)}
  function tick(t){
-  frame=0;if(!playing||!visible||!ready||root.hidden)return;
+  frame=0;if(document.documentElement.classList.contains('printing'))return;if(!playing||!visible||!ready||root.hidden)return;
   const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
   progress=Math.min(1,elapsed/(root.hasAttribute("data-nozzle")?6200:4300));
   angle+=dt*(root.hasAttribute("data-nozzle")?(progress<1?0:.00018):(progress<1?.00012:.00014));
@@ -180,11 +186,13 @@ function mount(root){
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(!drag)return;if(playing)play(false);angle+=(e.clientX-drag[0])*.012;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];paint()};
  canvas.onlostpointercapture=()=>drag=null;
+ canvas.addEventListener('pointercancel',()=>drag=null);
  canvas.onkeydown=e=>{if(e.key===' '){e.preventDefault();run.click()}if(e.key.startsWith('Arrow')){e.preventDefault();play(false);angle+=e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));paint()}};
  new ResizeObserver(paint).observe(canvas);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;schedule()}).observe(root);
  new MutationObserver(()=>{last=0;schedule()}).observe(root,{attributes:true,attributeFilter:['hidden']});
  window.addEventListener('rb-motion',()=>play(!window.rbPaused));
+ window.addEventListener('rb-loaded',()=>{if(root.hasAttribute('data-nozzle')){last=0;schedule()}});
  controls();select(start)
 }
 document.querySelectorAll('[data-print]').forEach(mount);
