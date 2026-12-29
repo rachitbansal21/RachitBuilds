@@ -5,7 +5,9 @@ const entries=[
  ['CandyBot dispenser','candybot/','dispenser','candybot/assets/dispenser-clean.jpg'],
  ['Mom frame','frames/','mom','frames/assets/mom.jpg'],
  ['Coin holder','candybot/','coin','candybot/assets/coin-clean.jpg'],
- ['Dad frame','frames/','dad','frames/assets/dad.jpg']
+ ['Dad frame','frames/','dad','frames/assets/dad.jpg'],
+ ['ROV claw','rov-claw/','claw','rov-claw/assets/claw.jpg'],
+ ['WALL-E flashlight','flashlight/','flash','flashlight/assets/final.jpg']
 ];
 let candy;const cache=new Map();
 async function geometry(key){
@@ -14,6 +16,14 @@ async function geometry(key){
   return (await candy).filter(p=>p.assembly===key).map(p=>({...p,color:p.name.includes('wheel')||p.name.includes('slider')?'#ff6a21':p.color}));
  }
  if(cache.has(key))return cache.get(key);
+ if(key==='claw'||key==='flash'){
+  const path=key==='claw'?'rov-claw/models/final.json.gz':'flashlight/models/demo.json.gz';
+  const r=await fetch(new URL(path,base));if(!r.ok)throw Error('CAD unavailable');
+  const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  const hex=c=>'#'+c.map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');
+  const groups=data.map((p,i)=>({vertices:p.v,triangles:p.t,color:p.c?hex(p.c):(i===4?'#8a9da9':'#394752')}));
+  cache.set(key,groups);return groups
+ }
  const d=new DataView(await (await fetch(new URL('frames/models/'+key+'.mesh',base))).arrayBuffer());
  let offset=0;
  function read(type,n){const a=d[type](offset,true);offset+=n;return a}
@@ -110,7 +120,7 @@ function renderer(canvas){
  return {set,draw}
 }
 function mount(root){
- const q=s=>root.querySelector(s),start=Number(root.dataset.print)||0,ids=root.dataset.only?root.dataset.only.split(',').map(Number):[0,1,2,3];
+ const q=s=>root.querySelector(s),start=Number(root.dataset.print)||0,ids=root.dataset.only?root.dataset.only.split(',').map(Number):[0,1,2,3,4,5];
  root.innerHTML=`<div class="print-stage"><canvas tabindex="0" aria-label="3D print preview. Drag or use arrow keys to rotate."></canvas><img hidden alt=""><div class="print-info"><a></a><span>Drag to rotate</span></div><div class="print-value"></div></div>
  <div class="print-bar"><button class="print-run" type="button"></button><input type="range" min="0" max="100" value="0" aria-label="Print progress"><button type="button" class="print-replay">Replay</button></div>
  <div class="print-options" role="group" aria-label="Select a CAD model"></div>`;
