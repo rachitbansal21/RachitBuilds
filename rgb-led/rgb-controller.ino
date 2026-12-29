@@ -14,12 +14,20 @@ void setup() {
   pinMode(11, OUTPUT);
   pinMode(3, OUTPUT);
   pinMode(9, OUTPUT);
-  pinMode(6, INPUT);
+  pinMode(switch1, INPUT_PULLUP);
   Serial.begin(9600);
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
+  // The switch connects pin 6 to ground when on.
+  if (digitalRead(switch1) == HIGH) {
+    analogWrite(red, 0);
+    analogWrite(green, 0);
+    analogWrite(blue, 0);
+    return;
+  }
+
   num = analogRead(A0);
   num2 = analogRead(A2);
   r = num * 255.0 / 1023.0;
