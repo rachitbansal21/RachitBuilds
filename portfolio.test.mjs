@@ -95,3 +95,18 @@ test('the workbench moves one model per swipe and keeps taps and cancellation se
   assert.notEqual(controls.a.href,last)
  }
 })
+test('all three 4K editions have mobile counterparts and fast-start headers',()=>{
+ assert.match(html,/Video quality/)
+ for(const name of ['rov-claw','flashlight','candybot']){
+  for(const [mode,w,h] of [['mobile',1280,720],['motion',3840,2160]]){
+   const file=fs.openSync(name+'/assets/'+mode+'.mp4','r')
+   const data=Buffer.alloc(65536)
+   fs.readSync(file,data);fs.closeSync(file)
+   const track=data.indexOf('avc1',50)
+   assert.ok(track>0)
+   assert.ok(data.indexOf('moov')<data.indexOf('mdat'))
+   assert.equal(data.readUInt16BE(track+28),w)
+   assert.equal(data.readUInt16BE(track+30),h)
+  }
+ }
+})

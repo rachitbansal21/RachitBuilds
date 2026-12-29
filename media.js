@@ -7,12 +7,12 @@
  };
  const quality=movies.querySelector('select'),chapters=movies.querySelector('.chapters');
  let current='claw',visible=false,manual=false,pending=0,loadId=0;
- const start=()=>{if(visible&&!movies.hidden&&!window.rbPaused&&!manual&&!document.hidden)video.play().catch(()=>{})};
+ const start=()=>{if(!reel.closest('section').hidden&&visible&&!movies.hidden&&!window.rbPaused&&!manual&&!document.hidden)video.play().catch(()=>{})};
  function sync(){
   if(!visible||movies.hidden||window.rbPaused||document.hidden||reel.closest('section').hidden)video.pause();
   else start()
  }
- video.addEventListener('pause',()=>{if(!video.seeking&&visible&&!movies.hidden&&!window.rbPaused&&!document.hidden&&!reel.closest('section').hidden&&video.currentTime>0)manual=true});
+ video.addEventListener('pause',()=>{if(video.readyState>=2&&!video.seeking&&visible&&!movies.hidden&&!window.rbPaused&&!document.hidden&&!reel.closest('section').hidden&&video.currentTime>0)manual=true});
  video.addEventListener('play',()=>manual=false);
  function switchView(sim){
   film.hidden=!sim;movies.hidden=sim;
@@ -25,6 +25,7 @@
   const id=++loadId,folder=clips[current][0],src=folder+'/assets/'+(quality?.value||'mobile')+'.mp4';
   video.poster=folder+'/assets/poster.webp';pending=time;
   video.onloadedmetadata=()=>{if(id===loadId&&pending>0)video.currentTime=pending};
+  video.oncanplay=()=>{if(id===loadId){video.oncanplay=null;sync()}};
   video.src=src;video.load();sync()
  }
  if(quality){

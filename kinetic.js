@@ -79,7 +79,7 @@ function engine(canvas,offscreen=false){
  async function load(key){if(!meshes.has(key)){const data=await geometry(key);meshes.set(key,{...buffer(data.values),...data})}return meshes.get(key)}
  function resize(worldW,worldH){
   w=canvas.clientWidth||canvas.width;h=canvas.clientHeight||canvas.height;if(!w||!h)return false;
-  let d=offscreen?1:Math.min(3840/w,2160/h,Math.max(canvas.closest(".play-stage")?3:2,Math.min(3,window.devicePixelRatio||1)));if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  let d=offscreen?1:canvas.closest(".adaptive")?Math.min(1.5,window.devicePixelRatio||1):Math.min(3840/w,2160/h,Math.max(canvas.closest('.play-stage')?3:1.6,Math.min(3,window.devicePixelRatio||1)));if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
   unit=Math.min(w/worldW,h/worldH);fit=[unit*2/w,unit*2/h];return true;
  }
  function clear(){gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
@@ -101,7 +101,10 @@ function active(container,setup){
  function wake(){if(visible&&render&&!frame&&!document.hidden)frame=requestAnimationFrame(run)}
  function run(t){
   frame=0;if(!visible)return;
-  const dt=last?Math.min(.06,(t-last)/1000):0;last=t;
+  const dt=last?Math.min(.1,(t-last)/1000):0;
+  if(last&&t-last>64)container.slowFrames=(container.slowFrames||0)+1;
+  if(container.slowFrames===6)container.classList.add('adaptive');
+  last=t;
   if(!reduced())time+=dt;
   if(render(dt,time)&&!reduced())wake();else last=0
  }

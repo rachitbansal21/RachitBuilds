@@ -99,32 +99,37 @@ function renderer(canvas){
    for(const {x,y} of seen.values())lines.push(...pts[x],...zero,...zero,...pts[y],...zero,...zero);
   }
   count=data.length/9;edges=lines.length/9;
-  const plate=[],r=.91,z=-height/2-.018;
+  const plate=[],r=nozzleMode?.78:.91,z=-height/2-.018;
   for(let i=-8;i<=8;i++){let t=r*i/8;for(const p of [[-r,t,z],[r,t,z],[t,-r,z],[t,r,z]])plate.push(...p,...zero,...zero)}
   grid=plate.length/9;
   sections=sections.map(a=>a.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0])));
   let head=nozzleMode?makeHead():[];headStart=count+edges+grid;headCount=head.length/9;
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data.concat(lines,plate,head)),gl.STATIC_DRAW)
  }
- function draw(angle,pitch,level){
+ function draw(angle,pitch,level,settle=1){
   if(!count)return;
   const d=Math.min(3,Math.max(2,devicePixelRatio||1)),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
   if(!w||!h)return;
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  let s=nozzleMode?Math.min(h*.42,h*.56/(height*.5+.62),w*.39):Math.min(h*.385,w*.35); gl.uniform3f(u.headOffset,0,0,0);gl.uniform1f(u.verticalOffset,nozzleMode?-.18:.025);
+  // Center the active stack and nozzle together, then settle on the finished part.
+  const stack=height*level,head=.68*(1-settle);
+  const s=nozzleMode?Math.min(h*.49,h*.84/(Math.max(1,stack+head)+.54),w*.36):Math.min(h*.385,w*.35);
+  const centered=(height-stack)*Math.cos(pitch)-head;
+  gl.uniform3f(u.headOffset,0,0,0);
+  gl.uniform1f(u.verticalOffset,nozzleMode?centered*s/h+.06:.025);
   gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(u.fit,2*s/w,2*s/h);gl.uniform1f(u.level,level>=1?2:(level-.5)*height);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
   if(level<1&&!canvas.closest('[data-showcase]')&&!nozzleMode){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
-  if(nozzleMode&&headCount&&level<1){
+  if(nozzleMode&&headCount&&settle<1){
    let k=Math.min(63,Math.round(level*63)),points=sections[k],cycle=level*16;
    let pos=points&&points.length?points[Math.min(points.length-1,Math.floor((cycle%1)*points.length))]:[0,0];
-   if(level>=1)pos=[1.15,-.2];
-   let target=[pos[0],pos[1],(Math.min(1,level)-.5)*height+.043];
-   headPos=headPos?headPos.map((v,i)=>v+(target[i]-v)*.30):target;
+   if(level>=1)pos=[(headPos?.[0]||0)+.16*settle,0];
+   let target=[pos[0],pos[1],(Math.min(1,level)-.5)*height+.043+settle*1.25];
+   headPos=headPos?headPos.map((v,i)=>i===2?target[i]:v+(target[i]-v)*.38):target;
    gl.uniform3fv(u.headOffset,headPos);gl.uniform1f(u.pass,3);gl.drawArrays(gl.TRIANGLES,headStart,headCount);gl.uniform3f(u.headOffset,0,0,0);
   }
  }
@@ -155,13 +160,16 @@ function mount(root){
   }
   slider.value=per;value.textContent=ready?per+'%':'Loading CAD…';
   slider.style.setProperty('--amount',per+'%');
-  if(ready&&viewer)viewer.draw(angle,pitch,root.hasAttribute("data-nozzle")?Math.floor(progress*160)/160:progress);
+  if(ready&&viewer){
+   const finish=progress<1?0:window.rbPaused||!playing?1:Math.max(0,Math.min(1,(elapsed-6200)/550));
+   viewer.draw(angle,pitch,root.hasAttribute('data-nozzle')?Math.floor(progress*160)/160:progress,finish*finish*(3-2*finish))
+  }
   if(!viewer&&!showcase)photo.style.clipPath='inset('+(100-per)+'% 0 0)';
  }
  function schedule(){if(document.documentElement.classList.contains("printing"))return;if(!frame&&playing&&ready&&visible&&!root.hidden)frame=requestAnimationFrame(tick)}
  function tick(t){
   frame=0;if(document.documentElement.classList.contains('printing'))return;if(!playing||!visible||!ready||root.hidden)return;
-  const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
+  const dt=last?Math.min(240,t-last):0;last=t;elapsed+=dt;
   progress=Math.min(1,elapsed/(root.hasAttribute("data-nozzle")?6200:4300));
   angle+=dt*(root.hasAttribute("data-nozzle")?(progress<1?0:.00018):(progress<1?.00012:.00014));
   paint();
@@ -170,17 +178,17 @@ function mount(root){
  }
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
-  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=-.58;pitch=.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
+  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=root.hasAttribute('data-nozzle')?[-.58,-.3,-.58,-.3,.58,-.95][i]:-.58;pitch=i===4?.8:.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
   const [label,url,key,src]=entries[i];name.textContent=label;name.href=root.dataset.only?(key==='mom'||key==='dad'?'#cad':'#lab'):new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
   value.textContent='Loading CAD…';
   try{viewer ||= renderer(canvas);const groups=await geometry(key);if(ticket!==serial)return;viewer.set(groups);canvas.hidden=false;photo.hidden=true;q('.print-info span').textContent='Drag to rotate'}catch{if(ticket!==serial)return;viewer=null}
-  if(!viewer){photo.src=new URL(src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='3D unavailable · photo'}
+  if(!viewer){photo.src=new URL(root.hasAttribute('data-nozzle')&&[0,4,5].includes(i)?url+'assets/product.webp':src,base);photo.alt=label;photo.hidden=false;canvas.hidden=true;q('.print-info span').textContent='3D unavailable · photo'}
   ready=true;paint();schedule()
  }
  for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=entries[i][0];b.title=entries[i][0];b.dataset.id=i;b.onclick=()=>{play(!window.rbPaused);select(i)};q('.print-options').append(b)}
- run.onclick=()=>{if(!playing&&progress===1)elapsed=4300;play(!playing)};
+ run.onclick=()=>{if(!playing&&progress===1)elapsed=root.hasAttribute('data-nozzle')?6750:4300;play(!playing)};
  replay.onclick=()=>{progress=elapsed=0;paint();play(true)};
  slider.oninput=()=>{play(false);progress=+slider.value/100;elapsed=progress*4300;paint()};
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
