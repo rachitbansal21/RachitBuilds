@@ -30,8 +30,8 @@
  function load(time=0){
   const id=++loadId,folder=clips[current][0],mode=quality?.value||'mobile';
   const file=current==='claw'?(mode==='mobile'?'dive-hd':'dive-4k'):mode;
-  const src=folder+'/assets/'+file+'.mp4';
-  video.poster=folder+'/assets/'+(current==='claw'?'dive':'poster')+'.webp';pending=time;
+  const src=folder+'/assets/'+file+'.mp4'+(current==='claw'?'?v=54':'');
+  video.poster=folder+'/assets/'+(current==='claw'?'dive':'poster')+'.webp'+(current==='claw'?'?v=54':'');pending=time;
   video.onloadedmetadata=()=>{if(id===loadId&&pending>0)video.currentTime=pending};
   video.oncanplay=()=>{if(id===loadId){video.oncanplay=null;sync()}};
   video.src=src;video.load();updateButton();sync()

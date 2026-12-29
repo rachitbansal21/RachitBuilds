@@ -13,7 +13,7 @@ async function groups(key){
  if(key==='claw'||key==='flash'){
   const r=await fetch(base+(key==='claw'?'rov-claw/models/final.json.gz':'flashlight/models/demo.json.gz'));if(!r.ok)throw Error(key);
   const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
-  return data.map((p,i)=>({...p,c:key==='flash'?colors[i].slice(0,3):p.c||(i===4?'#859aa6':'#323b45')}));
+  return data.map((p,i)=>({...p,c:key==='flash'?colors[i].slice(0,3):'#202831'}));
  }
  const r=await fetch(base+'frames/models/'+key+'.mesh');if(!r.ok)throw Error(key);
  let d=new DataView(await r.arrayBuffer()),o=0;
