@@ -249,7 +249,7 @@ if(library)active(library,async()=>{
 const film=document.querySelector('#film');
 active(film,async()=>{
  const q=s=>film.querySelector(s),canvas=q('canvas'),e=engine(canvas),part=solids(e),video=q('video'),play=q('[data-play]');
- let shot='claw',t=0,rolling=true,yaw=0,pitch=0;
+ let shot=film.dataset.shot,t=0,rolling=true,yaw=0,pitch=0;
  await loadAll(e,film);
  const gl=e.gl, water=program(gl,`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,.98,1.);}`,
  `precision mediump float;varying vec2 uv;uniform float time;
@@ -291,7 +291,7 @@ active(film,async()=>{
  controls(film,(x,y)=>{yaw+=x;pitch=clamp(pitch+y,-.5,.5)});
  window.addEventListener('rb-motion',sync);window.addEventListener('hashchange',sync);
  new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause();else sync()}).observe(film);
- sync();
+ shot=film.dataset.shot;sync();
  return dt=>{
   if(rolling&&!reduced())t+=dt;
   if(shot==='candy'){q('.caption').textContent='';return false}

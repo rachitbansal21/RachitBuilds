@@ -23,3 +23,17 @@ test('CAD loading can recover from a network error',async()=>{
  app.fetch=context.fetch
  assert.ok((await app.window.readCAD('coin')).length)
 })
+test('project reel has four MP4 files and native playback',()=>{
+ assert.match(html,/<video controls muted playsinline/)
+ for(const f of ['rov-claw/assets/testing','candybot/assets/demo','flashlight/assets/showcase','frames/assets/showcase']){
+  const data=fs.readFileSync(f+'.mp4')
+  assert.equal(data.toString('ascii',4,8),'ftyp')
+  assert.ok(data.includes('moov')&&data.includes('mdat'))
+ }
+})
+test('project gallery leads with photos and opens project pages',()=>{
+ const gallery=html.slice(html.indexOf('function galleryPhoto'),html.indexOf('// Counts reflect'))
+ for(const f of ['claw.jpg','printed.jpg','flashlight-actual.webp','IMG_2439.jpg'])assert.ok(gallery.includes(f))
+ assert.match(gallery,/link\(p.path/)
+ assert.doesNotMatch(gallery,/canvas|\.mesh|\.json.gz/)
+})
