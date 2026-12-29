@@ -42,7 +42,7 @@ function renderer(canvas){
  const program=gl.createProgram();
  function add(type,s){const sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}
  add(gl.VERTEX_SHADER,`attribute vec3 pos,norm,rgb;
- uniform vec2 turn,tilt,fit;
+ uniform vec2 turn,tilt,fit; uniform vec3 headOffset;
  varying vec3 N,C;
  varying float h;
  vec3 orbit(vec3 v){
@@ -51,34 +51,53 @@ function renderer(canvas){
  return vec3(x,v.z*tilt.x+y*tilt.y,-y*tilt.x+v.z*tilt.y);
  }
  void main(){
- vec3 p=orbit(pos);
+ vec3 p=orbit(pos+headOffset);
  gl_Position=vec4(p.xy*fit+vec2(0.,.025),-p.z*.43,1.);
  N=orbit(norm); C=rgb;h=pos.z;
  }`);
  add(gl.FRAGMENT_SHADER,`precision highp float;
  varying vec3 N,C;varying float h;uniform float level,pass;
  void main(){
- if(pass>1.5){gl_FragColor=vec4(.20,.25,.30,.23);return;}
- if(pass>.5){if(h<=level)discard;gl_FragColor=vec4(.16,.21,.25,.44);return;}
- if(h>level)discard;
+ if(pass>1.5&&pass<2.5){gl_FragColor=vec4(.20,.25,.30,.18);return;}
+ if(pass>.5&&pass<1.5){if(h<=level)discard;gl_FragColor=vec4(.16,.21,.25,.44);return;}
+ if(pass<.5&&h>level)discard;
  vec3 n=normalize(N);if(n.z<0.)n=-n;
  float light=.52+.52*max(0.,dot(n,normalize(vec3(-.46,.7,.78))))+.12*max(0.,dot(n,normalize(vec3(.9,.2,-.1))));
  float shine=pow(max(0.,dot(n,normalize(vec3(-.25,.38,1.)))),20.);
  vec3 col=C*light+vec3(.03+.16*shine);
- col*=1.-.054*smoothstep(.65,1.,fract(h*76.));
- if(level-h<.016&&level<1.)col=vec3(1.,.29,.035);
+ if(pass<.5)col*=1.-.054*smoothstep(.65,1.,fract(h*76.));
+ if(pass<.5&&level-h<.009&&level<1.)col=vec3(1.,.29,.035);
  gl_FragColor=vec4(col,1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- const u=Object.fromEntries(['level','turn','tilt','fit','pass'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const u=Object.fromEntries(['level','turn','tilt','fit','pass','headOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  ['pos','norm','rgb'].forEach((k,i)=>{const a=gl.getAttribLocation(program,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
- let count,edges,grid,height,scale;
+ let count,edges,grid,height,scale,headStart,headCount,sections=[],headPos=null;
+ const nozzleMode=!!canvas.closest('[data-nozzle]');
+ // A generic compact FDM printhead, metal hotend and brass nozzle, modeled in three dimensions.
+ function makeHead(){
+  const data=[];
+  const tri=(a,b,c,col)=>{let x=b.map((v,i)=>v-a[i]),y=c.map((v,i)=>v-a[i]),n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=Math.hypot(...n)||1;for(const p of [a,b,c])data.push(...p,...n.map(v=>v/l),...col)};
+  const box=(cx,cy,cz,w,d,h,col)=>{let v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(q=>[cx+q[0]*w/2,cy+q[1]*d/2,cz+q[2]*h/2]);for(let f of [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){tri(v[f[0]],v[f[1]],v[f[2]],col);tri(v[f[0]],v[f[2]],v[f[3]],col)}};
+  const ring=(z1,z2,r1,r2,c,n=32,axis='z',origin=[0,0,0])=>{const v=(r,a,z)=>axis==='y'?[origin[0]+r*Math.cos(a),origin[1]+z,origin[2]+r*Math.sin(a)]:[origin[0]+r*Math.cos(a),origin[1]+r*Math.sin(a),origin[2]+z];for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;let p=v(r1,a,z1),q=v(r1,b,z1),r=v(r2,a,z2),s=v(r2,b,z2);tri(p,q,r,c);tri(q,s,r,c);tri(v(0,0,z1),q,p,c);tri(v(0,0,z2),r,s,c)}};
+  box(0,0,.40,.48,.39,.36,[.16,.18,.19]);
+  box(0,-.205,.40,.39,.045,.28,[.28,.30,.32]);
+  box(0,0,.60,.48,.39,.045,[.68,.71,.72]);
+  box(0,0,.20,.20,.20,.085,[.59,.61,.63]);
+  box(0,0,.125,.125,.13,.075,[.40,.42,.43]);
+  ring(.015,.105,.016,.057,[.78,.48,.13],24);
+  ring(-.035,.015,.009,.016,[.79,.50,.19],20);
+  ring(-.035,0,.104,.104,[.065,.075,.08],32,'y',[0,-.23,.405]);
+  ring(-.041,-.035,.087,.087,[.25,.27,.28],32,'y',[0,-.23,.405]);
+  for(let i=0;i<9;i++){let a=i*Math.PI*2/9;box(Math.cos(a)*.045,-.277,.405+Math.sin(a)*.045,.025,.016,.025,[.06,.07,.08])}
+  box(-.15,-.235,.52,.055,.012,.018,[.85,.35,.12]);return data
+ }
  function set(groups){
   const lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
   for(const g of groups)for(const p of g.vertices)p.forEach((x,i)=>{lo[i]=Math.min(lo[i],x);hi[i]=Math.max(hi[i],x)});
   scale=2/Math.max(...hi.map((x,i)=>x-lo[i]));height=(hi[2]-lo[2])*scale;
-  const data=[],lines=[],zero=[0,0,0];
+  const data=[],lines=[],zero=[0,0,0]; sections=Array.from({length:64},()=>[]); headPos=null;
   for(const g of groups){
    const pts=g.vertices.map(p=>p.map((x,i)=>(x-(hi[i]+lo[i])/2)*scale));
    const col=g.color.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
@@ -89,6 +108,10 @@ function renderer(canvas){
     if(!len)continue;
     const normal=n.map(x=>x/len);
     for(const p of [a,b,c])data.push(...p,...normal,...col);
+    if(nozzleMode&&height>0.001){
+     let low=Math.max(0,Math.ceil((Math.min(a[2],b[2],c[2])/height+.5)*63)),high=Math.min(63,Math.floor((Math.max(a[2],b[2],c[2])/height+.5)*63));
+     for(let k=low;k<=high;k++){let z=(k/63-.5)*height,points=[];for(let [p,q] of [[a,b],[b,c],[c,a]])if((p[2]<=z&&q[2]>z)||(q[2]<=z&&p[2]>z)){let t=(z-p[2])/(q[2]-p[2]);points.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}if(points.length)sections[k].push(points[0])}
+    }
     for(let j=0;j<3;j++){
      let x=ids[j],y=ids[(j+1)%3],k=Math.min(x,y)*65536+Math.max(x,y);
      const prev=seen.get(k);
@@ -101,7 +124,10 @@ function renderer(canvas){
   count=data.length/9;edges=lines.length/9;
   const plate=[],r=.91,z=-height/2-.018;
   for(let i=-8;i<=8;i++){let t=r*i/8;for(const p of [[-r,t,z],[r,t,z],[t,-r,z],[t,r,z]])plate.push(...p,...zero,...zero)}
-  grid=plate.length/9;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data.concat(lines,plate)),gl.STATIC_DRAW)
+  grid=plate.length/9;
+  sections=sections.map(a=>a.sort((p,q)=>Math.atan2(p[1],p[0])-Math.atan2(q[1],q[0])));
+  let head=nozzleMode?makeHead():[];headStart=count+edges+grid;headCount=head.length/9;
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data.concat(lines,plate,head)),gl.STATIC_DRAW)
  }
  function draw(angle,pitch,level){
   if(!count)return;
@@ -109,13 +135,21 @@ function renderer(canvas){
   if(!w||!h)return;
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  let s=Math.min(h*.385,w*.35);
+  let s=nozzleMode?Math.min(h*.305,w*.33):Math.min(h*.385,w*.35); gl.uniform3f(u.headOffset,0,0,0);
   gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(u.fit,2*s/w,2*s/h);gl.uniform1f(u.level,level>=1?2:(level-.5)*height);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
   gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
-  if(level<1&&!canvas.closest('[data-showcase]')){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
+  if(level<1&&!canvas.closest('[data-showcase]')&&!nozzleMode){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
+  if(nozzleMode&&headCount){
+   let k=Math.min(63,Math.round(level*63)),points=sections[k],cycle=level*16;
+   let pos=points&&points.length?points[Math.min(points.length-1,Math.floor((cycle%1)*points.length))]:[0,0];
+   if(level>=1)pos=[1.15,-.2];
+   let target=[pos[0],pos[1],(Math.min(1,level)-.5)*height+.043];
+   headPos=headPos?headPos.map((v,i)=>v+(target[i]-v)*.30):target;
+   gl.uniform3fv(u.headOffset,headPos);gl.uniform1f(u.pass,3);gl.drawArrays(gl.TRIANGLES,headStart,headCount);gl.uniform3f(u.headOffset,0,0,0);
+  }
  }
  return {set,draw}
 }
@@ -124,11 +158,11 @@ function mount(root){
  root.innerHTML=`<div class="print-stage"><canvas tabindex="0" aria-label="3D print preview. Drag or use arrow keys to rotate."></canvas><img hidden alt=""><div class="print-info"><a></a><span>Drag to rotate</span></div><div class="print-value"></div></div>
  <div class="print-bar"><button class="print-run" type="button"></button><input type="range" min="0" max="100" value="0" aria-label="Print progress"><button type="button" class="print-replay">Replay</button></div>
  <div class="print-options" role="group" aria-label="Select a CAD model"></div>`;
- const showcase=root.hasAttribute('data-showcase');
+ const showcase=root.hasAttribute('data-showcase')||root.hasAttribute('data-nozzle');
  if(showcase){
   q('.print-value').hidden=true;q('input').hidden=true;q('.print-replay').hidden=true;
   q('.print-info span').textContent='';
-  root.append(q('.print-info'));
+  if(!root.hasAttribute("data-nozzle"))root.append(q('.print-info'));
  }
  const canvas=q('canvas'),slider=q('input'),run=q('.print-run'),replay=q('.print-replay'),value=q('.print-value'),name=q('a'),photo=q('img');
  let viewer,idx=start,progress=0,angle=-.58,pitch=.29,playing=!window.rbPaused,visible=false,ready=false,elapsed=0,last=0,frame=0,serial=0,drag=null;
@@ -145,15 +179,15 @@ function mount(root){
  function tick(t){
   frame=0;if(!playing||!visible||!ready||root.hidden)return;
   const dt=last?Math.min(80,t-last):0;last=t;elapsed+=dt;
-  progress=Math.min(1,elapsed/4300);
-  angle+=dt*(progress<1?.00012:.00014);
+  progress=Math.min(1,elapsed/(root.hasAttribute("data-nozzle")?6200:4300));
+  angle+=dt*(root.hasAttribute("data-nozzle")?(progress<1?0:.00018):(progress<1?.00012:.00014));
   paint();
-  if(elapsed>10200){select(ids[(ids.indexOf(idx)+1)%ids.length]);return}
+  if(elapsed>(root.hasAttribute("data-nozzle")?10800:10200)){select(ids[(ids.indexOf(idx)+1)%ids.length]);return}
   schedule()
  }
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
-  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(showcase ? .08 : 0):1;angle=-.58;pitch=.29;last=0;if(showcase&&playing)elapsed=344;
+  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=-.58;pitch=.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
   const [label,url,key,src]=entries[i];name.textContent=label;name.href=root.dataset.only?(key==='mom'||key==='dad'?'#cad':'#lab'):new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
@@ -213,3 +247,4 @@ if(story){
  story.querySelectorAll('.rb-steps button').forEach((b,i)=>b.addEventListener('click',()=>selectView(['drawing','print','photo'][i])));
 }
 })();
+
