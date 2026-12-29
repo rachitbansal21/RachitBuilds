@@ -9,5 +9,43 @@
 <div class="dial-set"><div class="dial-control"><div class="dial purple" aria-hidden="true"><span></span></div><label for="purple">Purple brightness <output id="purple-value" for="purple">70%</output></label><input id="purple" type="range" min="0" max="100" value="70"></div><div class="dial-control"><div class="dial green" aria-hidden="true"><span></span></div><label for="green">Green contribution <output id="green-value" for="green">0%</output></label><input id="green" type="range" min="0" max="100" value="0"></div></div><button type="button" id="reset-controls">Reset controls</button><p class="note">This preview illustrates the control behavior. Its displayed color is approximate, not a measured output or the original Arduino program.</p></div></div></section>
 <section id="video"><div class="heading"><div><p class="eyebrow">Working prototype</p><h2>From circuit to light.</h2></div><p>Watch my real demonstration of the knobs and the power switch.</p></div><figure class="video-figure"><video id="prototype-video" muted playsinline loop preload="metadata" poster="assets/wide.webp" src="assets/demo.mp4" aria-label="Demonstration of the physical RGB LED circuit"></video><figcaption><span>Original prototype demonstration · muted</span><button type="button" id="video-toggle">Play video</button></figcaption></figure></section>
 <section id="process"><div class="heading"><div><p class="eyebrow">Engineering process</p><h2>Two inputs. One RGB LED.</h2></div><p>The assignment challenged me to explore color mixing with a potentiometer and add another control to change the light output.</p></div><div class="features"><article><figure><img loading="lazy" src="assets/board.webp" alt="Close-up of the ELEGOO Uno R3 microcontroller and jumper wires"><figcaption>Microcontroller and connections</figcaption></figure><h3>Arduino control</h3><p>A microcontroller can read analog input from the potentiometers and vary RGB LED intensity using pulse-width modulation (PWM).</p></article><article><figure><img loading="lazy" src="assets/controls.webp" alt="Close-up of both potentiometers, the slide switch, resistors and illuminated RGB LED"><figcaption>Knobs, resistors and switch</figcaption></figure><h3>Independent adjustment</h3><p>The left knob adjusts purple brightness. The right knob gradually adds green to the mix. The slide switch turns the LED on and off.</p></article><article><figure><img loading="lazy" src="assets/wide.webp" alt="Wide view of the powered RGB circuit and USB connection"><figcaption>Complete prototype</figcaption></figure><h3>Physical implementation</h3><p>The circuit combines an ELEGOO Uno R3, a breadboard, jumper wires, resistors, an RGB LED, two potentiometers and a slide switch.</p></article></div></section>
+<section id="source"><div class="heading"><div><p class="eyebrow">Technical documentation</p><h2>Wiring and Arduino code.</h2></div><p>The original sketch reads two analog inputs and scales their values to PWM outputs.</p></div><div style="overflow-x:auto"><table style="width:100%;text-align:left;border-collapse:collapse"><thead><tr><th>Component</th><th>Arduino pin</th></tr></thead><tbody><tr><td style="padding:8px;border-bottom:1px solid #ccc">Red LED channel</td><td>D9</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Green LED channel</td><td>D3</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Blue LED channel</td><td>D11</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Left potentiometer</td><td>A0</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Right potentiometer</td><td>A2</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Slide switch</td><td>D6</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Power rails</td><td>5V and GND</td></tr></tbody></table></div><p>The original sketch configures D6 as an input but does not read it in the loop. The interactive power control illustrates the intended behavior rather than reproducing that part of the sketch.</p><p><a class="cta" href="rgb-controller.ino" download>Download Arduino sketch ↓</a></p><details><summary>View original Arduino code</summary><pre style="overflow:auto;padding:20px;background:#20242b;color:#f5f5f5;border-radius:8px"><code>int red = 9;
+int green = 3;
+int blue = 11;
+int switch1 = 6;
+int num;
+int num2;
+float r;
+float g;
+float b;
+void setup() {
+  // put your setup code here, to run once:
+  pinMode(A0, INPUT);
+  pinMode(A2, INPUT);
+  pinMode(11, OUTPUT);
+  pinMode(3, OUTPUT);
+  pinMode(9, OUTPUT);
+  pinMode(6, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+  num = analogRead(A0);
+  num2 = analogRead(A2);
+  r = num * 255.0 / 1023.0;
+  b = num * 255.0 / 1023.0;
+  g = num2 * 255.0 / 1023.0;
+    if (num == 0) {
+      analogWrite(blue, 10);
+      analogWrite(red, 10);
+    } else {
+      analogWrite(green, g);
+      analogWrite(red, r);
+      analogWrite(blue, b);
+    }
+    analogWrite(3, g);
+  }
+</code></pre></details></section>
 <section><div class="result"><div><p class="eyebrow">Working circuit</p><h2>Color control, demonstrated.</h2></div><p>The physical prototype responds to the two potentiometers and power switch, as shown in the demonstration video.</p></div></section>
 </main><footer><a href="../#projects">← Back to all projects</a><a href="../#models">Explore more projects ↗</a></footer></body></html>
