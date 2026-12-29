@@ -24,14 +24,18 @@ test('CAD loading can recover from a network error',async()=>{
  assert.ok((await app.window.readCAD('coin')).length)
 })
 test('three rendered project films with chapters, no camera footage',()=>{
- assert.match(html,/<video controls muted playsinline/)
+ assert.match(html,/<video muted playsinline loop/)
+ assert.doesNotMatch(html,/<video[^>]*\bcontrols\b/)
+ assert.match(html,/id="film-pause"/)
+ assert.match(html,/dive-hd.mp4/)
+ assert.match(read('media.js'),/dive-4k/)
  assert.doesNotMatch(html,/assets\/(testing|demo|showcase)\.mp4|data-clip="frames"/)
  assert.deepEqual([...html.matchAll(/data-seek="(\d+)"/g)].map(m=>+m[1]),[0,5,10,15])
  for(const f of ['rov-claw','candybot','flashlight']){
-  const data=fs.readFileSync(f+'/assets/mobile.mp4')
+  const data=fs.readFileSync(f+'/assets/'+(f==='rov-claw'?'dive-hd':'mobile')+'.mp4')
   assert.equal(data.toString('ascii',4,8),'ftyp')
   assert.ok(data.indexOf('moov')>0&&data.indexOf('moov')<data.indexOf('mdat'))
-  assert.ok(fs.statSync(f+'/assets/poster.webp').size>0)
+  assert.ok(fs.statSync(f+'/assets/'+(f==='rov-claw'?'dive':'poster')+'.webp').size>0)
  }
 })
 test('project gallery uses static renders linked to full projects',()=>{
@@ -99,7 +103,7 @@ test('all three 4K editions have mobile counterparts and fast-start headers',()=
  assert.match(html,/Video quality/)
  for(const name of ['rov-claw','flashlight','candybot']){
   for(const [mode,w,h] of [['mobile',1280,720],['motion',3840,2160]]){
-   const file=fs.openSync(name+'/assets/'+mode+'.mp4','r')
+   const file=fs.openSync(name+'/assets/'+(name==='rov-claw'?(mode==='mobile'?'dive-hd':'dive-4k'):mode)+'.mp4','r')
    const data=Buffer.alloc(65536)
    fs.readSync(file,data);fs.closeSync(file)
    const track=data.indexOf('avc1',50)
@@ -109,4 +113,44 @@ test('all three 4K editions have mobile counterparts and fast-start headers',()=
    assert.equal(data.readUInt16BE(track+30),h)
   }
  }
+})
+test('the reel plays in view, respects a manual pause, and keeps the task when changing quality',()=>{
+ const handlers={},triggers={},button={},quality={},label={},link={},title={},desc={}
+ const clips=['claw','flash','candy'].map(clip=>({dataset:{clip},setAttribute(){}}))
+ const chapters={children:[0,5,10,15].map(seek=>({dataset:{seek},setAttribute(){}}))}
+ const player={
+  paused:true,readyState:4,currentTime:0,setAttribute(){},
+  addEventListener(name,fn){handlers[name]=fn},
+  play(){this.paused=false;handlers.play();return Promise.resolve()},
+  pause(){this.paused=true;handlers.pause()},
+  load(){this.paused=true;this.currentTime=0;this.onloadedmetadata();this.oncanplay()}
+ }
+ const movies={hidden:false,querySelector:s=>({video:player,select:quality,'.chapters':chapters,'#film-pause':button,a:link,strong:title,p:desc})[s]}
+ const film={dataset:{}},toggle={setAttribute(){}}
+ const reel={querySelector:s=>({'#movies':movies,'#film':film,'#switch-view':toggle})[s],querySelectorAll:()=>clips,closest:()=>({hidden:false})}
+ const doc={hidden:false,querySelector:s=>s==='#reel'?reel:{addEventListener(){}},querySelectorAll:()=>[],addEventListener(){}}
+ const win={rbPaused:false,addEventListener:(name,fn)=>triggers[name]=fn}
+ let observe
+ vm.runInNewContext(read('media.js'),{document:doc,window:win,matchMedia:()=>({matches:false}),navigator:{},IntersectionObserver:class{constructor(fn){observe=fn}observe(){}}})
+ assert.ok(player.paused)
+ observe([{isIntersecting:true}])
+ assert.equal(player.src,'rov-claw/assets/dive-4k.mp4')
+ assert.ok(!player.paused)
+ chapters.children[2].onclick()
+ quality.value='mobile';quality.onchange()
+ assert.equal(player.currentTime,10)
+ assert.equal(player.src,'rov-claw/assets/dive-hd.mp4')
+ button.onclick()
+ observe([{isIntersecting:false}]);observe([{isIntersecting:true}])
+ assert.ok(player.paused)
+ button.onclick()
+ assert.ok(!player.paused)
+ clips[1].onclick()
+ assert.equal(player.src,'flashlight/assets/mobile.mp4')
+ assert.equal(chapters.hidden,true)
+ win.rbPaused=true;triggers['rb-motion']()
+ assert.ok(player.paused)
+ clips[2].onclick()
+ assert.ok(player.paused)
+ assert.equal(player.src,'candybot/assets/mobile.mp4')
 })

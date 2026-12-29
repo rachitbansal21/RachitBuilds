@@ -46,8 +46,8 @@ html.printing{overflow:hidden}
 .rb-home .gallery .project-image img{width:100%;height:100%}
 #movies video,.rb-home #reel #movies video{height:auto;max-height:none;aspect-ratio:16/9;background:#192730}
 #reel .chapters{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 0}
-#reel .chapters button{background:transparent;color:#273640;border:none;border-bottom:2px solid #d2d5d4;flex:1;padding:6px;cursor:pointer;font:600 15px system-ui}
-#reel .chapters button[aria-pressed=true]{border-color:#ce4e25;color:#b23b17}
+#reel .chapters button{background:transparent;color:#273640;border:none;border-radius:20px;flex:1;padding:6px;cursor:pointer;font:600 15px system-ui}
+#reel .chapters button[aria-pressed=true]{background:#f2e9e2;color:#973015}
 .rb-home #reel>.controls{display:flex;flex-wrap:wrap}
 .rb-home :is(a,button){transition:color .18s,background-color .2s,box-shadow .24s,translate .25s,transform .3s}
 @media(hover:hover){
@@ -107,3 +107,9 @@ html.printing{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  html:not(.printing) .rb-home :is(.feature-film,.build-link,.project-image,.catalog-card,.achievement-grid>div){transform:none}
 }
+
+#movies video{pointer-events:none}
+#movies video::-webkit-media-controls{display:none!important}
+#movies .film-options{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#film-pause{font:600 14px system-ui;border:0;background:transparent;padding:8px 0;color:var(--ink);cursor:pointer}
+#film-pause:hover{color:var(--accent)}
