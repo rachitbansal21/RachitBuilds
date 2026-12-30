@@ -34,31 +34,31 @@
   function draw() {
     if (!ctx) return;
     ctx.clearRect(0,0,w,h);
-    ctx.fillStyle=radial(cx,cy,430,[[0,'#43555e'],[.62,'#23323a'],[1,'#18252b']]);
+    ctx.fillStyle=radial(cx,cy,430,[[0,'#444444'],[.62,'#292929'],[1,'#1e2022']]);
     ctx.fillRect(0,0,w,h);
     // Low-profile motor mounting bracket and contact shadow.
-    ellipse(cx+21,398,181,21,'#0e171d90');
-    ctx.fillStyle=grad(0,337,0,395,[[0,'#8b979c'],[.5,'#4e5e68'],[1,'#29353c']]);
+    ellipse(cx+21,398,181,21,'#16161690');
+    ctx.fillStyle=grad(0,337,0,395,[[0,'#959595'],[.5,'#5b5b5b'],[1,'#333333']]);
     ctx.beginPath();ctx.roundRect(cx-100,340,200,46,9);ctx.fill();
-    ctx.fillStyle='#34434b';ctx.fillRect(cx-70,312,140,42);
+    ctx.fillStyle='#404040';ctx.fillRect(cx-70,312,140,42);
     // Cylindrical brushed-metal motor behind the rotor.
-    ellipse(cx+12,cy+12,98,100,'#101b20');
-    ellipse(cx+7,cy+6,95,98,grad(cx-100,cy-104,cx+100,cy+108,[[0,'#e4e9e9'],[.22,'#89979e'],[.52,'#4e6069'],[.8,'#c2cdd1'],[1,'#52636a']]));
-    ellipse(cx,cy,91,91,radial(cx-30,cy-36,157,[[0,'#eef3f2'],[.48,'#a8b4ba'],[.8,'#6b7980'],[1,'#2c3e47']]));
-    for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(cx+76*Math.cos(a),cy+76*Math.sin(a),4.5,4.5,'#364850')}
+    ellipse(cx+12,cy+12,98,100,'#191919');
+    ellipse(cx+7,cy+6,95,98,grad(cx-100,cy-104,cx+100,cy+108,[[0,'#e8e8e8'],[.22,'#959595'],[.52,'#5d5d5d'],[.8,'#cbcbcb'],[1,'#606060']]));
+    ellipse(cx,cy,91,91,radial(cx-30,cy-36,157,[[0,'#f2f2f2'],[.48,'#b2b2b2'],[.8,'#777777'],[1,'#3b3b3b']]));
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;ellipse(cx+76*Math.cos(a),cy+76*Math.sin(a),4.5,4.5,'#454545')}
     // Four swept, translucent blue-grey fan blades with glossy bevels.
-    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.shadowColor='#0b1116a0';ctx.shadowBlur=11;ctx.shadowOffsetY=7;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.shadowColor='#101010a0';ctx.shadowBlur=11;ctx.shadowOffsetY=7;
     for(let i=0;i<4;i++){
       ctx.save();ctx.rotate(i*Math.PI/2);
       ctx.beginPath();ctx.moveTo(12,-17);ctx.bezierCurveTo(30,-68,42,-128,83,-151);ctx.bezierCurveTo(105,-159,144,-139,147,-116);ctx.bezierCurveTo(151,-86,128,-48,88,-29);ctx.bezierCurveTo(60,-16,32,-12,12,5);ctx.closePath();
-      ctx.fillStyle=grad(12,-10,132,-145,[[0,'#576c77'],[.25,'#8da6b0'],[.55,'#c1d3d8'],[.83,'#7e939c'],[1,'#425a65']]);ctx.fill();
-      ctx.shadowBlur=0;ctx.strokeStyle='#bbced49c';ctx.lineWidth=1.5;ctx.stroke();
-      ctx.beginPath();ctx.moveTo(31,-35);ctx.bezierCurveTo(74,-68,99,-94,119,-128);ctx.strokeStyle='#e2f0f239';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle=grad(12,-10,132,-145,[[0,'#686868'],[.25,'#a1a1a1'],[.55,'#d0d0d0'],[.83,'#8f8f8f'],[1,'#565656']]);ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle='#cacaca9c';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(31,-35);ctx.bezierCurveTo(74,-68,99,-94,119,-128);ctx.strokeStyle='#ededed39';ctx.lineWidth=2;ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
-    ellipse(cx+3,cy+6,38,38,'#1d3039');ellipse(cx,cy,37,37,radial(cx-12,cy-14,60,[[0,'#e8edef'],[.23,'#9faeb6'],[.67,'#52646e'],[1,'#263942']]));
-    ellipse(cx,cy,14,14,grad(cx-15,cy-15,cx+15,cy+15,[[0,'#eef5f4'],[.48,'#879ba5'],[1,'#354c57']]));ellipse(cx,cy,5,5,'#354651');
+    ellipse(cx+3,cy+6,38,38,'#2d2d2d');ellipse(cx,cy,37,37,radial(cx-12,cy-14,60,[[0,'#ececec'],[.23,'#ababab'],[.67,'#616161'],[1,'#363636']]));
+    ellipse(cx,cy,14,14,grad(cx-15,cy-15,cx+15,cy+15,[[0,'#f3f3f3'],[.48,'#979797'],[1,'#484848']]));ellipse(cx,cy,5,5,'#434343');
   }
   function tick(now) {
     if (last && !motion.matches) angle += Math.min(now-last,60)/1000 * (duty/255) * 13;
