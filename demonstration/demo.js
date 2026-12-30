@@ -146,8 +146,13 @@ const KITS = {
     canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'CandyBot, drawn from the CAD files. Drag to turn it.'); stage.append(canvas)
     const say = box.querySelector('[data-say]'), drop = box.querySelector('[data-do=coin]'), slide = box.querySelector('[data-do=slider]')
     const COIN = [-88, 0, -26], WHEEL = [30, 0, 4], COLOURS = ['#b3261e', '#1e63b3', '#2b8a3e', '#e8a013', '#d9540b', '#5b3420']
-    let view, wheel, slider, candies = [], quarter, tray = [], drops = 0, hear = 0, held = 0, given = 0, pulled = 0, pull = 0, fall = null, clock = 0
+    let view, wheel, slider, candies = [], quarter, returnedCoin, tray = [], drops = 0, hear = 0, held = 0, returned = 0, given = 0, pulled = 0, pull = 0, fall = null, release = null, clock = 0
     const count = n => n + (n === 1 ? ' quarter' : ' quarters')
+    const coinPose = (z, angle = 0) => pose('x', angle, [0, 0, 0], [COIN[0], 0, COIN[2] + z])
+    const updateControls = b => {
+      drop.disabled = fall !== null || release !== null || !!pulled || b.now < hear || b.sleep - b.now > 5000
+      slide.disabled = fall !== null || release !== null
+    }
     try { view = new Viewer(canvas) } catch (e) { say.textContent = e.message + ' The code still runs.' }
     if (view) Promise.all([window.CAD.read('coin'), window.CAD.read('dispenser')]).then(([a, b]) => {
       const add = (raw, home) => { const p = view.part(raw); p.home = home; p.at = pose('z', 0, [0, 0, 0], home); return p }
@@ -156,29 +161,56 @@ const KITS = {
       view.show([...coin, ...disp], .13, .2)
       const sweet = lathe(Array.from({length: 11}, (_, i) => [5.6*Math.sin(i*Math.PI/10), -3.4*Math.cos(i*Math.PI/10)]), 20)
       candies = Array.from({length: 8}, (_, k) => { const p = add({...sweet, c: COLOURS[k % 6]}, WHEEL); p.ln = 0; p.angle = k*Math.PI/4 + Math.PI/8; return p })
-      quarter = add({...lathe([[0, -.9], [12, -.9], [12, .9], [0, .9]], 40), c: '#a9b0b6'}, COIN); quarter.hidden = true
+      const coinMesh = {...lathe([[0, -.9], [12, -.9], [12, .9], [0, .9]], 48), c: '#a9b0b6'}
+      quarter = add(coinMesh, COIN); quarter.hidden = true
+      returnedCoin = add(coinMesh, COIN); returnedCoin.at = coinPose(-100, 1.15)
       tray = Array.from({length: 6}, (_, k) => { const p = add({...sweet, c: COLOURS[k]}, WHEEL); p.ln = 0; p.hidden = true; return p })
-      view.parts = [...view.parts, ...candies, ...tray, quarter]; view.redraw()
+      view.parts = [...view.parts, ...candies, ...tray, quarter, returnedCoin]
+      // Include the return area under the housing in the camera framing.
+      view.frame(); returnedCoin.hidden = returned === 0; view.redraw()
     }).catch(() => { say.textContent = 'The 3D model did not load, but the code still runs.' })
-    drop.onclick = () => { if (fall === null) { fall = 0; drop.disabled = true; if (quarter) quarter.hidden = false } }
+    drop.onclick = () => {
+      if (drop.disabled || fall !== null || release !== null || pulled) return
+      fall = 0; drop.disabled = true; slide.disabled = true
+    }
     slide.onclick = () => {
-      pulled = pulled ? 0 : 1; slide.textContent = pulled ? 'Push the slider back' : 'Pull the slider'
-      if (pulled) { say.textContent = held ? 'You got ' + count(held) + ' back.' : 'No quarters in there yet.'; held = 0 }
+      if (fall !== null || release !== null) return
+      pulled = pulled ? 0 : 1
+      slide.textContent = pulled ? 'Push the slider back' : 'Pull the slider'
+      if (pulled) {
+        say.textContent = held ? 'Slider out. Push it back to return ' + count(held) + '.' : 'Slider out. No quarters inside yet.'
+      } else if (held) {
+        release = 0; drop.disabled = true; slide.disabled = true
+        say.textContent = 'Returning ' + count(held) + ' through the opening.'
+      } else say.textContent = 'Slider closed. Ready for a quarter.'
+      updateControls(board)
     }
     board.inputs = {7: b => b.now < hear}
-    return {pins: [['7', 'Sound sensor', b => b.now < hear ? 'HIGH, heard a clink' : 'LOW'], ['A1 to A4', 'Motor', b => Math.round(b.shaft * 2048) + ' steps, ' + Math.round(b.shaft * 360) + '°'], ['', 'Quarters inside', () => held], ['', 'Candies given', () => given]],
+    return {pins: [['7', 'Sound sensor', b => b.now < hear ? 'HIGH, heard a clink' : 'LOW'], ['A1 to A4', 'Motor', b => Math.round(b.shaft * 2048) + ' steps, ' + Math.round(b.shaft * 360) + '°'], ['', 'Quarters inside', () => held], ['', 'Quarters returned', () => returned], ['', 'Candies given', () => given]],
       draw(b, dt) {
         b.lcd?.forEach((s, i) => { if (rows[i].textContent !== s) rows[i].textContent = s })
         clock += dt
+        if (quarter) quarter.hidden = fall === null && release === null
         if (fall !== null) {
           fall += dt / .45
-          if (quarter) quarter.at = pose('x', 0, [0, 0, 0], [COIN[0], 0, COIN[2] + 96 - 74 * Math.min(1, fall) ** 2])
-          if (fall >= 1) { fall = null; if (quarter) quarter.hidden = true; held++; hear = b.now + 30000; if (pulled) { slide.click(); } say.textContent = 'Clink. The sensor heard it and pin 7 went HIGH.' }
+          if (quarter) quarter.at = coinPose(96 - 102 * Math.min(1, fall) ** 2)
+          if (fall >= 1) { fall = null; if (quarter) quarter.hidden = true; held++; hear = b.now + 30000; say.textContent = 'Clink. The sensor heard it and pin 7 went HIGH.' }
+        }
+        if (release !== null) {
+          // The quarter clears the gate, falls through the chute, and settles below it.
+          release += dt / 1.05
+          const f = Math.min(1, release), z = -6 - 94 * f * f
+          if (quarter) { quarter.hidden = false; quarter.at = coinPose(z, f > .72 ? 1.15 * (f - .72) / .28 : 0) }
+          if (f >= 1) {
+            held--; returned++; if (returnedCoin) returnedCoin.hidden = false
+            if (held) release = 0
+            else { release = null; if (quarter) quarter.hidden = true; say.textContent = 'Returned ' + count(returned) + ' in total. Ready for another quarter.' }
+          }
         }
         const busy = b.move && b.now < b.move.from + b.move.us, turned = b.shaft, pocket = Math.round(turned * 8)
-        drop.disabled = fall !== null || b.now < hear || b.sleep - b.now > 5000
+        updateControls(b)
         if (!busy && pocket > given) {
-          given = pocket; say.textContent = 'One pocket, one candy. ' + count(held)[0].toUpperCase() + count(held).slice(1) + ' inside.'
+          given = pocket; if (release === null && !pulled) say.textContent = 'One pocket, one candy. ' + count(held)[0].toUpperCase() + count(held).slice(1) + ' inside.'
         }
         if (!view || !wheel) return
         const a = turned * 2 * Math.PI
@@ -193,7 +225,9 @@ const KITS = {
           p.at = pose('y', 0, [0, 0, 0], [WHEEL[0] + 29*Math.cos(p.angle - a), 10.7, WHEEL[2] + 29*Math.sin(p.angle - a)])
         }
         tray.forEach((c, i) => { if (!c.hidden) { const f = Math.min(1, (clock - c.t0) / .4); c.at = pose('y', 0, [0, 0, 0], [WHEEL[0] + (i % 3 - 1)*13*f, 10.7 - 24*f - (i > 2 ? 9*f : 0), WHEEL[2] - 29 - 58*f*f]) } })
-        pull += (pulled - pull) * Math.min(1, dt * 9)
+        // Keep the gate open until the last returning coin has cleared it.
+        const gate = release !== null && (held > 1 || release < .48) ? 1 : pulled
+        pull += (gate - pull) * Math.min(1, dt * 9)
         if (slider) slider.at = pose('z', 0, [0, 0, 0], [COIN[0], -18 * pull, COIN[2]])
         view.redraw()
       }}
