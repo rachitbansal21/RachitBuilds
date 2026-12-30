@@ -16,20 +16,21 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-jingle-bell-piano.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=65">
-<style>.opener figure{view-transition-name:p-jingle-bell-piano}</style>
-<script defer src="../vendor/gsap.min.js?v=65"></script>
-<script defer src="../vendor/ScrollTrigger.min.js?v=65"></script>
-<script defer src="../motion.js?v=65"></script>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
-<section class="band wide"><div class="wrap opener"><div><h1>Jingle Bell Piano</h1><p>I turned five push buttons and a buzzer into a small piano, then added a switch that plays Jingle Bells by itself.</p><div class="row"><a class="btn" href="../demonstration/#jingle-bell-piano">Play it</a></div></div>
+<section class="band wide"><div class="wrap opener"><div><h1>Jingle Bell Piano</h1><p>I turned five push buttons and a piezo buzzer into a small digital piano, then added a switch to play Jingle Bells automatically.</p><div class="row"><a class="btn" href="../demonstration/#jingle-bell-piano">Play it</a></div></div>
 <figure><img src="assets/circuit-diagram.webp" width="831" height="713" alt="Wiring diagram: Arduino Uno, breadboard, five push buttons, buzzer and slide switch" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
-<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>2 days</td></tr><tr><th scope="row">Made by</th><td>Me, on my own</td></tr><tr><th scope="row">Notes</th><td>E, G, C, D and F</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">12</th><td>Button 1, E, 329 Hz</td></tr><tr><th scope="row">10</th><td>Button 2, G, 392 Hz</td></tr><tr><th scope="row">8</th><td>Button 3, C, 261 Hz</td></tr><tr><th scope="row">6</th><td>Button 4, D, 293 Hz</td></tr><tr><th scope="row">4</th><td>Button 5, F, 349 Hz</td></tr><tr><th scope="row">3</th><td>Buzzer</td></tr><tr><th scope="row">2</th><td>Slide switch, Jingle Bells</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>Use a piezo buzzer and at least four buttons, where each button plays a different note while you hold it. I wired five and gave each one its own frequency with the Arduino’s tone() function.</p><h3>Two buttons at once</h3><p>The hardest part of the code was working out what happens when you press more than one. A piezo buzzer can only play one note at a time. My program checks the buttons in a fixed order, so you hear the first one it finds until you let go.</p><h3>Jingle Bells</h3><p>To go past the assignment, I added a slide switch on pin 2 that plays the song, using a function for each note and timed gaps.</p><h3>Did it work?</h3><p>Yes, both the buttons and the song.</p></div></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>2 days</td></tr><tr><th scope="row">Role</th><td>Independent</td></tr><tr><th scope="row">Notes</th><td>E, G, C, D and F</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">12</th><td>Button 1, E, 329 Hz</td></tr><tr><th scope="row">10</th><td>Button 2, G, 392 Hz</td></tr><tr><th scope="row">8</th><td>Button 3, C, 261 Hz</td></tr><tr><th scope="row">6</th><td>Button 4, D, 293 Hz</td></tr><tr><th scope="row">4</th><td>Button 5, F, 349 Hz</td></tr><tr><th scope="row">3</th><td>Buzzer</td></tr><tr><th scope="row">2</th><td>Slide switch, Jingle Bells</td></tr></tbody></table></div><div class="text"><h3>Map the frequencies</h3><p>The assignment required a piezo buzzer and at least four buttons, with each button playing a different note while held.</p><p>I independently wired and programmed five buttons, assigning each a specific frequency. The Arduino generates each tone with its tone() function.</p><h3>Handle competing inputs</h3><p>The biggest programming challenge was working out what happens when multiple buttons are pressed. A single piezo buzzer plays one frequency at a time. My program checks the buttons in a fixed order, so the first active input is heard until it is released.</p><h3>Build an automatic mode</h3><p>To go beyond the assignment, I added a slide switch on pin 2 that plays my programmed Jingle Bells melody using repeated note functions and timed gaps.</p><h3>Result</h3><p>Both manual notes and automatic playback worked successfully. I designed and programmed the entire project independently over two days.</p></div></div></section>
 <section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>int l1=12;
 int l2=10;
 int l3=8;

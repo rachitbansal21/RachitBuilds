@@ -16,33 +16,64 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=65">
-<style>.opener figure{view-transition-name:p-candybot}</style>
-<script defer src="vendor/gsap.min.js?v=65"></script>
-<script defer src="vendor/ScrollTrigger.min.js?v=65"></script>
-<script defer src="motion.js?v=65"></script>
+<link rel="stylesheet" href="site.css?v=66">
+<link rel="stylesheet" href="exhibit/exhibit.css?v=66">
+<script defer src="exhibit/setup.js?v=66"></script>
+<script defer src="cad.js?v=66"></script>
+<script defer src="exhibit/print.js?v=66"></script>
+<script defer src="exhibit/intro.js?v=66"></script>
+<script defer src="exhibit/trip.js?v=66"></script>
+<script defer src="vendor/gsap.min.js?v=66"></script>
+<script defer src="vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="motion.js?v=66"></script>
 </head>
 <body class="yellow">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="./">RachitBuilds</a>
 <nav aria-label="Main"><a href="projects/">Projects</a><a href="demonstration/">Demonstration</a><a href="models/">3D models</a><a href="experience/">Experience</a><a href="about/">About</a><a href="feedback/">Feedback</a></nav></div></header>
 <main id="main">
-<section class="band wide" id="top"><div class="wrap opener">
-<div><h1>I’m Rachit. I design machines, print them and wire them up.</h1>
-<p>I’m a freshman at Tesla STEM High School. I build robots, Arduino machines and 3D prints. This one is CandyBot. Drop in a quarter and it gives you candy.</p>
-<div class="row"><a class="btn" href="demonstration/#candybot">Run CandyBot</a><a href="candybot/">How I built it</a></div></div>
-<figure class="print"><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot on a sheet of paper: a yellow coin holder, a small blue screen reading Insert quarter, a tangle of jumper wires and a yellow candy wheel" fetchpriority="high"></figure>
-</div></section>
-
-<section><div class="wrap"><div class="tiles">
-<article class="tile s7 pool" id="projects"><a href="projects/" tabindex="-1" aria-hidden="true"><img src="rov-claw/assets/claw.webp" alt="" loading="lazy" style="object-position:50% 78%" width="1536" height="1152"></a><div><h2><a href="projects/">Projects</a></h2><p>There are nine so far. I designed and printed five of them, and the other four are Arduino circuits I wired and programmed.</p></div></article>
-<article class="tile s5 board"><a href="demonstration/" tabindex="-1" aria-hidden="true"><img src="rgb-led/assets/product.webp" alt="" loading="lazy" width="1536" height="1152"></a><div><h2><a href="demonstration/">Demonstration</a></h2><p>Drop a quarter, turn the knobs or play the piano. My real Arduino code runs in your browser while you do it.</p></div></article>
-</div>
-<ul class="rooms">
-<li id="models"><h2><a href="models/">3D models</a></h2><p>Eight parts I drew in CAD. Turn them around, and download most of them.</p></li>
-<li id="experience"><h2><a href="experience/">Experience</a></h2><p>Three years as a VEX IQ team captain, the underwater robotics challenge, clubs and volunteering.</p></li>
-<li id="about"><h2><a href="about/">About me</a></h2><p>Why I built a candy machine, and the tools on my workbench.</p></li>
-<li id="contact"><h2><a href="feedback/">Feedback</a></h2><p>Tell me how a print worked for you, or what I should fix.</p></li>
+<div class="startup" hidden role="dialog" aria-label="Rachit Bansal Portfolio introduction" aria-modal="true">
+<svg viewBox="0 0 980 460" role="img" aria-label="A nozzle prints Rachit Bansal Portfolio in layers">
+<defs>
+<linearGradient id="brass"><stop stop-color="#8b451e"/><stop offset=".2" stop-color="#f8b751"/><stop offset=".42" stop-color="#ffe9a9"/><stop offset=".68" stop-color="#cb7930"/><stop offset="1" stop-color="#6d3517"/></linearGradient>
+<linearGradient id="chrome"><stop stop-color="#5d6567"/><stop offset=".16" stop-color="#c8cfd1"/><stop offset=".34" stop-color="#fbffff"/><stop offset=".66" stop-color="#7c8585"/><stop offset=".89" stop-color="#414b52"/><stop offset="1" stop-color="#b8c3c6"/></linearGradient>
+<linearGradient id="graphite" x2="0.15" y2="1"><stop stop-color="#485158"/><stop offset="1" stop-color="#141a1e"/></linearGradient>
+<path id="fin" d="M-36 -91h72v6h-72z" fill="url(#chrome)"/>
+<g id="wordplate" fill="currentColor" text-anchor="middle"><text x="490" y="301" font-weight="900" style="font-size:137px;letter-spacing:-8px" textLength="836" lengthAdjust="spacingAndGlyphs">Rachit Bansal<tspan fill="#c4161f">.</tspan></text><text x="497" y="375" font-weight="650" style="font-size:30px;letter-spacing:17px">PORTFOLIO</text></g>
+<clipPath id="extruded"><rect id="slice" x="0" y="385" width="980" height="240"/><rect id="pass" height="13"/></clipPath>
+</defs>
+<use href="#wordplate" color="#e3b31a"/><g clip-path="url(#extruded)"><use href="#wordplate" color="#20282c"/></g>
+<g id="hotend" transform="translate(60 377)">
+<path d="M0 -109v-1850" fill="none" stroke="#ed602e" stroke-width="6"/>
+<path d="M-9 -21h18l-6 17h-6z" fill="url(#brass)"/><path d="M-17 -34h34v15l-8 5H-9l-8-5z" fill="url(#brass)"/>
+<rect x="-21" y="-111" width="42" height="63" fill="url(#graphite)"/>
+<g><use href="#fin"/><use href="#fin" y="9"/><use href="#fin" y="18"/><use href="#fin" y="27"/></g>
+<rect x="-41" y="-58" width="82" height="32" rx="5" fill="url(#graphite)"/>
+<rect x="-42" y="-105" width="84" height="15" rx="5" fill="url(#graphite)"/>
+<rect x="-16" y="-113" width="32" height="9" rx="3" fill="url(#chrome)"/>
+<rect x="-13" y="-44" width="26" height="4" rx="2" fill="#ff713b"/>
+<circle cy="-42" cx="-31" fill="url(#chrome)" r="4"/><circle cy="-42" cx="31" fill="url(#chrome)" r="4"/>
+<circle cy="-1" r="6" fill="#fc7336"/><circle cy="-1" r="14" fill="#ff9429" opacity=".17"/>
+</g></svg>
+<button type="button">Skip intro</button></div>
+<section class="band wide" id="top"><div class="wrap launch"><div><div class="hero-title"><h1 aria-label="RachitBuilds"><span aria-hidden="true" class="kin-letter">R</span><span aria-hidden="true" class="kin-letter">a</span><span aria-hidden="true" class="kin-letter">c</span><span aria-hidden="true" class="kin-letter">h</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">t</span><span aria-hidden="true" class="kin-letter">B</span><span aria-hidden="true" class="kin-letter">u</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">l</span><span aria-hidden="true" class="kin-letter">d</span><span aria-hidden="true" class="kin-letter">s</span><span aria-hidden="true" class="kin-letter dot">.</span></h1></div>
+<h2>Hi, I’m Rachit.</h2><p>I’m a freshman at Tesla STEM High School. I build robots, Arduino machines and 3D prints.</p>
+<div class="row"><a class="btn" href="projects/">View projects</a><a href="models/">Explore 3D models</a><button type="button" id="intro-replay">Replay intro</button></div></div>
+<div class="launch-visual"><div data-print="0" data-nozzle></div><noscript><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot"></noscript></div></div></section>
+<section class="journey"><div class="wrap trip"><div class="stops"><div class="route-line" aria-hidden="true"><i></i></div>
+<article class="waypoint" data-model="claw" data-name="ROV claw"><figure><a href="rov-claw/" tabindex="-1" aria-hidden="true"><img src="rov-claw/assets/claw.jpg" width="900" height="676" alt="" loading="lazy"></a></figure><h2><a href="rov-claw/">ROV claw</a></h2><p>Our robot had to lift a bucket, pick up coral and even give a handshake. I spent three months getting one claw to do all three.</p><p class="row"><a href="rov-claw/">How the claw works</a><a href="demonstration/#films">Watch the simulated dive</a></p></article>
+<article class="waypoint" data-model="dispenser" data-name="CandyBot dispenser"><figure><a href="candybot/" tabindex="-1" aria-hidden="true"><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="" loading="lazy"></a></figure><h2><a href="candybot/">CandyBot</a></h2><p>Three sensors later, the answer was sound. A quarter hits the bottom, the Arduino hears it, and the wheel turns one pocket.</p><p class="row"><a href="demonstration/#candybot">Run CandyBot</a></p></article>
+<article class="waypoint" data-model="flashlight" data-name="WALL-E flashlight"><figure><a href="flashlight/" tabindex="-1" aria-hidden="true"><img src="flashlight/assets/flashlight-actual.webp" width="736" height="669" alt="" loading="lazy"></a></figure><h2><a href="flashlight/">WALL-E flashlight</a></h2><p>I designed the shell around the electronics, then programmed the buttons and dial to control the LEDs.</p><p class="row"><a href="flashlight/">Open the flashlight</a></p></article>
+<article class="waypoint" data-model="mom" data-name="Mom frame"><figure><a href="frames/" tabindex="-1" aria-hidden="true"><img src="frames/assets/printed.jpg" width="1400" height="1050" alt="" loading="lazy"></a></figure><h2><a href="frames/">Frames for Mom and Dad</a></h2><p>Two printed frames, each with a Christmas message hidden on the back.</p><p class="row"><a href="frames/">See both frames</a></p></article>
+<article class="waypoint" data-model="mousetrap" data-name="Humane mousetrap"><h2>Before the claw</h2><p>I spent three years captaining a VEX IQ team, from sixth through eighth grade. Now I’m building underwater robots.</p><p class="row"><a href="experience/">Experience</a><a href="about/">About me</a><a href="feedback/">Send feedback</a></p></article>
+</div><div class="trip-cad" role="group" aria-label="3D model of the project beside it"><canvas tabindex="0" role="img" aria-label="CAD model that turns as you scroll"></canvas><p></p></div></div></section>
+<section><div class="wrap"><ul class="rooms">
+<li id="projects"><h2><a href="projects/">Projects</a></h2><p>All nine: five I designed and printed, and four Arduino circuits.</p></li>
+<li><h2><a href="demonstration/">Demonstration</a></h2><p>Run CandyBot and the circuits with my real Arduino code, and watch the simulations.</p></li>
+<li id="models"><h2><a href="models/">3D models</a></h2><p>Eight CAD models. Turn them, pull them apart or toss them across the workbench.</p></li>
+<li id="experience"><h2><a href="experience/">Experience</a></h2><p>School, robotics, clubs, volunteering and baseball.</p></li>
+<li id="about"><h2><a href="about/">About me</a></h2><p>Why I built a gumball machine, and the tools I use.</p></li>
+<li id="contact"><h2><a href="feedback/">Feedback</a></h2><p>Tell me how a print worked for you, suggest a feature or flag a problem with a build.</p></li>
 </ul></div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>

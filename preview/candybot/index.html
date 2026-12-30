@@ -16,40 +16,46 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-candybot.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=65">
-<style>.opener figure{view-transition-name:p-candybot}</style>
-<script defer src="../cad.js?v=65"></script>
-<script defer src="../project.js?v=65"></script>
-<script defer src="../vendor/gsap.min.js?v=65"></script>
-<script defer src="../vendor/ScrollTrigger.min.js?v=65"></script>
-<script defer src="../motion.js?v=65"></script>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../cad.js?v=66"></script>
+<script defer src="../project.js?v=66"></script>
+<script defer src="../exhibit/photos.js?v=66"></script>
+<script defer src="../exhibit/print.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
 </head>
 <body class="yellow">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
-<section class="band wide"><div class="wrap opener"><div><h1>CandyBot</h1><p>A candy vending machine that listens for the clink of a quarter. I designed it in Onshape, 3D printed it and wired it to an Arduino.</p><div class="row"><a class="btn" href="../demonstration/#candybot">Run CandyBot</a><a href="#files">Get the CAD and code</a></div></div>
+<section class="band wide"><div class="wrap opener"><div><h1>CandyBot</h1><p>A sound-activated candy vending machine that I designed in Onshape, 3D printed, and wired to an Arduino.</p><div class="row"><a class="btn" href="../demonstration/#candybot">Run CandyBot</a><a href="#files">Get the CAD and code</a></div></div>
 <figure><video controls playsinline muted preload="metadata" poster="assets/IMG_2439.jpg" src="assets/demo.mp4" width="720" height="406"></video><figcaption>The real machine working. The video has no sound.</figcaption></figure></div></section>
-<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>1 week</td></tr><tr><th scope="row">Versions</th><td>About 4</td></tr><tr><th scope="row">CAD</th><td>Onshape</td></tr><tr><th scope="row">Printer</th><td>Bambu Lab P1S</td></tr><tr><th scope="row">Material</th><td>PLA</td></tr><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Motor</th><td>28BYJ-48 stepper</td></tr><tr><th scope="row">Designer</th><td>Rachit</td></tr></tbody></table></div>
-<div class="text"><h3>Why I built it</h3><p>I’ve always wanted to make a gumball machine, but I didn’t know how. When I started learning 3D printing, 3D modeling, Arduino and circuits, I put those skills together to make this one.</p>
-<h3>Fitting the coin</h3><p>I modeled a coin holder with a slider at the bottom. A quarter needed room to fall and a place to land.</p>
-<h3>Printing the wheel</h3><p>I adjusted the gaps so the candy could move through the printed dispenser without getting stuck.</p>
-<h3>Four rounds of fixes</h3><p>Getting the measurements right around the electronics was the hardest part. Sensors didn’t always fit, the M&amp;Ms sometimes couldn’t move through, and some prints failed. Each version showed me what the design needed.</p></div></div></section>
-<section><div class="wrap"><h2>Finding a sensor that could notice a quarter</h2>
-<table><thead><tr><th scope="col">Sensor</th><th scope="col">What happened</th></tr></thead><tbody><tr><th scope="row">Motion</th><td>The falling coin was too small a movement to detect.</td></tr><tr><th scope="row">Photoresistor</th><td>I couldn’t make a proper coin slot without getting in the way of the LED.</td></tr><tr><th scope="row">Ultrasonic</th><td>The inside of the holder was too short for a clear reading.</td></tr><tr><th scope="row">Sound</th><td>This is the one I used. It listens for the coin’s clink. Loud noises or other coins can set it off too.</td></tr></tbody></table></div></section>
-<section><div class="wrap photos" style="align-items:end"><figure style="--r:3"><img src="assets/IMG_2442.jpg" width="900" height="1200" loading="lazy" alt="Yellow coin holder with the sound sensor lit red, wired to the Arduino"><figcaption>The coin holder. The red light is the sound sensor.</figcaption></figure><figure style="--r:3"><img src="assets/IMG_2443.jpg" width="900" height="1200" loading="lazy" alt="Back of the yellow dispenser with a round stepper motor"><figcaption>The stepper motor on the back of the dispenser.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>1 week</td></tr><tr><th scope="row">Design revisions</th><td>About 4</td></tr><tr><th scope="row">CAD</th><td>Onshape</td></tr><tr><th scope="row">Printer</th><td>Bambu Lab P1S</td></tr><tr><th scope="row">Material</th><td>PLA</td></tr><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Motor</th><td>28BYJ-48 stepper</td></tr><tr><th scope="row">Designer</th><td>Rachit</td></tr></tbody></table></div>
+<div class="text"><h3>Why I built it</h3><p>I’ve always wanted to create a gumball machine, but I didn’t know how. When I started learning 3D printing, 3D modeling, Arduino and circuits, I combined those skills to make this candy vending machine.</p>
+<h3>Four rounds of iteration</h3><p>Getting the measurements and tolerances of the electronics right was the hardest part. Sensors didn’t always fit, the M&amp;Ms sometimes couldn’t move through the mechanism, and some prints failed. Each revision helped me understand what the design needed.</p></div></div></section>
+<section id="inside"><div class="wrap inside side"><div><h2>Inside CandyBot</h2><div class="rb-steps" role="group" aria-label="CandyBot build stages">
+ <button aria-pressed="true"><strong>Fit the coin</strong><span>I modeled a coin holder with a sliding release. A quarter needed room to fall and a place to land.</span></button>
+ <button aria-pressed="false"><strong>Print the wheel</strong><span>I adjusted the clearances so the candy could move through the printed dispenser without getting stuck.</span></button>
+ <button aria-pressed="false"><strong>Listen for the clink</strong><span>After trying three other sensors, I used sound to trigger the motor. The wheel advances one pocket to release a serving.</span></button></div></div><figure><div data-story-print hidden></div><img src="assets/IMG_2442.jpg" loading="lazy" alt="Printed coin holder and its sound sensor" width="900" height="1200"><video hidden muted playsinline loop disablepictureinpicture preload="none" src="assets/mobile.mp4" poster="assets/poster.webp"></video><figcaption>Coin holder and sound sensor</figcaption>
+ <div class="rb-media-buttons" role="group" aria-label="Build stage view"><button type="button" data-stage-view="drawing" aria-pressed="false">Drawing</button><button type="button" data-stage-view="print" aria-pressed="false">Print</button><button type="button" data-stage-view="photo" aria-pressed="true">Photo</button></div></figure></div></section>
+<section><div class="wrap"><h2>Finding the right sensor</h2>
+<table><thead><tr><th scope="col">Sensor</th><th scope="col">What happened</th></tr></thead><tbody><tr><th scope="row">Motion</th><td>The falling coin was too small a motion to detect.</td></tr><tr><th scope="row">Photoresistor</th><td>Couldn’t make a proper coin slot without interfering with the LED.</td></tr><tr><th scope="row">Ultrasonic</th><td>The short internal distance prevented a clear reading.</td></tr><tr><th scope="row">Sound</th><td>Used in final build. Listens for the coin’s clink. Loud noises or other coins can also trigger it.</td></tr></tbody></table></div></section>
+<section><div class="wrap photos" style="align-items:end"><figure style="--r:3"><img src="assets/IMG_2442.jpg" width="900" height="1200" loading="lazy" alt="Yellow coin holder with the sound sensor lit red, wired to the Arduino"><figcaption>Coin holder and sensor</figcaption></figure><figure style="--r:3"><img src="assets/IMG_2443.jpg" width="900" height="1200" loading="lazy" alt="Back of the yellow dispenser with a round stepper motor"><figcaption>Dispenser and stepper motor</figcaption></figure></div></section>
 <section id="model"><div class="wrap"><h2>The CAD</h2><div class="cad " data-cad="dispenser:Dispenser|coin:Coin holder">
 <div class="pick" role="group" aria-label="Choose a model"><button type="button" data-key="dispenser" aria-pressed="true">Dispenser</button><button type="button" data-key="coin" aria-pressed="false">Coin holder</button></div>
 <canvas tabindex="0" role="img" aria-label="3D model"></canvas>
 <div class="tools"><p role="status">The model loads when you scroll here.</p><label class="explode">Pull the parts apart <input type="range" min="0" max="100" value="0" data-explode></label><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button><button type="button" data-reset>Reset view</button></div>
 </div></div></section>
 <section id="electronics"><div class="wrap"><h2>How it’s wired</h2><div class="two">
-<div class="text"><p>A quarter lands on the slider. The sound sensor sends a HIGH signal to pin 7. The screen says “Enjoy your candy” and the stepper motor turns the wheel one pocket. After a one-second pause the screen asks for another quarter. You pull the slider by hand to get the coin out.</p>
-<h3>Parts</h3><ul><li>ELEGOO Uno R3 and USB cable</li><li>16×2 LCD (1602A)</li><li>220 Ω resistor</li><li>28BYJ-48 stepper motor</li><li>ULN2003 stepper driver board</li><li>Sound sensor module</li><li>Breadboard and jumper wires</li></ul></div>
+<div class="text"><h3>Drop the coin</h3><p>Quarter lands on the manual release slider.</p><h3>Detect sound</h3><p>Sound sensor sends a HIGH signal to pin 7.</p><h3>Dispense candy</h3><p>The LCD displays “Enjoy your candy” and the stepper turns one pocket.</p><h3>Reset</h3><p>After a one-second pause, LCD asks for another quarter. Pull the slider by hand to collect the coin.</p>
+<h3>Electronic components</h3><ul><li>ELEGOO Uno R3 and USB cable</li><li>16×2 LCD (1602A)</li><li>220 Ω resistor</li><li>28BYJ-48 stepper motor</li><li>ULN2003 stepper driver board</li><li>Sound sensor module</li><li>Breadboard and jumper wires</li></ul></div>
 <div><table><thead><tr><th scope="col">Arduino</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">7</th><td>Sound sensor D0</td></tr><tr><th scope="row">A1, A2, A3, A4</th><td>Motor driver IN1, IN2, IN3, IN4</td></tr><tr><th scope="row">12</th><td>LCD RS (4)</td></tr><tr><th scope="row">11</th><td>LCD E (6)</td></tr><tr><th scope="row">5, 4, 3, 2</th><td>LCD D4 (11), D5 (12), D6 (13), D7 (14)</td></tr><tr><th scope="row">5V</th><td>Sensor +, driver +, LCD VDD (2), and LCD A (15) through the 220 Ω resistor</td></tr><tr><th scope="row">GND</th><td>Sensor G, driver −, LCD VSS (1), V0 (3), RW (5) and K (16)</td></tr></tbody></table><p class="note" style="margin-top:12px">5V and GND reach the parts through the breadboard rails. <a href="assets/wiring.webp">Open the wiring drawing</a></p></div></div></div></section>
-<section><div class="wrap side"><h2>What I’d change in version 2</h2><div class="text"><ul><li>A larger machine that prints in sections.</li><li>An Arduino Mega, for more inputs and features.</li><li>A more reliable way to detect the coin, and candy that moves more smoothly.</li></ul></div></div></section>
-<section id="files"><div class="wrap"><h2>Files</h2><ul class="files"><li><a href="models/dispenser-stl.zip" download>Dispenser parts</a><span>ZIP, 3 STL files</span></li><li><a href="models/coin-holder-stl.zip" download>Coin holder parts</a><span>ZIP, 2 STL files</span></li><li><a href="models/dispenser.step" download>Dispenser assembly</a><span>STEP, only the parts I designed</span></li><li><a href="models/coin-holder.step" download>Coin holder assembly</a><span>STEP</span></li><li><a href="CandyBot.ino" download>Arduino sketch</a><span>INO</span></li></ul>
+<section><div class="wrap side"><h2>What I’d change in V2</h2><div class="text"><ul><li>A larger, modular machine that can be printed in sections.</li><li>Arduino Mega for more inputs and interactive features.</li><li>More reliable coin detection and smoother candy movement.</li></ul></div></div></section>
+<section id="files"><div class="wrap"><h2>Downloads</h2><p class="lead">Download my CAD files and original Arduino sketch. The dispenser assembly contains only my custom parts.</p><ul class="files"><li><a href="models/dispenser-stl.zip" download>Dispenser parts</a><span>ZIP, 3 STL files</span></li><li><a href="models/coin-holder-stl.zip" download>Coin holder parts</a><span>ZIP, 2 STL files</span></li><li><a href="models/dispenser.step" download>Dispenser assembly</a><span>STEP, only the parts I designed</span></li><li><a href="models/coin-holder.step" download>Coin holder assembly</a><span>STEP</span></li><li><a href="CandyBot.ino" download>Arduino sketch</a><span>INO</span></li></ul>
 <details><summary>Read the Arduino code</summary><pre class="code" tabindex="0"><code>#include &lt;Stepper.h&gt;
 #include &lt;LiquidCrystal.h&gt;
 
@@ -75,7 +81,7 @@ void loop() {
   lcd.print("Insert quarter:");
 
   }
-}</code></pre><p class="note" style="margin-top:10px">This is my original code, including lcd.begin(0, 0). For a 16×2 screen the usual line is lcd.begin(16, 2).</p></details>
+}</code></pre><p class="note" style="margin-top:10px">Original code reproduced as supplied, including lcd.begin(0, 0). For a 16×2 display the usual initialization is lcd.begin(16, 2).</p></details>
 <details><summary>Watch the CAD animation</summary><video controls playsinline muted preload="none" poster="assets/poster.webp" src="assets/mobile.mp4" width="1280" height="720"></video><p class="note" style="margin-top:10px">Animated from the CAD files. <a href="assets/motion.mp4">4K version, 6 MB</a></p></details></div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
