@@ -1,0 +1,28 @@
+:root{--green:#166b77;--deep:#17454d}
+.hero-photo{background:#f1f2f4}
+.stats dd{font-size:clamp(18px,2.3vw,25px)}
+.fan-demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#eceeea}
+.fan-stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:340px;background:#18252b;overflow:hidden}
+.fan-stage canvas{width:100%;height:auto;display:block;max-height:470px;object-fit:contain}
+.stage-label{position:absolute;left:20px;bottom:18px;display:flex;align-items:center;gap:9px;color:#e4edf1;font-size:13px}
+#led{width:12px;height:12px;border-radius:50%;background:#63eb9f;box-shadow:0 0 12px #63eb9f}
+#led.blocked{background:#ff5c62;box-shadow:0 0 12px #ff5c62}
+.render-label{position:absolute;right:20px;top:16px;color:#bccdd3;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.control-bank{display:flex;flex-direction:column;gap:22px;justify-content:center;padding:28px;color:var(--ink);min-width:0}
+.control-bank label{font-size:14px;font-weight:bold;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.control-bank input{margin:12px 0 0}
+.range-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.sensor-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sensor-actions button{flex:1;white-space:nowrap;background:#fff;border-color:#b0c1c3}
+.sensor-actions button:hover{background:#e2f0f1}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
+.readouts div{border-top:1px solid #bec8c6;padding-top:10px}
+.readouts dt{color:var(--muted);font-size:12px}
+.readouts dd{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.note{font-size:13px;color:var(--muted)}
+.process-cards{margin-bottom:34px}.process-cards article{border-top:2px solid var(--green);padding-top:18px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}pre{overflow:auto;background:#20242b;color:#f5f5f5;padding:20px;border-radius:8px;line-height:1.6}
+@media(max-width:780px){.fan-demo{grid-template-columns:1fr}.fan-stage{min-height:260px}.control-bank{padding:20px}.process-cards{gap:26px}}
+@media(max-width:440px){.fan-stage{min-height:235px}.stage-label{left:12px;bottom:12px}.render-label{right:12px;top:12px}}
+
+#demo{background:transparent;color:var(--ink)}

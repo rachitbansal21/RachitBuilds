@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A light-responsive Arduino fan, designed and programmed independently by Rachit."><title>LumaFlow — RachitBuilds</title><link rel="stylesheet" href="../mousetrap/project.css"><link rel="stylesheet" href="project.css"><script defer src="controller.js"></script></head>
+<body><header><div class="nav"><a class="brand" href="../#top"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="../#projects">Projects</a><a href="../#models">3D models</a><a href="../#experience">Experience</a></nav></div></header>
+<main>
+<section class="hero"><div><a class="back" href="../#projects">← All projects</a><p class="eyebrow">Arduino · Electronics</p><h1>Luma<span>Flow.</span></h1><p class="lead">A light-controlled fan that responds to my hand without touching a button. As more light reaches the photoresistor, the DC motor spins faster.</p><dl class="stats"><div><dt>Development time</dt><dd>2 days</dd></div><div><dt>Role</dt><dd>Independent</dd></div><div><dt>Controller</dt><dd>Uno R3</dd></div></dl><a class="cta" href="#demo">Try the fan ↗</a></div><figure><img class="hero-photo" src="assets/circuit-diagram.webp" width="793" height="693" alt="Original Arduino circuit diagram with a DC motor, photoresistor, RGB LED, active buzzer and breadboard"><figcaption>My original digital circuit diagram.</figcaption></figure></section>
+<section id="demo"><div class="heading"><div><p class="eyebrow">Interactive demonstration</p><h2>More light. More airflow.</h2></div><p>Move your hand away from the sensor by increasing the light level. The fan speeds up; below the threshold, the LED turns red and the buzzer activates.</p></div>
+<div class="fan-demo"><div class="fan-stage"><canvas id="fan" width="720" height="480" aria-label="Illustration of a motor with a spinning fan blade and a sensor-responsive status light"></canvas><div class="stage-label"><span id="led" aria-hidden="true"></span><span id="state">Sensor clear · green LED</span></div><span class="render-label">Interactive illustration</span></div><div class="control-bank"><div><label for="light">Light reaching the photoresistor <output id="reading" for="light">700 / 1023</output></label><input id="light" type="range" min="0" max="1023" value="700" step="1"><div class="range-label"><span>Hand covering</span><span>Hand away</span></div></div><div class="sensor-actions"><button type="button" id="cover">Cover sensor</button><button type="button" id="uncover">Uncover sensor</button></div><dl class="readouts"><div><dt>Motor PWM</dt><dd id="pwm">175 / 255</dd></div><div><dt>Fan power</dt><dd id="speed">68%</dd></div><div><dt>Active buzzer</dt><dd id="buzzer">Off</dd></div><div><dt>LED</dt><dd id="rgb">Green</dd></div></dl><p class="note">Arduino input threshold: 300. Fan power represents PWM duty cycle, not measured motor RPM.</p></div></div></section>
+<section id="process"><div class="heading"><div><p class="eyebrow">Engineering process</p><h2>From a light sensor to a hands-free fan.</h2></div><p>The assignment asked for a circuit that detects a hand blocking a photoresistor, sounds a buzzer when covered, and blinks an LED when uncovered.</p></div>
+<div class="features process-cards"><article><h3>01 · Build the circuit</h3><p>I independently designed and programmed the circuit with a photoresistor, an active buzzer, an RGB LED and a DC motor. I added the motor as a fan to go beyond the original task.</p></article><article><h3>02 · Convert light to motion</h3><p>The Arduino reads the analog sensor on A0, maps the 0–1023 range to a PWM value of 0–255, and uses that output to control motor speed. When the input is below 300, my implementation shows red and activates the buzzer; otherwise it shows green.</p></article><article><h3>03 · Calibrate and test</h3><p>The biggest challenge was choosing a useful midpoint. Different rooms in my house produced different light readings, so I experimented with the threshold until the circuit responded reliably to my hand.</p></article></div>
+<div class="result"><div><p class="eyebrow">Outcome</p><h2>Successfully tested.</h2></div><p>When I moved my hand away from the photoresistor, more light reached it and the fan spun faster. The completed circuit worked successfully after two days of independent design and programming.</p></div></section>
+<section id="source"><div class="heading"><div><p class="eyebrow">Technical documentation</p><h2>Arduino C++ Code</h2></div></div><p><a class="cta" href="controller.ino" download>Download Arduino C++ code ↓</a></p><details><summary>View Arduino C++ code</summary><pre><code>int resistance;
+int F_resist;
+int red = 12;
+int green = 9;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(6, OUTPUT);
+  pinMode(A0, INPUT);
+  pinMode(2, OUTPUT);
+  pinMode(red, OUTPUT);
+  pinMode(green, OUTPUT);
+}
+
+void loop() {
+  resistance = analogRead(A0);
+  F_resist = resistance / 4;
+  analogWrite(6, F_resist);
+  Serial.println(resistance);
+
+  if (resistance &lt; 300) {
+    digitalWrite(2, HIGH);
+    digitalWrite(red, HIGH);
+    digitalWrite(green, LOW);
+  } else {
+    digitalWrite(2, LOW);
+    digitalWrite(red, LOW);
+    digitalWrite(green, HIGH);
+  }
+}
+</code></pre></details></section>
+</main><footer><a href="../#projects">← All projects</a><span>RachitBuilds · Engineering portfolio</span></footer></body></html>

@@ -165,7 +165,7 @@
 </section>
  <section class="section rb-contact" id="contact"><div><h2>What would you change?</h2><p>Tell me how a print worked for you, suggest a feature or flag a problem with a build.</p>
  <div class="rb-links"><a href="https://github.com/rachitbansal21">GitHub profile</a><a href="https://github.com/rachitbansal21/RachitBuilds/issues">Public feedback</a></div></div>
- <form class="rb-feedback" id="feedback"><label>Project<select name="topic"><option>CandyBot</option><option>Christmas frames</option><option>ROV claw</option><option>CAD lab</option><option>Portfolio</option><option>RGB Transformations</option><option>Other</option></select></label>
+ <form class="rb-feedback" id="feedback"><label>Project<select name="topic"><option>CandyBot</option><option>Christmas frames</option><option>ROV claw</option><option>CAD lab</option><option>Portfolio</option><option>RGB Transformations</option><option>LumaFlow</option><option>Other</option></select></label>
  <label>Rating<select name="rating"><option value="">Optional</option><option>5 / 5</option><option>4 / 5</option><option>3 / 5</option><option>2 / 5</option><option>1 / 5</option></select></label>
  <label>Feedback<textarea required name="comment" aria-describedby="feedback-status" maxlength="900" placeholder="What worked? What could I improve?"></textarea></label>
  <small>Review your draft on GitHub before posting. A GitHub account is required. Issues are public, so leave out personal information. You can attach a photo of the build there.</small>
@@ -198,7 +198,8 @@ const builds=[
  {title:'ROV Claw',path:'rov-claw/',lab:'#cad',action:'Operate the claw',meta:'Robotics + 3D design',story:'I designed a water-powered claw from scratch over three months. Our team was the only one to retrieve every object in the school challenge.',photos:[['claw','Final black claw and syringe beside the pool','Final prototype'],['top','Top view of the final claw','Jaw geometry'],['pool','The ROV at the pool with a floating task prop','Pool testing']]},
  {title:'WALL-E Flashlight',path:'flashlight/',lab:'#model',action:'Explore the 3D model',meta:'3D design + electronics',story:'A fully functional emergency flashlight and charging holder. I designed the complete CAD assembly and programmed the Raspberry Pi Pico.',photos:[]},
  {title:'Humane mousetrap',path:'mousetrap/',lab:'#cad',action:'Explore the mechanism',meta:'3D design + printing',story:'I designed and printed a reusable one-way mousetrap in one hour. Version 1 is built and awaiting live testing.',photos:[]},
- {title:'RGB Transformations',path:'rgb-led/',lab:'#demo',action:'Try the controls',meta:'Arduino + electronics',story:'I built an RGB LED circuit with two potentiometers to adjust purple brightness and mix in green, plus a power switch.',photos:[],cover:'circuit-diagram.webp',photoType:'Digital circuit diagram'}
+ {title:'RGB Transformations',path:'rgb-led/',lab:'#demo',action:'Try the controls',meta:'Arduino + electronics',story:'I built an RGB LED circuit with two potentiometers to adjust purple brightness and mix in green, plus a power switch.',photos:[],cover:'circuit-diagram.webp',photoType:'Digital circuit diagram'},
+ {title:'LumaFlow',path:'lumaflow/',lab:'#demo',action:'Try the fan',meta:'Arduino + electronics',story:'A light-controlled DC motor fan that speeds up as more light reaches its photoresistor, with LED and buzzer feedback.',photos:[],cover:'circuit-diagram.webp',photoType:'Digital circuit diagram'}
 ];
 function link(href,txt,cls){const a=el('a',cls,txt);a.href=href;return a}
 function galleryPhoto(p){
@@ -219,8 +220,8 @@ function render(){
  updateAchievementCounts();
  gallery.replaceChildren();
  for(const p of builds){
-  if(filter==='Arduino'&&!['candybot/','rgb-led/'].includes(p.path))continue;
-  if(filter==='3D Modeling'&&p.path==='rgb-led/')continue;
+  if(filter==='Arduino'&&!['candybot/','rgb-led/','lumaflow/'].includes(p.path))continue;
+  if(filter==='3D Modeling'&&['rgb-led/','lumaflow/'].includes(p.path))continue;
   const card=el('article','project'),body=el('div','project-body'),head=el('h3'),actions=el('div','card-actions');
   head.append(link(p.path,p.title+' ↗','project-name'));
   actions.append(link(p.path+p.lab,p.action+' →','textlink'),link(p.path+(p.path==='candybot/'?'#engineering':'#process'),'Build notes','subtle'));
