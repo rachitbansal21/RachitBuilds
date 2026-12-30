@@ -11,20 +11,3 @@
  button.onclick=replay;
  new IntersectionObserver(([e])=>{if(e.isIntersecting&&!done&&!frame)replay()},{threshold:.05}).observe(root);
 })();
-
-(()=>{
- const grid=document.querySelector('.achievement-grid');
- const stats=[...grid.querySelectorAll('dd')].filter(el=>el.textContent!=='2030').map(el=>[el,el.textContent]);
- let raf;
- function count(){
-  cancelAnimationFrame(raf);let start=performance.now();
-  function update(t){
-   const f=window.rbPaused?1:Math.min(1,(t-start)/1900);
-   for(let [el,label] of stats)el.textContent=label.replace(/\d+/,n=>String(Math.round(+n*f))).replace(/^1 years/,"1 year");
-   if(f<1)raf=requestAnimationFrame(update)
-  }
-  raf=requestAnimationFrame(update)
- }
- new IntersectionObserver(([e])=>{if(e.isIntersecting)count()}).observe(grid);
- document.querySelector('.journey-replay').addEventListener('click',count)
-})();

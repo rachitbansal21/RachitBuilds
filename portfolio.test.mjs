@@ -38,19 +38,24 @@ test('three rendered project films with chapters, no camera footage',()=>{
   assert.ok(fs.statSync(f+'/assets/'+(f==='rov-claw'?'dive':'poster')+'.webp').size>0)
  }
 })
-test('project gallery uses static renders linked to full projects',()=>{
- const gallery=html.slice(html.indexOf('function galleryPhoto'),html.indexOf('// Counts reflect'))
- for(const f of ['rov-claw','candybot','flashlight','frames'])assert.ok(fs.statSync(f+'/assets/product.webp').size>0)
- assert.match(gallery,/product.webp/)
+test('project gallery leads with real photos linked to full projects',()=>{
+ const gallery=html.slice(html.indexOf('const builds=['),html.indexOf('function render(){'))
+ const covers=[...gallery.matchAll(/path:'([^']+)',cover:'([^']+)',alt:'([^']+)'/g)]
+ assert.equal(covers.length,9)
+ for(const [,path,cover] of covers){
+  assert.ok(fs.statSync(path+'assets/'+cover).size>0)
+  // Outside rgb-led, product.webp is a CAD render, not a photo.
+  if(path!=='rgb-led/')assert.notEqual(cover,'product.webp')
+ }
  assert.match(gallery,/link\(p.path/)
  assert.doesNotMatch(gallery,/canvas|\.mesh|\.json.gz/)
 })
-test('the five-second opening is available on every home load',()=>{
+test('the five-second opening plays once per visit and can be replayed',()=>{
  assert.match(html,/Rachit Bansal Portfolio/)
  assert.match(html,/data-nozzle/)
  assert.doesNotMatch(html,/id="printer"/)
  const js=read('studio-motion.js')
- assert.doesNotMatch(js,/sessionStorage/)
+ assert.match(js,/if\(!seen&&!location.hash&&!window.rbPaused\)start/)
  assert.match(js,/ms<5000/)
  assert.match(js,/Skip|skip.onclick/)
  assert.match(js,/replay.onclick/)
@@ -134,12 +139,13 @@ test('the reel plays in view, respects a manual pause, and keeps the task when c
  vm.runInNewContext(read('media.js'),{document:doc,window:win,matchMedia:()=>({matches:false}),navigator:{},IntersectionObserver:class{constructor(fn){observe=fn}observe(){}}})
  assert.ok(player.paused)
  observe([{isIntersecting:true}])
- assert.equal(player.src,'rov-claw/assets/dive-4k.mp4?v=54')
+ assert.equal(player.src,'rov-claw/assets/dive-hd.mp4?v=54')
  assert.ok(!player.paused)
  chapters.children[2].onclick()
- quality.value='mobile';quality.onchange()
+ quality.value='motion';quality.onchange()
  assert.equal(player.currentTime,10)
- assert.equal(player.src,'rov-claw/assets/dive-hd.mp4?v=54')
+ assert.equal(player.src,'rov-claw/assets/dive-4k.mp4?v=54')
+ quality.value='mobile';quality.onchange()
  button.onclick()
  observe([{isIntersecting:false}]);observe([{isIntersecting:true}])
  assert.ok(player.paused)
@@ -172,20 +178,19 @@ test('mousetrap CAD and prototype page are connected to project and model collec
  new vm.Script(read('mousetrap/viewer.js'))
 })
 
-test('all ROV claw printed parts share the same material, and mousetrap card is a CAD render',async()=>{
+test('all ROV claw printed parts share the same material, and the mousetrap page shows the real prototype',async()=>{
  const parts=await context.window.readCAD('claw')
  assert.equal(new Set(parts.map(p=>p.c)).size,1)
  assert.equal(parts[0].c,'#202831')
  assert.match(read('rov-claw/viewer.js'),/const clawColor=\[32\/255,40\/255,49\/255\]/)
  assert.doesNotMatch(read('rov-claw/viewer.js'),/finalColors/)
- assert.match(html,/p.title\+' · Rendered from CAD'/)
  assert.notDeepEqual(fs.readFileSync('mousetrap/assets/product.webp'),fs.readFileSync('mousetrap/assets/prototype.webp'))
  assert.match(read('mousetrap/index.html'),/src="assets\/prototype.webp"/)
 })
 test('RGB controller is linked under Arduino and keeps actual circuit photography',()=>{
- assert.match(html,/title:'RGB LED Controller'/)
- assert.match(html,/\['candybot\/','rgb-led\/'\]\.includes/)
- assert.match(html,/filter==='3D Modeling'&&p.path==='rgb-led\/'/)
+ assert.match(html,/title:'RGB Transformations'/)
+ assert.match(html,/\['candybot\/','rgb-led\/','lumaflow\/','jingle-bell-piano\/','ultrasonic-scale\/'\]\.includes/)
+ assert.match(html,/filter==='3D Modeling'&&\['rgb-led\/'/)
  const page=read('rgb-led/index.html')
  assert.match(page,/photo|prototype/)
  assert.doesNotMatch(page,/<video[^>]*\bcontrols\b/)
@@ -196,4 +201,27 @@ test('RGB controller is linked under Arduino and keeps actual circuit photograph
  assert.equal(ledColor(true,50,0).join(','),'110,0,128')
  assert.equal(ledColor(true,100,100).join(','),'220,255,255')
  assert.equal(ledColor(false,100,100).join(','),'0,0,0')
+})
+
+test('every local link, image and script on every page points to a real file',()=>{
+ const pages=['index.html',...fs.readdirSync('.').filter(d=>fs.existsSync(d+'/index.html')).map(d=>d+'/index.html')]
+ assert.equal(pages.length,10)
+ for(const page of pages){
+  const text=read(page),dir=page.includes('/')?page.split('/')[0]+'/':''
+  for(const [,ref] of text.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
+   if(/^(https?:|data:|#)/.test(ref))continue
+   const url=new URL(ref,'file:///site/'+dir),path=url.pathname.slice(6)||'.'
+   assert.ok(fs.existsSync(path),page+' → '+ref)
+   if(url.hash&&path==='.')assert.ok(html.includes('id="'+url.hash.slice(1)+'"'),page+' → '+ref)
+  }
+  assert.equal(text.split('rel="canonical"').length,2,page)
+  const image=text.match(/og:image" content="https:\/\/rachitbansal21\.github\.io\/RachitBuilds\/([^"]+)/)
+  assert.ok(fs.existsSync(image[1]),page)
+ }
+})
+test('the code shown on each Arduino page matches the downloadable sketch',()=>{
+ for(const [dir,file] of [['lumaflow','controller'],['jingle-bell-piano','piano'],['ultrasonic-scale','scale'],['rgb-led','rgb-controller']]){
+  const shown=read(dir+'/index.html').match(/<pre[^>]*><code>([\s\S]*?)<\/code>/)[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
+  assert.equal(shown.trim(),read(dir+'/'+file+'.ino').trim(),dir)
+ }
 })

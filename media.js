@@ -37,7 +37,7 @@
   video.src=src;video.load();updateButton();sync()
  }
  if(quality){
-  quality.value=matchMedia('(max-width:900px)').matches||navigator.connection?.saveData?'mobile':'motion';
+  quality.value='mobile';
   quality.onchange=()=>load(video.currentTime);
   video.addEventListener('error',()=>{
    if(quality.value==='motion'){quality.value='mobile';load(video.currentTime||pending)}
@@ -64,7 +64,7 @@
   for(const btn of reel.querySelectorAll('[data-clip]'))btn.hidden=arduino&&btn.dataset.clip!=='candy';
   choose(arduino?'candy':'claw')
  });
- document.querySelector('.feature-film').addEventListener('click',()=>document.querySelector('[data-filter="All"]').click());
+ document.querySelector('[data-watch]').addEventListener('click',()=>document.querySelector('[data-filter="All"]').click());
  toggle.onclick=()=>switchView(film.hidden);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(reel);
  window.addEventListener('rb-motion',()=>{explicit=false;manual=false;sync()});window.addEventListener('hashchange',sync);

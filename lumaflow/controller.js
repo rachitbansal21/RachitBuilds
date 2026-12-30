@@ -2,7 +2,7 @@
   const get = id => document.getElementById(id);
   const light = get('light'), canvas = get('fan'), ctx = canvas.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let duty = 0, angle = 0, last = 0, blocked = false;
+  let duty = 0, angle = 0, last = 0, blocked = false, visible = false, frame = 0;
   function update() {
     const value = Number(light.value);
     duty = Math.floor(value / 4);
@@ -58,9 +58,14 @@
     ellipse(cx+3,cy+6,38,38,'#2d2d2d');ellipse(cx,cy,37,37,radial(cx-12,cy-14,60,[[0,'#ececec'],[.23,'#ababab'],[.67,'#616161'],[1,'#363636']]));
     ellipse(cx,cy,14,14,grad(cx-15,cy-15,cx+15,cy+15,[[0,'#f3f3f3'],[.48,'#979797'],[1,'#484848']]));ellipse(cx,cy,5,5,'#434343');
   }
+  function wake() { if (visible && !motion.matches && !frame) frame = requestAnimationFrame(tick); }
   function tick(now) {
-    if (last && !motion.matches) angle += Math.min(now-last,60)/1000 * (duty/255) * 13;
-    last=now; if (!motion.matches) draw(); requestAnimationFrame(tick);
+    frame = 0;
+    if (last) angle += Math.min(now-last,60)/1000 * (duty/255) * 13;
+    last = now; draw(); wake();
   }
-  update(); draw(); requestAnimationFrame(tick);
+  update(); draw();
+  motion.addEventListener('change', wake);
+  // Only animate while the fan is on screen.
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); }).observe(canvas);
 })();

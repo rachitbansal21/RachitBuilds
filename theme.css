@@ -52,10 +52,8 @@ html body :is(.btn,.tab,.control,.choice,.step,.cad-toolbar button,.cad-tools bu
 html body :is(.tab.active,.tab[aria-selected=true]) {background:var(--site-dark);color:var(--site-dark-text);border-color:var(--site-dark)}
 html body :is(.btn.primary,.cta):not([aria-pressed=false]) {background:var(--site-dark);color:var(--site-dark-text);border-color:var(--site-dark)}
 html body :is(.btn.primary,.cta):hover {background:var(--site-accent);color:#fff;border-color:var(--site-accent)}
-html body :is(.project,.about-card,.achievement-grid>div,.rb-feedback,dialog,.panel,.sensor-card,.model-card) {border-color:var(--site-line)}
-html body :is(.about-card,.achievement-grid>div,dialog,.sensor-card) {background:var(--site-panel)}
-html body .achievement-grid>div {border-top-color:var(--site-orange)}
-html body .achievement-grid dd {color:var(--site-accent)}
+html body :is(.project,.about-card,.rb-feedback,dialog,.panel,.sensor-card,.model-card) {border-color:var(--site-line)}
+html body :is(.about-card,dialog,.sensor-card) {background:var(--site-panel)}
 html body .rb-feedback {background:var(--site-surface)}
 html body #notice {background:var(--site-dark);color:var(--site-dark-text)}
 html body dialog::backdrop {background:#222426ba}
@@ -198,3 +196,47 @@ html body #grip-test {background:transparent;color:var(--site-ink)}
 html body :is(#grip-note,.stage-label b) {color:var(--site-ink)}
 html body .light-stage .diode {box-shadow:inset 1px 1px 5px #fff9,inset 0 -10px 20px #0006,0 0 22px 4px var(--glow)}
 html body [data-shot] .screen {background:transparent!important}
+
+
+/* Project pages: titles stay inside their column at every width. */
+html body .hero h1 {font-size:clamp(40px,5.2vw,72px);overflow-wrap:break-word}
+html body header nav a:nth-child(n) {display:inline-flex;align-items:center;min-height:44px}
+html body .rb-skip {z-index:30}
+html body .rb-skip:not(:focus) {position:absolute;transform:translateY(-200%)}
+html body .rb-skip:focus {position:fixed;top:8px;left:8px;padding:10px 14px;background:var(--site-ink);color:#fff;border-radius:var(--site-radius);transform:none}
+@media(max-width:650px){
+  html body:not(.rb-home) header .nav,html body.rb-project header {flex-wrap:wrap;gap:0 12px}
+  html body:not(.rb-home) header nav {flex-basis:100%;justify-content:space-between;flex-wrap:nowrap;gap:8px;font-size:13px}
+}
+
+/* Home: photographs lead, text sits beside them. */
+.rb-home .stop h2 {font-size:clamp(32px,4vw,58px)}
+.rb-home .lead-photo {display:block}
+.rb-home .lead-photo img {display:block;width:100%;height:auto;max-height:720px;object-fit:cover;border-radius:var(--site-radius)}
+.rb-home .notes-links {display:flex;flex-wrap:wrap;gap:4px 22px}
+.rb-home .build-link img {mix-blend-mode:normal;object-fit:cover;border-radius:var(--site-radius)}
+.rb-home .build-link img[src*=flashlight-actual] {object-fit:contain;background:#fff}
+html body.rb-home .launch .launch-visual .print-options button[aria-pressed=true] {background:transparent!important}
+
+/* Project list: the claw gets the full width, the rest pair up. */
+.rb-home .gallery .project-image {mix-blend-mode:normal;border-radius:var(--site-radius);overflow:hidden}
+html body .gallery .project-image img {object-fit:cover!important}
+html body .gallery .project-image:is(.diagram,[href^=flashlight]) img {object-fit:contain!important}
+@media(min-width:791px){
+  .rb-home .gallery .project:first-child {grid-column:1/-1;display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(22px,3vw,42px);align-items:center}
+}
+.rb-home .films {margin-top:72px;padding-top:36px;border-top:1px solid var(--site-line)}
+.rb-home .films>p {color:var(--site-muted);margin:10px 0 24px}
+
+/* Experience and About: plain lists. */
+.activity-list {margin:0;border-top:1px solid var(--site-line)}
+.activity-list>div {display:grid;grid-template-columns:minmax(120px,1fr) 4fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--site-line)}
+.activity-list dt {font-weight:650}.activity-list dd {margin:0;color:var(--site-muted);max-width:65ch}
+.activity-list abbr {text-decoration:none}
+html body .journey-print .about-timeline li,html body .journey-print .about-timeline li.printed {background:none;border:0;border-bottom:1px solid var(--site-line);border-radius:0;box-shadow:none;padding:18px 0 22px}
+html body .journey-print .about-timeline li:hover {transform:none}
+html body .journey-print .about-timeline p {max-width:65ch}
+html body .about-card {background:none;border:0;padding:0}
+@media(max-width:540px){.activity-list>div {grid-template-columns:1fr;gap:4px}}
+html body .gallery .tag {font-family:inherit;text-transform:none;letter-spacing:0;color:var(--site-muted);font-size:14px}
+html body .rb-experience-head {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px}

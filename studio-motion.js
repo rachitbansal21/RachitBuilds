@@ -33,7 +33,10 @@
  skip.onclick=done;replay.onclick=start;
  window.addEventListener('hashchange',done);
  window.addEventListener('keydown',e=>{if(e.key==='Escape')done()});
- if(!location.hash&&!window.rbPaused)start();
+ // Play once per visit; the Replay button always works.
+ let seen=false;
+ try{seen=sessionStorage.getItem('rb-intro')==='1';sessionStorage.setItem('rb-intro','1')}catch{}
+ if(!seen&&!location.hash&&!window.rbPaused)start();
  const trail=document.querySelector('.route-line'),stops=[...document.querySelectorAll('.waypoint')];
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
   if(e.isIntersecting)e.target.classList.add('in-view')
@@ -49,7 +52,7 @@
  function update(){if(!raf)raf=requestAnimationFrame(trace)}
  new ResizeObserver(update).observe(trail);
  window.addEventListener('scroll',update,{passive:true});window.addEventListener('rb-motion',update);
- for(const el of document.querySelectorAll('.project-image,.build-link,.feature-film,.catalog-card,.achievement-grid>div')){
+ for(const el of document.querySelectorAll('.catalog-card')){
   el.addEventListener('pointermove',e=>{
    if(window.rbPaused||e.pointerType==='touch')return;
    const r=el.getBoundingClientRect();

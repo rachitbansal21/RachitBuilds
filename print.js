@@ -2,9 +2,9 @@
 (()=>{
 const base=new URL('.',document.currentScript.src);
 const entries=[
- ['CandyBot dispenser','candybot/','dispenser','candybot/assets/dispenser-clean.jpg'],
- ['Mom frame','frames/','mom','frames/assets/mom.jpg'],
- ['Coin holder','candybot/','coin','candybot/assets/coin-clean.jpg'],
+ ['CandyBot dispenser','candybot/','dispenser','candybot/assets/IMG_2443.jpg'],
+ ['Mom frame','frames/','mom','frames/assets/printed.jpg'],
+ ['Coin holder','candybot/','coin','candybot/assets/IMG_2442.jpg'],
  ['Dad frame','frames/','dad','frames/assets/dad.jpg'],
  ['ROV claw','rov-claw/','claw','rov-claw/assets/claw.jpg'],
  ['WALL-E flashlight','flashlight/','flash','flashlight/assets/final.jpg'],

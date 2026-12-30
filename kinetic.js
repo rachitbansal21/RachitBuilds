@@ -3,13 +3,13 @@
 'use strict';
 const root=document.querySelector('.rb-home');if(!root)return;
 const items=[
- {key:'dispenser',name:'CandyBot dispenser',type:'Arduino · Mechanical',url:'candybot/',photo:'candybot/assets/dispenser-clean.jpg'},
- {key:'coin',name:'Coin holder',type:'Mechanical assembly',url:'candybot/#lab',photo:'candybot/assets/coin-clean.jpg'},
+ {key:'dispenser',name:'CandyBot dispenser',type:'Arduino · Mechanical',url:'candybot/',photo:'candybot/assets/IMG_2443.jpg'},
+ {key:'coin',name:'Coin holder',type:'Mechanical assembly',url:'candybot/#lab',photo:'candybot/assets/IMG_2442.jpg'},
  {key:'claw',name:'ROV claw',type:'Hydraulic robotics',url:'rov-claw/',photo:'rov-claw/assets/claw.jpg'},
  {key:'flash',name:'WALL-E flashlight',type:'Electronics · CAD',url:'flashlight/',photo:'flashlight/assets/final.jpg'},
- {key:'mom',name:'Mom frame',type:'3D printing',url:'frames/?part=mom#cad',photo:'frames/assets/mom.jpg'},
+ {key:'mom',name:'Mom frame',type:'3D printing',url:'frames/?part=mom#cad',photo:'frames/assets/printed.jpg'},
  {key:'dad',name:'Dad frame',type:'3D printing',url:'frames/?part=dad#cad',photo:'frames/assets/dad.jpg'},
- {key:'stand',name:'Frame stand',type:'Functional CAD',url:'frames/?part=stand#cad',photo:'frames/assets/mom.jpg'},
+ {key:'stand',name:'Frame stand',type:'Functional CAD',url:'frames/?part=stand#cad',photo:'frames/assets/printed.jpg'},
  {key:'mouse',name:'Humane mousetrap',type:'Print-in-place mechanism',url:'mousetrap/#cad',photo:'mousetrap/assets/product.webp'}
 ];
 const baseAngle=[.52,.65,.83,-.97,.25,-.27,.72,-.92],baseTilt=[.22,.22,.65,.35,.13,.13,.38,.28];
@@ -150,7 +150,7 @@ for(const box of document.querySelectorAll('.bench'))active(box,async()=>{
  await loadAll(e,box);
  let angleSide=0,target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
  const idx=n=>(n%items.length+items.length)%items.length;
- function select(n){target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=item.url;q('a').textContent=item.name+' ↗';q('[data-split]').textContent='Explode';box.wake()}
+ function select(n){target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=item.url;q('a').textContent=item.name;q('[data-split]').textContent='Explode';box.wake()}
  select(target);q('[data-prev]').onclick=()=>select(target-1);q('[data-next]').onclick=()=>select(target+1);
  if(q('[data-reset]'))q('[data-reset]').onclick=()=>select(2);
  q('[data-split]').onclick=ev=>{split=!split;ev.target.textContent=split?'Assemble':'Explode'};

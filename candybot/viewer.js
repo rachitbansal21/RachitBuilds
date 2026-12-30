@@ -225,5 +225,5 @@ $('restart').onclick=()=>{
  $('sim-log').textContent='Ready for a quarter.';modeSet('demo')
 };
 modeSet('demo');
-fetch('CandyBot.ino').then(r=>r.text()).then(t=>$('code').textContent=t);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied!'}catch{$('copy').textContent='Select and copy the code'}}
+fetch('CandyBot.ino').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>$('code').textContent=t).catch(()=>$('code').textContent='The code could not load here. Use the Arduino sketch download above.');$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied!'}catch{$('copy').textContent='Select and copy the code'}}
 
