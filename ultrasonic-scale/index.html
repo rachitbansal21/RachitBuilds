@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A touchless Arduino C-major scale using an HC-SR04 ultrasonic distance sensor and a piezo buzzer."><title>Ultrasonic Scale — RachitBuilds</title><link rel="stylesheet" href="../mousetrap/project.css"><link rel="stylesheet" href="project.css"><script defer src="controller.js"></script></head>
+<body><header><div class="nav"><a class="brand" href="../#top"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="../#projects">Projects</a><a href="../#models">3D models</a><a href="../#experience">Experience</a></nav></div></header>
+<main>
+<section class="hero"><div><a class="back" href="../#projects">← All projects</a><p class="eyebrow">Arduino · Electronics</p><h1>Ultrasonic <span>Scale.</span></h1><p class="lead">I built a touchless musical instrument that uses an ultrasonic sensor to play the C-major scale. As my hand moves closer, the pitch rises through eight notes.</p><dl class="stats"><div><dt>Development time</dt><dd>2 days</dd></div><div><dt>Role</dt><dd>Independent</dd></div><div><dt>Musical range</dt><dd>C4–C5</dd></div></dl><a class="cta" href="#demo">Play the scale ↗</a></div><figure><img class="hero-photo" src="assets/circuit-diagram.webp" width="901" height="582" alt="Original digital circuit diagram showing an HC-SR04 ultrasonic sensor, piezo buzzer, breadboard and Arduino Uno"><figcaption>My original digital circuit diagram.</figcaption></figure></section>
+<section id="demo"><div class="heading"><div><p class="eyebrow">Interactive demonstration</p><h2>Play without touching.</h2></div><p>Drag the hand toward the sensor, or adjust the distance slider. Enable sound to hear the pitch change in the exact steps of my Arduino program.</p></div>
+<div class="instrument"><div class="instrument-head"><div><span class="display-label">Current note</span><div class="note-display"><strong id="note">—</strong><span id="frequency">Silent</span></div></div><div><span class="display-label">Echo sample count</span><strong id="count">180</strong></div></div>
+<div id="field" class="field" aria-hidden="true"><div class="sensor"><div class="sensor-top"><i></i><i></i></div><div class="transducers"><span></span><span></span></div><strong>HC-SR04</strong><div class="sensor-pins"><i></i><i></i><i></i><i></i></div></div><div class="signal" id="signal"><i></i><i></i><i></i></div><div class="hand" id="hand"><div class="fingers"><i></i><i></i><i></i><i></i></div><div class="palm"></div><div class="thumb"></div><div class="wrist"></div></div><div class="field-labels"><span>Sensor</span><span>Drag hand</span></div></div>
+<div class="control-bank"><div class="distance-control"><label for="distance">Simulated hand distance</label><input id="distance" type="range" min="0" max="180" value="180" step="1"><div class="range-label"><span>Closer · higher pitch</span><span>Farther · lower pitch</span></div></div><div class="actions"><button type="button" id="sound" aria-pressed="false">Enable sound</button><button type="button" id="away">Move hand away</button></div></div>
+<div class="scale-strip" aria-label="Notes from lowest to highest"><span data-note="C4">C4<small>262 Hz</small></span><span data-note="D4">D4<small>294 Hz</small></span><span data-note="E4">E4<small>330 Hz</small></span><span data-note="F4">F4<small>349 Hz</small></span><span data-note="G4">G4<small>392 Hz</small></span><span data-note="A4">A4<small>440 Hz</small></span><span data-note="B4">B4<small>494 Hz</small></span><span data-note="C5">C5<small>523 Hz</small></span></div><p id="status" role="status">Sound is off. The display still responds to your hand.</p></div>
+<p class="demo-note">The simulation uses relative distance and the exact count thresholds from the sketch, rather than claiming a calibrated distance in centimeters.</p></section>
+<section id="process"><div class="heading"><div><p class="eyebrow">Engineering process</p><h2>Distance becomes a musical scale.</h2></div><p>The assignment was to create a theremin-inspired instrument using an ultrasonic ranger and a passive piezo buzzer. Mapping the sensor range to musical notes was an extension of the original task.</p></div><div class="features process-cards"><article><h3>Read the ultrasonic sensor</h3><p>I programmed the Arduino to trigger the HC-SR04 on pin 2 and sample its echo on pin 3. The number of high readings determines which note is played.</p></article><article><h3>Calibrate eight ranges</h3><p>My biggest programming challenge was finding the right ranges so the C-major scale would play in order as I moved my hand closer to the sensor. I assigned eight frequencies from 262 to 523 Hz.</p></article><article><h3>Turn readings into sound</h3><p>The piezo buzzer on pin 8 plays higher notes for lower echo counts and lower notes for higher counts. At a count of 160 or more, the program turns the tone off.</p></article></div><div class="result"><div><p class="eyebrow">Outcome</p><h2>Successfully tested.</h2></div><p>The instrument worked successfully, playing the C-major notes in order as I moved my hand toward the sensor. I designed and programmed the project independently over two days.</p></div></section>
+<section id="source"><div class="heading"><div><p class="eyebrow">Technical documentation</p><h2>Arduino C++ Code</h2></div></div><p><a class="cta" href="scale.ino" download>Download Arduino C++ code ↓</a></p><details><summary>View Arduino C++ code</summary><pre><code>void setup() {
+  pinMode(2, OUTPUT);
+  pinMode(3, INPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, LOW);
+  delayMicroseconds(2);
+  digitalWrite(2, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(2, LOW);
+
+  int count = 0;
+  for (int i = 0; i &lt; 400; i++) {
+    if (digitalRead(3) == HIGH) {
+      count = count + 1;
+    }
+    delayMicroseconds(10);
+  }
+
+  if (count &lt; 20) {
+    tone(8, 523);
+  } else if (count &lt; 40) {
+    tone(8, 494);
+  } else if (count &lt; 60) {
+    tone(8, 440);
+  } else if (count &lt; 80) {
+    tone(8, 392);
+  } else if (count &lt; 100) {
+    tone(8, 349);
+  } else if (count &lt; 120) {
+    tone(8, 330);
+  } else if (count &lt; 140) {
+    tone(8, 294);
+  } else if (count &lt; 160) {
+    tone(8, 262);
+  } else {
+    noTone(8);
+  }
+
+  delay(50);
+}
+</code></pre></details></section>
+</main><footer><a href="../#projects">← All projects</a><span>RachitBuilds · Engineering portfolio</span></footer></body></html>
