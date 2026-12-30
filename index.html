@@ -15,39 +15,29 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=60">
-<script defer src="cad.js?v=60"></script>
-<script defer src="feedback.js?v=60"></script>
+<link rel="stylesheet" href="site.css?v=63">
+<style>.opener figure{view-transition-name:p-candybot}</style>
+<script defer src="cad.js?v=63"></script>
+<script defer src="feedback.js?v=63"></script>
+<script defer src="vendor/gsap.min.js?v=63"></script>
+<script defer src="vendor/ScrollTrigger.min.js?v=63"></script>
+<script defer src="motion.js?v=63"></script>
 </head>
 <body class="yellow">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="./">RachitBuilds</a>
-<nav aria-label="Main"><a href="#projects">Projects</a><a href="demonstration/">Demonstration</a><a href="#models">3D models</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Feedback</a></nav></div></header>
+<nav aria-label="Main"><a href="projects/">Projects</a><a href="demonstration/">Demonstration</a><a href="#models">3D models</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Feedback</a></nav></div></header>
 <main id="main">
 <section class="band wide" id="top"><div class="wrap opener">
 <div><h1>I’m Rachit. I design machines, print them and wire them up.</h1>
 <p>I’m a freshman at Tesla STEM High School. I build robots, Arduino machines and 3D prints. This one is CandyBot. Drop in a quarter and it gives you candy.</p>
 <div class="row"><a class="btn" href="demonstration/#candybot">Run CandyBot</a><a href="candybot/">How I built it</a></div></div>
-<figure><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot on a sheet of paper: a yellow coin holder, a small blue screen reading Insert quarter, a tangle of jumper wires and a yellow candy wheel" fetchpriority="high"></figure>
+<figure class="print"><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot on a sheet of paper: a yellow coin holder, a small blue screen reading Insert quarter, a tangle of jumper wires and a yellow candy wheel" fetchpriority="high"></figure>
 </div></section>
 
-<section id="projects"><div class="wrap"><h2>Things I designed and printed</h2>
-<div class="tiles">
-<article class="tile s7 pool"><a href="rov-claw/" tabindex="-1" aria-hidden="true"><img src="rov-claw/assets/claw.webp" alt="" loading="lazy" style="object-position:50% 78%"></a><div><h3><a href="rov-claw/">ROV claw</a></h3><p>I designed a water-powered claw from scratch over three months. It had to lift a bucket, pick up coral and even give a handshake. Our team was the only one to retrieve every object in the school challenge.</p><p class="row"><a href="demonstration/#rov-claw">Work the syringe</a></p></div></article>
-<article class="tile s5 yellow"><a href="candybot/" tabindex="-1" aria-hidden="true"><img src="candybot/assets/IMG_2443.jpg" alt="" loading="lazy" style="object-position:50% 30%"></a><div><h3><a href="candybot/">CandyBot</a></h3><p>I tried three sensors before I used sound. The Arduino hears the clink of a quarter and turns the candy wheel one pocket.</p><p class="row"><a href="demonstration/#candybot">Drop a quarter</a></p></div></article>
-<article class="tile s5 green"><a href="mousetrap/" tabindex="-1" aria-hidden="true"><img src="mousetrap/assets/open.webp" alt="" loading="lazy"></a><div><h3><a href="mousetrap/">Humane mousetrap</a></h3><p>I designed and printed a reusable one-way trap in one hour. Version 1 is built, but I have not tested it on a mouse yet.</p><p class="row"><a href="demonstration/#mousetrap">Push the flap</a></p></div></article>
-<article class="tile s7 black"><a href="frames/" tabindex="-1" aria-hidden="true"><img src="frames/assets/printed.jpg" alt="" loading="lazy"></a><div><h3><a href="frames/">Christmas frames</a></h3><p>I made two frames as a Christmas gift for my parents, each with a message hidden on the back.</p><p class="row"><a href="frames/#try">Put your photo in one</a></p></div></article>
-<article class="tile s12 red"><a href="flashlight/" tabindex="-1" aria-hidden="true"><img src="flashlight/assets/flashlight-actual.webp" alt="" loading="lazy"></a><div><h3><a href="flashlight/">WALL-E flashlight</a></h3><p>This emergency flashlight works, and it charges in its own wall holder. I designed the shell around the electronics, did all of the CAD and programmed the Raspberry Pi Pico. My teammate printed and wired it.</p><p class="row"><a href="flashlight/#model">Look inside the model</a></p></div></article>
-</div></div></section>
-
-<section id="circuits"><div class="wrap"><h2>Arduino circuits</h2>
-<p class="lead">I wired and programmed each of these on my own. The Demonstration page runs the same code that is on my Arduino.</p>
-<ul class="circuits">
-<li><a href="rgb-led/" tabindex="-1" aria-hidden="true"><img src="rgb-led/assets/product.webp" alt="" loading="lazy"></a><div><h3><a href="rgb-led/">RGB Transformations</a></h3><p>An RGB LED with two knobs, one for purple brightness and one that mixes in green, plus a power switch.</p></div><div class="row"><a href="demonstration/#rgb-led">Turn the knobs</a></div></li>
-<li><a href="lumaflow/" tabindex="-1" aria-hidden="true"><img src="lumaflow/assets/circuit-diagram.webp" alt="" loading="lazy"></a><div><h3><a href="lumaflow/">LumaFlow</a></h3><p>A fan that speeds up as more light reaches its sensor. Cover the sensor and an LED turns red and a buzzer sounds.</p></div><div class="row"><a href="demonstration/#lumaflow">Cover the sensor</a></div></li>
-<li><a href="jingle-bell-piano/" tabindex="-1" aria-hidden="true"><img src="jingle-bell-piano/assets/circuit-diagram.webp" alt="" loading="lazy"></a><div><h3><a href="jingle-bell-piano/">Jingle Bell Piano</a></h3><p>Five buttons that play notes through a buzzer, and a switch that plays Jingle Bells by itself.</p></div><div class="row"><a href="demonstration/#jingle-bell-piano">Play it</a></div></li>
-<li><a href="ultrasonic-scale/" tabindex="-1" aria-hidden="true"><img src="ultrasonic-scale/assets/circuit-diagram.webp" alt="" loading="lazy"></a><div><h3><a href="ultrasonic-scale/">Ultrasonic Scale</a></h3><p>You play this one without touching it. The closer your hand gets, the higher the note, through all eight notes of the C major scale.</p></div><div class="row"><a href="demonstration/#ultrasonic-scale">Move your hand</a></div></li>
-</ul></div></section>
+<section id="projects"><div class="wrap"><h2>Projects</h2>
+<p class="lead">There are nine so far. I designed and printed five of them, and the other four are Arduino circuits I wired and programmed.</p>
+<p class="row"><a class="btn" href="projects/">See all nine projects</a></p></div></section>
 
 <section id="models"><div class="wrap"><h2>3D models</h2>
 <p class="lead">These are the parts I drew in CAD, exported from the original files.</p>

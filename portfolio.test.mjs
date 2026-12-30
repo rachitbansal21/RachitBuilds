@@ -8,7 +8,7 @@ import './sketch.js'
 
 const read = file => fs.readFileSync(file, 'utf8')
 const projects = ['candybot', 'rov-claw', 'flashlight', 'frames', 'mousetrap', 'rgb-led', 'lumaflow', 'jingle-bell-piano', 'ultrasonic-scale']
-const pages = ['index.html', 'demonstration/index.html', 'resume/index.html', ...projects.map(p => p + '/index.html')]
+const pages = ['index.html', 'projects/index.html', 'demonstration/index.html', 'resume/index.html', ...projects.map(p => p + '/index.html')]
 
 test('every link, picture, script and anchor exists', () => {
   for (const page of pages) {
@@ -88,4 +88,8 @@ test('RGB Transformations: the switch turns the light off', () => {
   b.inputs = {6: () => !on, 14: () => 700, 16: () => 300}
   const lit = () => Object.values(b.out).some(v => v > 0)
   b.run(2e5); assert.ok(lit()); on = 0; b.run(2e5); assert.ok(!lit())
+})
+
+test('the Projects page lists every project', () => {
+  for (const p of projects) assert.ok(read('projects/index.html').includes(`href="../${p}/"`), p)
 })

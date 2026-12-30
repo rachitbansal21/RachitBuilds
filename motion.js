@@ -1,0 +1,47 @@
+// Scroll animations. Everything is already visible and usable without this file,
+// and none of it runs when the visitor asks for reduced motion.
+(() => {
+const {gsap, ScrollTrigger} = window
+if (!gsap || !ScrollTrigger) return
+gsap.registerPlugin(ScrollTrigger)
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  const off = []
+
+  // Photos of printed parts build up from the bottom in layers, like the printer made them.
+  for (const photo of document.querySelectorAll('.tile > a:first-child')) {
+    if (photo.getBoundingClientRect().top < innerHeight * .9) { photo.classList.add('print'); continue }
+    photo.classList.add('unprinted')
+    ScrollTrigger.create({trigger: photo, start: 'clamp(top 80%)', once: true, onEnter() { photo.classList.replace('unprinted', 'print') }})
+    off.push(() => photo.classList.remove('unprinted'))
+  }
+
+  // A jumper wire runs along each circuit as it scrolls up.
+  for (const row of document.querySelectorAll('.circuits li'))
+    gsap.fromTo(row, {'--wire': 0}, {'--wire': 1, ease: 'none', scrollTrigger: {trigger: row, start: 'top 92%', end: 'clamp(bottom 70%)', scrub: .3}})
+
+  // Scrolling puts a pulled-apart model together, or turns a one-piece model to face you.
+  for (const box of document.querySelectorAll('[data-cad]')) {
+    let trigger, touched = false
+    const stop = () => { touched = true; trigger?.kill() }
+    const loaded = ({detail: {viewer}}) => {
+      if (touched) return
+      trigger?.kill()
+      const slide = box.querySelector('[data-explode]'), home = viewer.yaw
+      const pose = ({progress}) => {
+        if (slide) { slide.value = Math.round(100 * (1 - progress)); slide.oninput?.() }
+        else { viewer.yaw = home - 1.6 * (1 - progress); viewer.redraw() }
+      }
+      trigger = ScrollTrigger.create({trigger: box.querySelector('canvas'), start: 'center 95%', end: 'clamp(center 45%)', onUpdate: pose, onRefresh: pose})
+    }
+    const touch = ['pointerdown', 'keydown']
+    box.addEventListener('cad', loaded)
+    for (const t of touch) box.addEventListener(t, stop)
+    off.push(() => { trigger?.kill(); box.removeEventListener('cad', loaded); for (const t of touch) box.removeEventListener(t, stop) })
+  }
+
+  return () => { for (const f of off) f() }
+})
+// Measure again when something changes the page height.
+let height = 0, later
+new ResizeObserver(() => { const h = document.body.offsetHeight; if (h !== height) { height = h; clearTimeout(later); later = setTimeout(() => ScrollTrigger.refresh(), 150) } }).observe(document.body)
+})()
