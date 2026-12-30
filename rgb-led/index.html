@@ -1,15 +1,39 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RGB Transformations — RachitBuilds</title><meta name="description" content="An Arduino RGB LED circuit with two potentiometers and an on/off switch."><link rel="stylesheet" href="../mousetrap/project.css"><link rel="stylesheet" href="project.css"><script defer src="controller.js"></script><link rel="stylesheet" href="../theme.css?v=3"><link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/rgb-led/"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f5f5f4"><meta property="og:type" content="website"><meta property="og:title" content="RGB Transformations, by Rachit"><meta property="og:description" content="An Arduino RGB LED circuit with two potentiometers and an on/off switch."><meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/rgb-led/"><meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rgb-led.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="RGB Transformations"><meta name="twitter:card" content="summary_large_image"></head>
-<body><a class="rb-skip" href="#main-content">Skip to content</a><header><div class="nav"><a class="brand" href="../#top"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="../#projects" aria-current="page">Projects</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
-<main id="main-content">
-<section class="hero"><div><a class="back" href="../#projects">← All projects</a><h1>RGB Transformations</h1><p class="lead">I independently designed and programmed an RGB LED circuit that lets me experiment with color and brightness using two potentiometers and an on/off switch.</p><dl class="stats"><div><dt>Controller</dt><dd>Uno R3</dd></div><div><dt>Analog controls</dt><dd>2 knobs</dd></div><div><dt>Output</dt><dd>RGB LED</dd></div></dl><a class="cta" href="#demo">Try the controls</a></div><figure><img class="hero-photo" src="assets/product.webp" alt="The RGB LED circuit lit purple on a breadboard, wired to an ELEGOO Uno R3" width="1536" height="1152"><figcaption>The finished circuit.</figcaption></figure></section>
-<section id="demo"><div class="heading"><div><h2>Try the controls</h2></div><p>Use the left control to brighten the purple light, the right control to add green, and the switch to turn the LED on or off.</p></div>
-<div class="control-panel"><div class="light-stage"><div class="light-fixture" aria-hidden="true"><div class="diode"></div><div class="diode-rim"></div><div class="pins"><i></i><i></i><i></i><i></i></div></div><output id="light-status" aria-live="polite">LED on</output></div>
-<div class="control-bank"><button type="button" id="power" aria-pressed="true"><span class="switch-track" aria-hidden="true"></span><span>LED power <strong id="power-state">On</strong></span></button>
-<div class="dial-set"><div class="dial-control"><div class="dial purple" aria-hidden="true"><span></span></div><label for="purple">Purple brightness <output id="purple-value" for="purple">70%</output></label><input id="purple" type="range" min="0" max="100" value="70"></div><div class="dial-control"><div class="dial green" aria-hidden="true"><span></span></div><label for="green">Green contribution <output id="green-value" for="green">0%</output></label><input id="green" type="range" min="0" max="100" value="0"></div></div><button type="button" id="reset-controls">Reset controls</button><p class="note">This preview illustrates the control behavior. Its displayed color is approximate, not a measured output or an exact emulation of the Arduino program.</p></div></div></section>
-<section id="video"><div class="heading"><div><h2>The real circuit</h2></div><p>Watch my real demonstration of the knobs and the power switch.</p></div><figure class="video-figure"><video id="prototype-video" muted playsinline loop preload="metadata" poster="assets/wide.webp" src="assets/demo.mp4" aria-label="Demonstration of the physical RGB LED circuit"></video><figcaption><span>Original prototype demonstration · muted</span><button type="button" id="video-toggle">Play video</button></figcaption></figure></section>
-<section id="process"><div class="heading"><div><h2>How I built it</h2></div><p>The assignment challenged me to explore color mixing with a potentiometer and add another control to change the light output.</p></div><div class="features"><article><figure><img loading="lazy" src="assets/board.webp" alt="Close-up of the ELEGOO Uno R3 microcontroller and jumper wires"><figcaption>Microcontroller and connections</figcaption></figure><h3>Arduino control</h3><p>A microcontroller can read analog input from the potentiometers and vary RGB LED intensity using pulse-width modulation (PWM).</p></article><article><figure><img loading="lazy" src="assets/controls.webp" alt="Close-up of both potentiometers, the slide switch, resistors and illuminated RGB LED"><figcaption>Knobs, resistors and switch</figcaption></figure><h3>Independent adjustment</h3><p>The left knob adjusts purple brightness. The right knob gradually adds green to the mix. The slide switch turns the LED on and off.</p></article><article><figure><img loading="lazy" src="assets/circuit-diagram.webp" alt="Wiring diagram of the Arduino Uno, RGB LED, two potentiometers and slide switch"><figcaption>Circuit diagram</figcaption></figure><h3>Parts</h3><p>The circuit combines an ELEGOO Uno R3, a breadboard, jumper wires, resistors, an RGB LED, two potentiometers and a slide switch.</p></article></div></section>
-<section id="source"><div class="heading"><div><h2>Arduino code</h2></div></div><div style="overflow-x:auto"><table style="width:100%;text-align:left;border-collapse:collapse"><thead><tr><th>Component</th><th>Arduino pin</th></tr></thead><tbody><tr><td style="padding:8px;border-bottom:1px solid #ccc">Red LED channel</td><td>D9</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Green LED channel</td><td>D3</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Blue LED channel</td><td>D11</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Left potentiometer</td><td>A0</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Right potentiometer</td><td>A2</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Slide switch</td><td>D6</td></tr><tr><td style="padding:8px;border-bottom:1px solid #ccc">Power rails</td><td>5V and GND</td></tr></tbody></table></div><p><a class="cta" href="rgb-controller.ino" download>Download Arduino C++ code ↓</a></p><details><summary>View Arduino C++ code</summary><pre style="overflow:auto;padding:20px;background:#20242b;color:#f5f5f5;border-radius:8px"><code>int red = 9;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RGB Transformations, by Rachit</title>
+<meta name="description" content="An RGB LED circuit with two knobs and a power switch, wired and programmed on an Arduino.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/rgb-led/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RGB Transformations, by Rachit">
+<meta property="og:description" content="An RGB LED circuit with two knobs and a power switch, wired and programmed on an Arduino.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/rgb-led/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rgb-led.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1 class="long">RGB Transformations</h1><p>I independently designed and programmed an RGB LED circuit that lets me experiment with color and brightness using two potentiometers and an on/off switch.</p><div class="row"><a class="btn" href="../demonstration/#rgb-led">Turn the knobs</a></div></div>
+<figure><video id="clip" controls muted playsinline loop preload="metadata" poster="assets/product.webp" src="assets/demo.mp4" width="910" height="512"></video><figcaption>The real circuit. The video has no sound.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Controls</th><td>2 potentiometers and a slide switch</td></tr><tr><th scope="row">Output</th><td>RGB LED</td></tr><tr><th scope="row">Also</th><td>Breadboard, resistors, jumper wires</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>The assignment challenged me to explore color mixing with a potentiometer and add another control to change the light output.</p><h3>Arduino control</h3><p>A microcontroller can read analog input from the potentiometers and vary RGB LED intensity using pulse-width modulation (PWM).</p><h3>Independent adjustment</h3><p>The left knob adjusts purple brightness. The right knob gradually adds green to the mix. The slide switch turns the LED on and off.</p><h3>Parts</h3><p>The circuit combines an ELEGOO Uno R3, a breadboard, jumper wires, resistors, an RGB LED, two potentiometers and a slide switch.</p></div></div></section>
+<section><div class="wrap photos"><figure><img src="assets/board.webp" loading="lazy" alt="Close-up of the ELEGOO Uno R3 and its jumper wires" width="1536" height="1152"><figcaption>The board and its wires.</figcaption></figure><figure><img src="assets/controls.webp" loading="lazy" alt="Close-up of the two knobs, the switch, the resistors and the lit LED" width="1536" height="1152"><figcaption>The knobs, resistors and switch.</figcaption></figure></div></section>
+<section><div class="wrap"><h2>The wiring</h2>
+<div class="side flip"><img src="assets/circuit-diagram.webp" width="1159" height="969" loading="lazy" alt="Wiring diagram: Arduino Uno, breadboard, slide switch, RGB LED, three resistors and two knobs"><table><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">A0</th><td>Left knob, purple</td></tr><tr><th scope="row">A2</th><td>Right knob, green</td></tr><tr><th scope="row">6</th><td>Slide switch</td></tr><tr><th scope="row">9</th><td>LED red</td></tr><tr><th scope="row">3</th><td>LED green</td></tr><tr><th scope="row">11</th><td>LED blue</td></tr></tbody></table></div></div></section>
+<section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>int red = 9;
 int green = 3;
 int blue = 11;
 int switch1 = 6;
@@ -53,6 +77,9 @@ void loop() {
       analogWrite(blue, b);
     }
     analogWrite(3, g);
-  }
-</code></pre></details></section>
-</main><footer><a href="../#projects">← Back to all projects</a><a href="../#models">Explore more projects</a></footer></body></html>
+  }</code></pre><p style="margin-top:14px"><a href="rgb-controller.ino" download>Download rgb-controller.ino</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+</body>
+</html>

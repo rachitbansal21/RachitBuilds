@@ -1,22 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Rachit's Arduino five-button piano with a piezo buzzer and automatic Jingle Bells playback."><title>Jingle Bell Piano — RachitBuilds</title><link rel="stylesheet" href="../mousetrap/project.css"><link rel="stylesheet" href="project.css"><script defer src="controller.js"></script><link rel="stylesheet" href="../theme.css?v=3"><link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f5f5f4"><meta property="og:type" content="website"><meta property="og:title" content="Jingle Bell Piano, by Rachit"><meta property="og:description" content="Rachit's Arduino five-button piano with a piezo buzzer and automatic Jingle Bells playback."><meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/"><meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-jingle-bell-piano.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Jingle Bell Piano"><meta name="twitter:card" content="summary_large_image"></head>
-<body><a class="rb-skip" href="#main-content">Skip to content</a><header><div class="nav"><a class="brand" href="../#top"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="../#projects" aria-current="page">Projects</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
-<main id="main-content">
-<section class="hero"><div><a class="back" href="../#projects">← All projects</a><h1>Jingle Bell Piano</h1><p class="lead">I turned five push buttons and a piezo buzzer into a small digital piano, then added a switch to play Jingle Bells automatically.</p><dl class="stats"><div><dt>Development time</dt><dd>2 days</dd></div><div><dt>Role</dt><dd>Independent</dd></div><div><dt>Musical inputs</dt><dd>5 notes</dd></div></dl><a class="cta" href="#demo">Play the piano</a></div><figure><img class="hero-photo" src="assets/circuit-diagram.webp" width="831" height="713" alt="Original digital circuit diagram of five push buttons, a piezo buzzer, slide switch and an Arduino Uno"><figcaption>My circuit diagram.</figcaption></figure></section>
-<section id="demo"><div class="heading"><div><h2>Play the piano</h2></div><p>Hold a button to sound its note, or use keys 1–5 on your keyboard. Turn on automatic playback to hear the melody programmed into my Arduino.</p></div>
-<div class="instrument">
-<div class="instrument-top"><div class="readout"><span id="mode">Manual mode</span><div><strong id="current-note">—</strong><span id="frequency">Ready</span></div></div><div class="piezo-unit" aria-hidden="true"><div id="piezo" class="piezo"><i></i></div><span>PIEZO · D3</span></div></div>
-<div class="key-deck" role="group" aria-label="Five piano notes, ordered as on the original breadboard">
-<button class="note-key" type="button" data-note="E" aria-label="E, 329 hertz, keyboard 1" aria-pressed="false"><span class="key-cap"><b>E</b><small>329 Hz</small></span><span class="key-number">1 · D12</span></button>
-<button class="note-key" type="button" data-note="G" aria-label="G, 392 hertz, keyboard 2" aria-pressed="false"><span class="key-cap"><b>G</b><small>392 Hz</small></span><span class="key-number">2 · D10</span></button>
-<button class="note-key" type="button" data-note="C" aria-label="C, 261 hertz, keyboard 3" aria-pressed="false"><span class="key-cap"><b>C</b><small>261 Hz</small></span><span class="key-number">3 · D8</span></button>
-<button class="note-key" type="button" data-note="D" aria-label="D, 293 hertz, keyboard 4" aria-pressed="false"><span class="key-cap"><b>D</b><small>293 Hz</small></span><span class="key-number">4 · D6</span></button>
-<button class="note-key" type="button" data-note="F" aria-label="F, 349 hertz, keyboard 5" aria-pressed="false"><span class="key-cap"><b>F</b><small>349 Hz</small></span><span class="key-number">5 · D4</span></button>
-</div>
-<div class="instrument-bottom"><button id="auto" type="button" aria-pressed="false"><span class="toggle-track" aria-hidden="true"></span><span id="auto-label">Play Jingle Bells</span></button><span id="status" role="status">Sound starts when you press a button.</span></div>
-</div><p class="demo-note">The browser demonstration mirrors the original single-buzzer priority: if several buttons are held, the first active input in the program takes priority. Automatic playback plays one cycle per activation.</p></section>
-<section id="process"><div class="heading"><div><h2>How I built it</h2></div><p>The assignment required a piezo buzzer and at least four buttons, with each button playing a different note while held.</p></div><div class="features process-cards"><article><h3>Map the frequencies</h3><p>I independently wired and programmed five buttons, assigning each a specific frequency. The Arduino generates each tone with its tone() function.</p></article><article><h3>Handle competing inputs</h3><p>The biggest programming challenge was working out what happens when multiple buttons are pressed. A single piezo buzzer plays one frequency at a time. My program checks the buttons in a fixed order, so the first active input is heard until it is released.</p></article><article><h3>Build an automatic mode</h3><p>To go beyond the assignment, I added a slide switch on pin 2 that plays my programmed Jingle Bells melody using repeated note functions and timed gaps.</p></article></div><div class="result"><div><h2>Result</h2></div><p>Both manual notes and automatic playback worked successfully. I designed and programmed the entire project independently over two days.</p></div></section>
-<section id="source"><div class="heading"><div><h2>Arduino code</h2></div></div><p><a class="cta" href="piano.ino" download>Download Arduino C++ code ↓</a></p><details><summary>View Arduino C++ code</summary><pre><code>int l1=12;
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jingle Bell Piano, by Rachit</title>
+<meta name="description" content="A five-button Arduino piano with a switch that plays Jingle Bells by itself.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jingle Bell Piano, by Rachit">
+<meta property="og:description" content="A five-button Arduino piano with a switch that plays Jingle Bells by itself.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-jingle-bell-piano.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>Jingle Bell Piano</h1><p>I turned five push buttons and a piezo buzzer into a small digital piano, then added a switch to play Jingle Bells automatically.</p><div class="row"><a class="btn" href="../demonstration/#jingle-bell-piano">Play it</a></div></div>
+<figure><img src="assets/circuit-diagram.webp" width="831" height="713" alt="Wiring diagram: Arduino Uno, breadboard, five push buttons, buzzer and slide switch" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>2 days</td></tr><tr><th scope="row">Role</th><td>Independent</td></tr><tr><th scope="row">Notes</th><td>E, G, C, D and F</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">12</th><td>Button 1, E, 329 Hz</td></tr><tr><th scope="row">10</th><td>Button 2, G, 392 Hz</td></tr><tr><th scope="row">8</th><td>Button 3, C, 261 Hz</td></tr><tr><th scope="row">6</th><td>Button 4, D, 293 Hz</td></tr><tr><th scope="row">4</th><td>Button 5, F, 349 Hz</td></tr><tr><th scope="row">3</th><td>Buzzer</td></tr><tr><th scope="row">2</th><td>Slide switch, Jingle Bells</td></tr></tbody></table></div><div class="text"><h3>Map the frequencies</h3><p>The assignment required a piezo buzzer and at least four buttons, with each button playing a different note while held.</p><p>I independently wired and programmed five buttons, assigning each a specific frequency. The Arduino generates each tone with its tone() function.</p><h3>Handle competing inputs</h3><p>The biggest programming challenge was working out what happens when multiple buttons are pressed. A single piezo buzzer plays one frequency at a time. My program checks the buttons in a fixed order, so the first active input is heard until it is released.</p><h3>Build an automatic mode</h3><p>To go beyond the assignment, I added a slide switch on pin 2 that plays my programmed Jingle Bells melody using repeated note functions and timed gaps.</p><h3>Result</h3><p>Both manual notes and automatic playback worked successfully. I designed and programmed the entire project independently over two days.</p></div></div></section>
+<section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>int l1=12;
 int l2=10;
 int l3=8;
 int l4=6;
@@ -115,6 +129,9 @@ void loop()
     noteD(500);
     noteC(2000);
   }
-}
-</code></pre></details></section>
-</main><footer><a href="../#projects">← All projects</a><span>RachitBuilds</span></footer></body></html>
+}</code></pre><p style="margin-top:14px"><a href="piano.ino" download>Download piano.ino</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+</body>
+</html>

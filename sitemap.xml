@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://rachitbansal21.github.io/RachitBuilds/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/about/</loc></url>
 <url><loc>https://rachitbansal21.github.io/RachitBuilds/candybot/</loc></url>
-<url><loc>https://rachitbansal21.github.io/RachitBuilds/rov-claw/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/demonstration/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/experience/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/feedback/</loc></url>
 <url><loc>https://rachitbansal21.github.io/RachitBuilds/flashlight/</loc></url>
 <url><loc>https://rachitbansal21.github.io/RachitBuilds/frames/</loc></url>
-<url><loc>https://rachitbansal21.github.io/RachitBuilds/mousetrap/</loc></url>
-<url><loc>https://rachitbansal21.github.io/RachitBuilds/rgb-led/</loc></url>
-<url><loc>https://rachitbansal21.github.io/RachitBuilds/lumaflow/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/</loc></url>
 <url><loc>https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/lumaflow/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/models/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/mousetrap/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/projects/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/resume/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/rgb-led/</loc></url>
+<url><loc>https://rachitbansal21.github.io/RachitBuilds/rov-claw/</loc></url>
 <url><loc>https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/</loc></url>
 </urlset>
