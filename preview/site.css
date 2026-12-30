@@ -188,12 +188,50 @@ h1.long {font-size:clamp(40px,5.4vw,78px)}
 .circuits li:nth-child(2) {--jumper:#e0a800} .circuits li:nth-child(3) {--jumper:#14713f} .circuits li:nth-child(4) {--jumper:#2a6796}
 @media (prefers-reduced-motion:no-preference) {
   .print {position:relative;overflow:hidden}
-  .print img {animation:print 1.5s steps(30) both}
+  .print img,img.print {animation:print 1.5s steps(30) both}
   .print::after {content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#17191c;animation:nozzle 1.5s steps(30) both}
   @keyframes print {from {clip-path:inset(100% 0 0)} to {clip-path:inset(0)}}
   @keyframes nozzle {from {bottom:0;opacity:1} 99% {opacity:1} to {bottom:100%;opacity:0}}
-  @media screen {.unprinted img {clip-path:inset(100% 0 0)}}
+  @media screen {.unprinted img,img.unprinted {clip-path:inset(100% 0 0)}}
   /* The photo you click grows into the photo on the next page. */
   @view-transition {navigation:auto}
   ::view-transition-group(*) {animation-duration:.35s}
+}
+
+/* Front page: one line for each of the smaller pages. */
+.tile h2 {font-size:52px;line-height:1;margin-bottom:10px}
+.tile h2 a,.rooms h2 a {text-decoration:none}
+.tile h2 a:hover,.rooms h2 a:hover {text-decoration:underline;text-decoration-thickness:3px}
+.rooms {list-style:none;padding:0;margin-top:44px;border-top:1px solid var(--line)}
+.rooms li {max-width:none;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px 22px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+.rooms h2 {font-size:38px;line-height:1.05}
+.rooms a {display:inline-block;padding-block:4px}
+.text h2.h3 {font:600 21px/1.3 Barlow,Arial,sans-serif;margin:30px 0 6px} .text > h2.h3:first-child {margin-top:0}
+.opener.tall p + p {margin-top:16px}
+@media (max-width:860px) {.rooms li {grid-template-columns:minmax(0,1fr)}}
+
+/* Experience: the years run down one line. */
+.years {position:relative;padding-left:30px}
+.years::before {content:"";position:absolute;left:4px;top:8px;bottom:0;width:3px;background:var(--c);transform:scaleY(var(--drawn,1));transform-origin:50% 0}
+.years h2 {position:relative}
+.years h2::before {content:"";position:absolute;left:-30px;top:8px;width:11px;height:11px;background:var(--c)}
+.progress {position:fixed;left:0;right:0;top:0;height:5px;background:#17191c;transform-origin:0 50%;z-index:20;pointer-events:none}
+.rooms li {position:relative}
+.rooms li::after {content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--jumper,#14713f);transform:scaleX(var(--wire,1));transform-origin:0 50%}
+.rooms li:nth-child(2) {--jumper:#c4161f} .rooms li:nth-child(3) {--jumper:#e0a800} .rooms li:nth-child(4) {--jumper:#202225}
+.btn:active {transform:translateY(2px)}
+@media (prefers-reduced-motion:no-preference) {
+  /* Page titles rise out of the colour band. */
+  .band h1 {animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise {from {clip-path:inset(0 0 100% 0);transform:translateY(38%)} to {clip-path:inset(-10% -5% -20% -5%);transform:none}}
+  /* Wiring diagrams are drawn from the Arduino outwards. */
+  .board .opener figure img {animation:wire 1.3s cubic-bezier(.4,0,.2,1) both}
+  @keyframes wire {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+  .tile img {transition:scale .35s ease-out}
+  .tile:hover img {scale:1.04}
+  .top nav a {background:linear-gradient(currentColor,currentColor) 0 100%/0 3px no-repeat;transition:background-size .18s}
+  .top nav a:hover {background-size:100% 3px}
+  /* The next page prints over this one from the bottom up. */
+  ::view-transition-old(root) {animation:none}
+  ::view-transition-new(root) {animation:print .45s steps(18) both;mix-blend-mode:normal}
 }
