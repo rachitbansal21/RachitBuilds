@@ -8,7 +8,7 @@ import './sketch.js'
 
 const read = file => fs.readFileSync(file, 'utf8')
 const projects = ['candybot', 'rov-claw', 'flashlight', 'frames', 'mousetrap', 'rgb-led', 'lumaflow', 'jingle-bell-piano', 'ultrasonic-scale']
-const pages = ['index.html', 'projects/index.html', 'demonstration/index.html', 'resume/index.html', ...projects.map(p => p + '/index.html')]
+const pages = ['index.html', 'projects/index.html', 'models/index.html', 'experience/index.html', 'about/index.html', 'feedback/index.html', 'demonstration/index.html', 'resume/index.html', ...projects.map(p => p + '/index.html')]
 
 test('every link, picture, script and anchor exists', () => {
   for (const page of pages) {
@@ -92,4 +92,10 @@ test('RGB Transformations: the switch turns the light off', () => {
 
 test('the Projects page lists every project', () => {
   for (const p of projects) assert.ok(read('projects/index.html').includes(`href="../${p}/"`), p)
+})
+
+test('every page links to every section page, and old home page links still land', () => {
+  for (const page of pages) for (const dir of ['projects', 'demonstration', 'models', 'experience', 'about', 'feedback'])
+    assert.ok(read(page).includes(`${page === 'index.html' ? '' : '../'}${dir}/"`) || page === dir + '/index.html', page + ' ' + dir)
+  for (const id of ['projects', 'models', 'experience', 'about', 'contact']) assert.ok(read('index.html').includes(`id="${id}"`), id)
 })
