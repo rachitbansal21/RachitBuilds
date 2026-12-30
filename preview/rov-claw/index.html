@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROV claw, by Rachit</title>
+<meta name="description" content="A water-powered robot claw for an underwater robotics challenge. Three months, more than ten CAD versions and a first place.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/rov-claw/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f6f86">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROV claw, by Rachit">
+<meta property="og:description" content="A water-powered robot claw for an underwater robotics challenge. Three months, more than ten CAD versions and a first place.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/rov-claw/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rov-claw.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+<script defer src="../cad.js?v=60"></script>
+</head>
+<body class="pool">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>ROV claw</h1><p>A robot claw powered by water. I designed it from scratch for our freshman underwater robotics challenge, where it had to pick up objects of different shapes and sizes.</p><div class="row"><a class="btn" href="../demonstration/#rov-claw">Work the syringe</a></div></div>
+<figure><img src="assets/claw.jpg" width="900" height="676" alt="The finished black claw with its syringe on the blue tiles at the edge of a pool" fetchpriority="high"><figcaption>The finished claw at the pool.</figcaption></figure></div></section>
+<section><div class="wrap"><h2>Our team was the only one that picked up every object</h2><div class="side"><div><table><tbody><tr><th scope="row">Time</th><td>3 months</td></tr><tr><th scope="row">CAD versions</th><td>More than 10, in Onshape</td></tr><tr><th scope="row">Printer</th><td>ELEGOO Centauri Carbon</td></tr><tr><th scope="row">Material</th><td>PLA, screws and duct tape</td></tr><tr><th scope="row">Power</th><td>Water-filled syringes and tubing</td></tr><tr><th scope="row">Result</th><td>1st place, in-school challenge</td></tr></tbody></table></div>
+<div class="text"><h3>The challenge</h3><p>Our school ran an introductory underwater robotics competition based on past MATE ROV challenges. We had to pick up objects underwater, including a bucket and coral props, collect something floating at the surface, and finish a handshake task.</p><p>I took on the claw while my teammates worked on the engineering notebook and other parts of the project. I wanted a gripper that could hold several sizes of PVC pipe, from ½ inch to 2 inches.</p>
+<h3>How the water moves it</h3><p>A small water-filled syringe on the back of the claw connects through a long tube to a bigger syringe on the pool deck. Pushing the deck syringe closes the jaws. Pulling it opens them.</p></div></div></div></section>
+<section><div class="wrap"><h2>At the pool</h2><div class="photos"><figure style="--r:2.8"><video controls playsinline muted preload="metadata" src="assets/testing.mp4" width="320" height="568" aria-label="The ROV going into the pool"></video><figcaption>The ROV going in. No sound.</figcaption></figure><figure style="--r:3.7"><img src="assets/top.jpg" width="700" height="934" loading="lazy" alt="The claw from above, showing the jaws, the mounting plate and the syringe"><figcaption>From above.</figcaption></figure></div><div class="photos" style="margin-top:22px"><figure style="--r:4"><img src="assets/claw.webp" width="1536" height="1152" loading="lazy" alt="A hand holding the claw sideways, showing the syringe mount and the stacked links"><figcaption>From the side, with the syringe in its mount.</figcaption></figure><figure style="--r:5.3"><img src="assets/pool.jpg" width="1000" height="562" loading="lazy" alt="The PVC robot frame in the water beside a floating PVC prop"><figcaption>The robot next to one of the floating props.</figcaption></figure></div></div></section>
+<section id="model"><div class="wrap"><h2>Two versions of the claw</h2><p class="lead">The early one is a lot wider, with different jaws and links. The final one packs shaped jaws and a parallel linkage between two plates, and it’s the one in the photos.</p><div class="cad " data-cad="claw:Final claw|claw-early:Early version">
+<div class="pick" role="group" aria-label="Choose a model"><button type="button" data-key="claw" aria-pressed="true">Final claw</button><button type="button" data-key="claw-early" aria-pressed="false">Early version</button></div>
+<canvas tabindex="0" role="img" aria-label="3D model"></canvas>
+<div class="tools"><p role="status">The model loads when you scroll here.</p><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button><button type="button" data-reset>Reset view</button></div>
+</div></div></section>
+<section><div class="wrap two"><div class="text"><h3>Design and printing</h3><p>I designed the claw in Onshape, tried at least ten CAD files and printed it in black PLA. I kept adjusting the linkage and hardware as I tested, instead of assuming the first CAD design would work.</p><h3>Getting it to grip</h3><p>Finding the right screw sizes and making the pivots fit were hard. I put duct tape inside the jaws so they would grip smooth PVC.</p></div>
+<div class="text"><h3>What broke</h3><p>The PLA broke after use. Next time I’d test something stronger, like PETG or ABS, and add stops. Right now the linkage can flip direction if you push or pull the syringe too far.</p><h3>About MATE ROV</h3><p>In the MATE ROV Competition, student teams build underwater vehicles for missions based on real marine engineering problems. RANGER is one of its five classes. The challenge we won was practice inside our school, not an official MATE regional. I’m now getting ready to compete with my school’s RANGER team, which has around ten members.</p><p><a href="https://materovcompetition.org/">MATE ROV Competition website</a></p></div></div></section>
+<section><div class="wrap"><h2>The four tasks, animated</h2><figure><video controls playsinline muted preload="none" poster="assets/dive.webp" src="assets/dive-hd.mp4" width="1280" height="720" style="width:100%"></video><figcaption>A 20-second animation made from my CAD: the bucket, the coral, the float and the handshake. This is not pool footage. <a href="assets/dive-4k.mp4">4K version, 11 MB</a></figcaption></figure></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>

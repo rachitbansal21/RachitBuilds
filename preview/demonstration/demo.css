@@ -1,0 +1,41 @@
+.tabs {border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}
+.tabs .wrap {display:flex;gap:4px 26px;overflow-x:auto;scrollbar-width:thin}
+.tabs a {color:var(--ink);text-decoration:none;white-space:nowrap;padding:14px 0 11px;border-bottom:4px solid transparent}
+.tabs a:hover {border-color:var(--line)}
+.tabs a[aria-current] {font-weight:600;border-color:var(--c)}
+main .demo.demo {padding-block:36px 64px}
+.demo-head {display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px 48px;align-items:end;margin-bottom:26px}
+.bench {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 36px;align-items:start}
+.stage {background:#f2f4f6;margin-bottom:16px}
+.stage svg {width:100%;height:auto;max-height:620px}
+.stage canvas {width:100%;height:clamp(300px,36vw,470px)}
+.stage [data-hot] {cursor:pointer}
+.stage [data-hot]:focus-visible {outline:4px solid #1c5c8c}
+.pins {margin-top:22px;font-variant-numeric:tabular-nums}
+.pins td:last-child {width:44%}
+.knobs {padding-top:0}
+.sound {white-space:nowrap}
+.keys {display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.keys button {padding:18px 0;font-size:22px;touch-action:none;user-select:none;-webkit-user-select:none}
+.keys button.down {background:var(--ink);color:#fff}
+.now {font:700 54px/1 "Barlow Condensed",sans-serif;margin:12px 0 8px;min-height:54px}
+.lcd {background:#1b46d6;border:12px solid #17191c;color:#dff0ff;font:600 clamp(17px,2.2vw,25px)/1.5 ui-monospace,Menlo,Consolas,monospace;padding:4px 12px;width:max-content;max-width:100%;margin-bottom:16px}
+.lcd span {display:block;white-space:pre;min-height:1.5em}
+.listing p:first-child {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;max-width:none;margin-bottom:8px}
+.listing p:first-child span {color:var(--soft);font-size:16px}
+.listing p + p {margin-top:12px}
+.lines {border:1px solid var(--line);max-height:640px;overflow:auto;font:15px/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 0;counter-reset:n;position:relative}
+.lines div {white-space:pre;padding:0 14px 0 54px;position:relative;min-width:max-content;min-height:1.62em}
+.lines div::before {counter-increment:n;content:counter(n);position:absolute;left:0;width:38px;text-align:right;color:#767c82}
+.lines .on {background:#ffe48a}
+.lines i {font-style:normal;color:#6a7178}.lines b {font-weight:400;color:#1c5c8c}.lines u {text-decoration:none;color:#a02a12}
+.serial output {display:block;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;height:7.5em;overflow:hidden;background:#f2f4f6;padding:6px 12px;margin-top:6px}
+@media (max-width:860px) {
+  .bench,.demo-head {grid-template-columns:minmax(0,1fr)}
+  .lines {max-height:380px;font-size:14px}
+}
+.demo {scroll-margin-top:58px}
+.cad + .knobs {padding-top:18px}
+.demo [data-say] {margin-top:10px}
+.intro {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px clamp(28px,5vw,80px);align-items:end;padding-block:clamp(14px,2vw,26px) clamp(24px,3vw,38px)}
+@media (max-width:860px) {.intro {grid-template-columns:minmax(0,1fr)}}

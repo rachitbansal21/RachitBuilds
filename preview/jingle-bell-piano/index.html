@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jingle Bell Piano, by Rachit</title>
+<meta name="description" content="A five-button Arduino piano with a switch that plays Jingle Bells by itself.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jingle Bell Piano, by Rachit">
+<meta property="og:description" content="A five-button Arduino piano with a switch that plays Jingle Bells by itself.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/jingle-bell-piano/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-jingle-bell-piano.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>Jingle Bell Piano</h1><p>I turned five push buttons and a buzzer into a small piano, then added a switch that plays Jingle Bells by itself.</p><div class="row"><a class="btn" href="../demonstration/#jingle-bell-piano">Play it</a></div></div>
+<figure><img src="assets/circuit-diagram.webp" width="831" height="713" alt="Wiring diagram: Arduino Uno, breadboard, five push buttons, buzzer and slide switch" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>2 days</td></tr><tr><th scope="row">Made by</th><td>Me, on my own</td></tr><tr><th scope="row">Notes</th><td>E, G, C, D and F</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">12</th><td>Button 1, E, 329 Hz</td></tr><tr><th scope="row">10</th><td>Button 2, G, 392 Hz</td></tr><tr><th scope="row">8</th><td>Button 3, C, 261 Hz</td></tr><tr><th scope="row">6</th><td>Button 4, D, 293 Hz</td></tr><tr><th scope="row">4</th><td>Button 5, F, 349 Hz</td></tr><tr><th scope="row">3</th><td>Buzzer</td></tr><tr><th scope="row">2</th><td>Slide switch, Jingle Bells</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>Use a piezo buzzer and at least four buttons, where each button plays a different note while you hold it. I wired five and gave each one its own frequency with the Arduino’s tone() function.</p><h3>Two buttons at once</h3><p>The hardest part of the code was working out what happens when you press more than one. A piezo buzzer can only play one note at a time. My program checks the buttons in a fixed order, so you hear the first one it finds until you let go.</p><h3>Jingle Bells</h3><p>To go past the assignment, I added a slide switch on pin 2 that plays the song, using a function for each note and timed gaps.</p><h3>Did it work?</h3><p>Yes, both the buttons and the song.</p></div></div></section>
+<section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>int l1=12;
+int l2=10;
+int l3=8;
+int l4=6;
+int l5=4;
+int buzz = 3;
+int E =329;
+int G=392;
+int C=261;
+int D=293;
+int F=349;
+void setup()
+{
+  pinMode(buzz,OUTPUT);
+  pinMode(l1,INPUT_PULLUP);
+  pinMode(l2,INPUT_PULLUP);
+  pinMode(l3,INPUT_PULLUP);
+  pinMode(l4,INPUT_PULLUP);
+  pinMode(l5,INPUT_PULLUP);
+  pinMode(2,INPUT_PULLUP);
+}
+void noteE(int ms)
+{
+ tone(buzz,E);
+ delay(ms);
+ noTone(buzz);
+ delay(ms);
+}
+void noteG(int ms)
+{
+ tone(buzz,G);
+ delay(ms);
+ noTone(buzz);
+ delay(ms);
+}
+void noteC(int ms)
+{
+ tone(buzz,C);
+ delay(ms);
+ noTone(buzz);
+ delay(ms);
+}
+void noteD(int ms)
+{
+ tone(buzz,D);
+ delay(ms);
+ noTone(buzz);
+ delay(ms);
+}
+void noteF(int ms)
+{
+ tone(buzz,F);
+ delay(ms);
+ noTone(buzz);
+ delay(ms);
+}
+void loop()
+{
+  if (digitalRead(l1)==LOW)
+  { tone(buzz,E); }
+  else if (digitalRead(l2)==LOW)
+  { tone(buzz,G); }
+  else if (digitalRead(l3)==LOW)
+  { tone(buzz,C); }
+  else if (digitalRead(l4)==LOW)
+  { tone(buzz,D); }
+  else if (digitalRead(l5)==LOW)
+  { tone(buzz,F); }
+  else
+  { noTone(buzz); }
+
+  if (digitalRead(2)==LOW)
+  {
+    noteE(500);
+    noteE(500);
+    noteE(1000);
+    noteE(500);
+    noteE(500);
+    noteE(1000);
+    delay(500);
+    noteE(500);
+    noteG(500);
+    noteC(500);
+    noteD(500);
+    noteE(2000);
+    noteF(500);
+    noteF(500);
+    noteF(500);
+    noteF(500);
+    noteF(500);
+    noteE(500);
+    noteE(500);
+    noteE(500);
+    noteG(500);
+    noteG(500);
+    noteF(500);
+    noteD(500);
+    noteC(2000);
+  }
+}</code></pre><p style="margin-top:14px"><a href="piano.ino" download>Download piano.ino</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>

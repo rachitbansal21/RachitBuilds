@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demonstration, by Rachit</title>
+<meta name="description" content="Run CandyBot and four Arduino circuits in your browser, using the real code and wiring.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/demonstration/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Demonstration, by Rachit">
+<meta property="og:description" content="Run CandyBot and four Arduino circuits in your browser, using the real code and wiring.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/demonstration/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rgb-led.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+<link rel="stylesheet" href="demo.css?v=60">
+<script defer src="../cad.js?v=60"></script>
+<script defer src="../sketch.js?v=60"></script>
+<script defer src="demo.js?v=60"></script>
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects">Projects</a><a href="./" aria-current="page">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<div class="band"><div class="wrap intro"><h1>Demonstration</h1><p>The five Arduino projects here run my actual code in your browser, one line at a time. Four of them sit on my own wiring diagrams. The claw and the mousetrap are my CAD files.</p></div></div>
+<nav class="tabs" aria-label="Demonstrations"><div class="wrap">
+<a href="#candybot">CandyBot</a><a href="#rgb-led">RGB Transformations</a><a href="#lumaflow">LumaFlow</a><a href="#jingle-bell-piano">Jingle Bell Piano</a><a href="#ultrasonic-scale">Ultrasonic Scale</a><a href="#rov-claw">ROV claw</a><a href="#mousetrap">Mousetrap</a></div></nav>
+<section class="demo" id="candybot" data-sketch="../candybot/CandyBot.ino"><div class="wrap"><div class="demo-head"><h2>CandyBot</h2><p>Drop a quarter. When the sound sensor hears it land, the code turns the motor 256 steps, which is one pocket of the wheel.</p></div>
+<div class="bench"><div><div class="stage"></div><div class="lcd" aria-live="polite" aria-label="LCD screen"><span></span><span></span></div><div class="row"><button type="button" data-do="coin">Drop a quarter</button><button type="button" data-do="slider">Pull the slider</button></div><p class="note" data-say role="status">Waiting for a quarter.</p><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
+<div class="listing"><p><strong>CandyBot.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../candybot/">How I built CandyBot</a></p></div></div></div></section>
+<section class="demo" id="rgb-led" data-sketch="../rgb-led/rgb-controller.ino"><div class="wrap"><div class="demo-head"><h2>RGB Transformations</h2><p>Turn the knobs and flip the switch. You can click the switch in the picture too.</p></div>
+<div class="bench"><div><div class="stage"></div><div class="knobs"><label>Left knob, purple<input type="range" data-in="14" min="0" max="1023" value="700"></label><label>Right knob, green<input type="range" data-in="16" min="0" max="1023" value="0"></label><button type="button" data-switch="6" aria-pressed="true">Switch is on</button></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
+<div class="listing"><p><strong>rgb-controller.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../rgb-led/">How I built it</a></p></div></div></div></section>
+<section class="demo" id="lumaflow" data-sketch="../lumaflow/controller.ino"><div class="wrap"><div class="demo-head"><h2>LumaFlow</h2><p>Change how much light reaches the sensor. Below a reading of 300 the code decides a hand is covering it.</p></div>
+<div class="bench"><div><div class="stage"></div><div class="knobs"><label>Light on the sensor<input type="range" data-in="14" min="0" max="1023" value="700"></label><button type="button" data-cover aria-pressed="false">Cover it with your hand</button><label class="sound"><input type="checkbox" data-sound>Sound</label></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
+<div class="listing"><p><strong>controller.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p class="serial"><strong>Serial monitor</strong><output></output></p><p><a href="../lumaflow/">How I built it</a></p></div></div></div></section>
+<section class="demo" id="jingle-bell-piano" data-sketch="../jingle-bell-piano/piano.ino"><div class="wrap"><div class="demo-head"><h2>Jingle Bell Piano</h2><p>Hold a button, or use the 1 to 5 keys. Try two at once: the code checks them in order, so the first one wins. The switch plays Jingle Bells.</p></div>
+<div class="bench"><div><div class="stage"></div><div class="keys" role="group" aria-label="Piano buttons"><button type="button" data-pin="12">E</button><button type="button" data-pin="10">G</button><button type="button" data-pin="8">C</button><button type="button" data-pin="6">D</button><button type="button" data-pin="4">F</button></div><div class="row"><button type="button" data-switch="2" aria-pressed="false">Jingle Bells is off</button><label class="sound"><input type="checkbox" data-sound checked>Sound</label></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
+<div class="listing"><p><strong>piano.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../jingle-bell-piano/">How I built it</a></p></div></div></div></section>
+<section class="demo" id="ultrasonic-scale" data-sketch="../ultrasonic-scale/scale.ino"><div class="wrap"><div class="demo-head"><h2>Ultrasonic Scale</h2><p>Move your hand closer to the sensor. The code counts how long the echo lasts and picks a note.</p></div>
+<div class="bench"><div><div class="stage"></div><div class="knobs"><label>Hand distance, about <output data-cm></output><input type="range" data-hand min="3" max="60" value="30"></label><label class="sound"><input type="checkbox" data-sound>Sound</label></div><p class="now"><strong data-note></strong></p><p class="note">The distance is worked out from the timing of the code and the speed of sound. I didn’t measure it on the real sensor.</p><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
+<div class="listing"><p><strong>scale.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../ultrasonic-scale/">How I built it</a></p></div></div></div></section>
+<section class="demo" id="rov-claw"><div class="wrap"><div class="demo-head"><h2>ROV claw</h2><p>Pushing the syringe closes the jaws. Pulling it opens them.</p></div>
+<div class="cad " data-cad="claw:Final claw" id="claw-cad">
+<canvas tabindex="0" role="img" aria-label="3D model"></canvas>
+<div class="tools"><p role="status">The model loads when you scroll here.</p><label><input type="checkbox" data-plate>Take off the top plate</label><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button><button type="button" data-reset>Reset view</button></div>
+</div>
+<div class="knobs"><label>Syringe<input type="range" id="stroke" min="0" max="100" value="55"></label><div class="row"><button type="button" data-stroke="0">Pull to open</button><button type="button" data-stroke="100">Push to close</button></div></div>
+<p style="margin-top:20px"><a href="../rov-claw/">How I built it</a></p></div></section>
+<section class="demo" id="mousetrap"><div class="wrap"><div class="demo-head"><h2>Mousetrap</h2><p>The flap swings in, but it’s too long to swing back out past the floor.</p></div>
+<div class="cad " data-cad="mousetrap:Mousetrap" id="trap-cad">
+<canvas tabindex="0" role="img" aria-label="3D model"></canvas>
+<div class="tools"><p role="status">The model loads when you scroll here.</p><label><input type="checkbox" data-lid checked>Lid on</label><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button><button type="button" data-reset>Reset view</button></div>
+</div>
+<div class="knobs"><label>Flap, <output id="flap-angle">closed</output><input type="range" id="flap" min="0" max="55" value="0"></label><div><button type="button" id="enter">Walk in like a mouse</button></div></div>
+<p class="note" style="margin-top:14px">This shows how the flap is meant to move. I haven’t tested it on a mouse yet.</p><p><a href="../mousetrap/">How I built it</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>

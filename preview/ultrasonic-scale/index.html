@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultrasonic Scale, by Rachit</title>
+<meta name="description" content="A touchless instrument that plays the C major scale from the distance of your hand.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ultrasonic Scale, by Rachit">
+<meta property="og:description" content="A touchless instrument that plays the C major scale from the distance of your hand.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-ultrasonic-scale.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>Ultrasonic Scale</h1><p>An instrument you play without touching it. An ultrasonic sensor finds your hand, and the note goes up as you move closer.</p><div class="row"><a class="btn" href="../demonstration/#ultrasonic-scale">Move your hand</a></div></div>
+<figure><img src="assets/circuit-diagram.webp" width="901" height="582" alt="Wiring diagram: Arduino Uno, breadboard, HC-SR04 ultrasonic sensor and buzzer" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>2 days</td></tr><tr><th scope="row">Made by</th><td>Me, on my own</td></tr><tr><th scope="row">Notes</th><td>C4 to C5, 262 to 523 Hz</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">2</th><td>Sensor TRIG</td></tr><tr><th scope="row">3</th><td>Sensor ECHO</td></tr><tr><th scope="row">8</th><td>Buzzer</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>Make an instrument like a theremin with an ultrasonic sensor and a passive piezo buzzer. Turning the distance into real musical notes was my addition.</p><h3>Listening for the echo</h3><p>The Arduino triggers the HC-SR04 on pin 2 and checks pin 3 again and again while the echo comes back. The number of times it reads HIGH decides the note.</p><h3>Finding the eight ranges</h3><p>This was the hardest part. I had to find the right ranges so the scale plays in order as my hand gets closer. A lower count is a higher note, and at 160 or more it goes quiet.</p><h3>Did it work?</h3><p>Yes. It played the scale in order as I moved my hand toward the sensor.</p></div></div></section>
+<section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>void setup() {
+  pinMode(2, OUTPUT);
+  pinMode(3, INPUT);
+  pinMode(8, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, LOW);
+  delayMicroseconds(2);
+  digitalWrite(2, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(2, LOW);
+
+  int count = 0;
+  for (int i = 0; i &lt; 400; i++) {
+    if (digitalRead(3) == HIGH) {
+      count = count + 1;
+    }
+    delayMicroseconds(10);
+  }
+
+  if (count &lt; 20) {
+    tone(8, 523);
+  } else if (count &lt; 40) {
+    tone(8, 494);
+  } else if (count &lt; 60) {
+    tone(8, 440);
+  } else if (count &lt; 80) {
+    tone(8, 392);
+  } else if (count &lt; 100) {
+    tone(8, 349);
+  } else if (count &lt; 120) {
+    tone(8, 330);
+  } else if (count &lt; 140) {
+    tone(8, 294);
+  } else if (count &lt; 160) {
+    tone(8, 262);
+  } else {
+    noTone(8);
+  }
+
+  delay(50);
+}</code></pre><p style="margin-top:14px"><a href="scale.ino" download>Download scale.ino</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>

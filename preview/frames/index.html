@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas frames, by Rachit</title>
+<meta name="description" content="Two 3D-printed Christmas photo frames with a message on the back. Try your own photo in the CAD model.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/frames/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#202225">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Christmas frames, by Rachit">
+<meta property="og:description" content="Two 3D-printed Christmas photo frames with a message on the back. Try your own photo in the CAD model.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/frames/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-frames.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+<script defer src="../cad.js?v=60"></script>
+<script defer src="frames.js?v=60"></script>
+</head>
+<body class="black">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>Christmas frames</h1><p>I designed these photo frames as Christmas gifts for my mom and dad. There’s a message on the back, with who it’s from.</p><div class="row"><a class="btn" href="#try">Put your photo in one</a></div></div>
+<figure><img src="assets/printed.jpg" width="1400" height="1050" alt="The black Mom frame with red lettering, a Santa hat and reindeer antlers, leaning on a white cabinet" fetchpriority="high"><figcaption>The Mom frame, as printed.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>About 3 weeks</td></tr><tr><th scope="row">CAD</th><td>Onshape</td></tr><tr><th scope="row">Printer</th><td>Bambu Lab P1S</td></tr><tr><th scope="row">Filament</th><td>PLA Tough+, black and red</td></tr></tbody></table></div>
+<div class="text"><h3>Why I made them</h3><p>I wanted to give my parents something personal for Christmas, so there’s a place for a picture and a message on the back. You can change the text in CAD to whatever you like, including who the gift is from.</p><h3>The slot that wouldn’t print</h3><p>The slot for the photo was very narrow. When I printed the whole frame in one piece, the printer had trouble making supports inside it. So I printed two pieces and glued them together.</p><h3>The stand</h3><p>I also designed a separate stand for the frames.</p></div></div></section>
+<section id="try"><div class="wrap"><h2>Put your photo in one</h2><div class="cad " data-cad="mom:Mom frame|dad:Dad frame|stand:Stand" id="frame-cad">
+<div class="pick" role="group" aria-label="Choose a model"><button type="button" data-key="mom" aria-pressed="true">Mom frame</button><button type="button" data-key="dad" aria-pressed="false">Dad frame</button><button type="button" data-key="stand" aria-pressed="false">Stand</button></div>
+<canvas tabindex="0" role="img" aria-label="3D model"></canvas>
+<div class="tools"><p role="status">The model loads when you scroll here.</p><button type="button" data-face="front">Front</button><button type="button" data-face="back">Back</button><button type="button" data-out aria-label="Zoom out">−</button><button type="button" data-in aria-label="Zoom in">+</button><button type="button" data-reset>Reset view</button></div>
+</div>
+<div class="knobs" id="frame-tools"><div><button type="button" id="choose">Add a photo</button><input type="file" id="photo" accept="image/png,image/jpeg,image/webp,image/avif" hidden aria-label="Choose a photo"> <button type="button" id="remove" hidden>Remove it</button></div>
+<label id="zoom-box" hidden>Photo size<input type="range" id="zoom" min="100" max="300" value="100"></label>
+<label>Frame color<input type="color" id="base" value="#25282c"></label><label>Decoration color<input type="color" id="detail" value="#d32a22"></label>
+<div><button type="button" id="save">Save a picture</button></div></div>
+<p class="note" id="photo-note" role="status" style="margin-top:14px">Your photo stays on your device. It is never uploaded.</p></div></section>
+<section><div class="wrap photos"><figure><img src="assets/back.jpg" width="1200" height="900" loading="lazy" alt="Back of the black frame with Merry Christmas and the senders’ names engraved"><figcaption>The message on the back.</figcaption></figure><figure><img src="assets/dad.jpg" width="1200" height="900" loading="lazy" alt="The Dad frame"><figcaption>The Dad frame. This picture was made from the CAD, it isn’t a photo.</figcaption></figure></div></section>
+<section id="files"><div class="wrap"><h2>Files</h2><ul class="files"><li><a href="models/mom-frame.zip" download>Mom frame</a><span>ZIP, STL</span></li><li><a href="models/dad-frame.zip" download>Dad frame</a><span>ZIP, STL</span></li><li><a href="models/stand.zip" download>Stand</a><span>ZIP, STL</span></li></ul><p class="note" style="margin-top:14px">The STL files have my message in them. To change it, edit the design in CAD.</p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>
