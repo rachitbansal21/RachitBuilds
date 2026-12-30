@@ -34,10 +34,8 @@
   function draw() {
     if (!ctx) return;
     ctx.clearRect(0,0,w,h);
-    ctx.fillStyle=radial(cx,cy,430,[[0,'#444444'],[.62,'#292929'],[1,'#1e2022']]);
-    ctx.fillRect(0,0,w,h);
     // Low-profile motor mounting bracket and contact shadow.
-    ellipse(cx+21,398,181,21,'#16161690');
+    ellipse(cx+21,398,181,21,'#22242620');
     ctx.fillStyle=grad(0,337,0,395,[[0,'#959595'],[.5,'#5b5b5b'],[1,'#333333']]);
     ctx.beginPath();ctx.roundRect(cx-100,340,200,46,9);ctx.fill();
     ctx.fillStyle='#404040';ctx.fillRect(cx-70,312,140,42);

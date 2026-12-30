@@ -10,13 +10,13 @@
   --site-accent: #a73b19;
   --site-orange: #e15b2e;
   --site-highlight: #f8e4db;
-  --site-dark: #26282a;
-  --site-dark-raised: #36393b;
-  --site-dark-inset: #1e2022;
-  --site-dark-line: #5b5e60;
-  --site-dark-text: #f5f5f4;
-  --site-dark-muted: #c5c8ca;
-  --site-dark-accent: #ffc1a3;
+  --site-dark: #f5f5f4;
+  --site-dark-raised: #ebebea;
+  --site-dark-inset: #ffffff;
+  --site-dark-line: #d0d1d1;
+  --site-dark-text: #222426;
+  --site-dark-muted: #55595c;
+  --site-dark-accent: #a73b19;
   --site-radius: 10px;
   /* Bridge the token names in the older project stylesheets. */
   --bg:var(--site-paper); --paper:var(--site-paper); --rb-paper:var(--site-paper);
@@ -24,7 +24,7 @@
   --text:var(--site-ink); --ink:var(--site-ink); --muted:var(--site-muted);
   --accent:var(--site-accent); --orange:var(--site-orange);
   --green:var(--site-accent); --teal:var(--site-accent);
-  --deep:var(--site-dark); --dark:var(--site-dark);
+  --deep:var(--site-ink); --dark:var(--site-ink);
   --mono:"RB Mono",ui-monospace,Consolas,monospace;
   --rb-mono:var(--mono);
 }
@@ -80,14 +80,14 @@ html body .journey-print .about-timeline li.printed {border-color:#d7aa98}
 html body #reel .chapters button {color:var(--site-muted)}
 html body #reel .chapters button[aria-pressed=true] {background:var(--site-highlight);color:var(--site-accent)}
 html body .exhibit[aria-busy=true]::before {background:var(--site-panel);color:var(--site-ink)}
-/* CAD workbenches use one neutral, light render environment. */
+/* CAD workbenches are rendered directly on the page. */
 html body :is(.play-stage,.cad-stage,.atlas-project .viewport,.atlas-project .view,.stage-viewport,.hero-model .cad-stage,.viewer:has(>canvas),.stage:has(>canvas)) {background:radial-gradient(ellipse at center,#fafafa 0%,#e6e7e7 80%);border-color:var(--site-line)}
 html body .catalog-card canvas {background:radial-gradient(ellipse at center,#e6e7e778,transparent 73%)}
 html body :is(.cad-stage,.viewer:has(>canvas),.stage:has(>canvas),.viewport,.model .view,.play-stage) {border-radius:var(--site-radius)}
 html body .viewer-label {color:var(--site-ink)}
 html body .view-label {color:var(--site-dark-text);background:var(--site-dark)}
 html body :is(.media video,.rb-media video,.rb-story video,#movies video,.video-figure,.video-figure video) {background:var(--site-dark-inset)}
-/* Keep the underwater environment and actual RGB light beam colors intact. */
+/* Keep actual RGB light beam colors intact. */
 html body [data-shot=flash] .screen {background:radial-gradient(ellipse at center,#454545,var(--site-dark-inset) 72%)}
 html body [data-shot=candy] .screen {background:var(--site-dark-inset)}
 html body .result {background:var(--site-surface);border:1px solid var(--site-line);color:var(--site-ink);border-radius:var(--site-radius)}
@@ -95,7 +95,7 @@ html body .result :is(p,.note) {color:var(--site-muted)}
 html body .result .eyebrow {color:var(--site-accent)}
 html body pre {background:var(--site-dark)!important;color:var(--site-dark-text)!important;border-radius:var(--site-radius)}
 html body section#demo {background:transparent;color:var(--site-ink)}
-/* The older frame/CandyBot simulator surrounds remain dark, with identical controls. */
+/* The older frame/CandyBot simulators retain their controls. */
 html body .lab,html body :is(.hero-lab,.model-card,.model-select) {background:var(--site-dark);color:var(--site-dark-text)}
 html body .lab :is(.bar,.viewer,.model,.viewer-head,.viewer-foot,.sensor-line,.lab-aside label) {border-color:var(--site-dark-line)}
 html body .lab :is(.btn,.control,.choice,.tool) {background:transparent;color:var(--site-dark-text);border-color:var(--site-dark-line)}
@@ -113,7 +113,7 @@ html body #lab #cadstage .control {background:transparent;border-color:var(--sit
 html body #lab #cadstage .control[aria-pressed=true] {background:var(--site-highlight);color:var(--site-ink);border-color:var(--site-highlight)}
 html body #lab #cadstage .range input {accent-color:var(--site-orange)}
 html body #lab .sensor-line b {color:var(--site-ink)}
-/* New interactive labs share the same dark instrument and light control palette. */
+/* New interactive labs share the light control palette. */
 html body :is(.fan-demo,.control-panel) {background:var(--site-surface);border-color:var(--site-line);border-radius:var(--site-radius)}
 html body :is(.fan-demo,.control-panel) .control-bank {background:var(--site-surface);color:var(--site-ink)}
 html body :is(.fan-demo,.control-panel) .readouts div {border-color:var(--site-line)}
@@ -153,3 +153,48 @@ html body .instrument .scale-strip .active small {color:var(--site-muted)}
 html body .instrument input[type=range] {accent-color:var(--site-orange)}
 html body :is(.instrument,.lab,.video-figure,.fan-stage,.light-stage) :focus-visible {outline-color:var(--site-dark-accent)}
 @media(max-width:650px){html body header .brand{font-size:20px}html body header .brand i{width:22px;height:23px}}
+
+/* Open presentation: dark tones belong to text and real hardware, never the stage. */
+html body :is(.play-stage,.cad-stage,.stage-viewport,.mini-stage,.catalog-card canvas,.atlas-project .viewport,.atlas-project .view,.viewport:has(canvas),.view:has(canvas),.model .view,.viewer:has(canvas),.stage:has(canvas),.stage:has(>.stage-viewport),.lab,.hero-lab,.fan-demo,.control-panel,.fan-stage,.light-stage,.instrument,.instrument .field,.instrument .key-deck,.rb-story [data-story-print] canvas),
+html body #lab #cadstage,
+html body #cad-playground .play-stage,
+html body .rb-home .bench canvas,
+html body .rb-home .print-stage,
+html body :is(.fan-stage,.light-stage,.cad-stage,.stage-viewport,.mini-stage,.play-stage,.viewer,.viewport,.view) canvas {
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+}
+html body .play-stage::after {content:none}
+html body :is(.lab,.hero-lab,.model-card,.model-select,.instrument,.fan-stage,.light-stage,#lab #cadstage) {color:var(--site-ink)}
+html body :is(.model-card,.model-select,.control-bank,pre) {background:var(--site-panel)!important;color:var(--site-ink)!important;border:1px solid var(--site-line)}
+html body :is(.model-select,.model-card) :is(small,p,.note,.viewer-hint) {color:var(--site-muted)}
+html body .view-label {background:transparent;color:var(--site-muted)}
+html body :is(.media video,.rb-media video,.rb-story video,#movies video,.video-figure,.video-figure video) {background:transparent;box-shadow:none}
+html body .video-figure figcaption {color:var(--site-muted)}
+html body :is(.cta,.btn.primary,.rb-button.solid,.clip-info a,.launch .enter,.rb-home .bench .controls button[data-random]) {background:var(--site-panel);color:var(--site-ink);border:1px solid var(--site-line)}
+html body :is(.cta,.btn.primary,.rb-button.solid,.clip-info a,.launch .enter,.rb-home .bench .controls button[data-random]):hover {background:var(--site-highlight);color:var(--site-accent);border-color:var(--site-accent)}
+html body :is(.btn.primary,.cta):not([aria-pressed=false]) {background:var(--site-panel);color:var(--site-ink);border-color:var(--site-line)}
+html body :is(.btn.primary,.cta):hover {background:var(--site-highlight);color:var(--site-accent);border-color:var(--site-accent)}
+html body :is(.tab.active,.tab[aria-selected=true],.model-select[aria-pressed=true],.print-options button[aria-pressed=true],.rb-media-buttons button[aria-pressed=true],.exhibit .controls button[aria-pressed=true],button.gesture[aria-pressed=true],.btn[aria-pressed=true],.control[aria-pressed=true],.choice[aria-pressed=true],.step[aria-pressed=true],.cad-toolbar button[aria-pressed=true],.cad-tools button[aria-pressed=true],.toolbar button[aria-pressed=true],.sim-buttons button[aria-pressed=true],.play-tools button[aria-pressed=true],.journey-replay[aria-pressed=true]),
+html body #lab .lab :is(.control,.btn)[aria-pressed=true],
+html body #lab .lab .primary {background:var(--site-highlight)!important;color:var(--site-accent)!important;border-color:var(--site-accent)!important}
+html body.rb-home .rb-index a {background:var(--site-panel);color:var(--site-ink);border:1px solid var(--site-line)}
+html body.rb-home .rb-index a:hover {background:var(--site-highlight);border-color:var(--site-accent)}
+html body :is(.rb-boot,#notice) {background:var(--site-panel);color:var(--site-ink)}
+html body dialog::backdrop {background:#8888}
+html body .light-stage #light-status,html body .fan-stage :is(.render-label,.stage-label) {color:var(--site-muted)}
+html body .instrument :is(.readout,.scale-strip>span) {background:transparent;border-color:var(--site-line)}
+html body .instrument .scale-strip .active {background:var(--site-highlight);color:var(--site-accent);border-color:var(--site-accent)}
+html body .instrument .key-cap {background:var(--site-panel);border:1px solid var(--site-line);border-bottom:3px solid #b6b6b6;box-shadow:0 2px 4px #0000000c}
+html body .instrument .note-key:is([aria-pressed=true],.sounding) .key-cap {background:var(--site-highlight);border-color:var(--site-accent);box-shadow:none}
+html body .instrument .signal {background:linear-gradient(90deg,#a73b1933,#a73b1900)}
+html body .instrument .signal i {border-right-color:#a73b1980}
+html body .instrument .piezo.sounding {box-shadow:0 0 8px #e15b2e45,inset 0 1px 5px #ffffff40}
+html body #film .screen {background:transparent!important}
+html body #film .screen .rays {display:none}
+
+html body :is(.tool,.actions button) {background:var(--site-panel);color:var(--site-ink);border-color:var(--site-line)}
+html body :is(.tool,.actions button)[aria-pressed=true],html body #demo button[aria-pressed=true]:not(.note-key) {background:var(--site-highlight);color:var(--site-accent);border-color:var(--site-accent)}
+html body #grip-test {background:transparent;color:var(--site-ink)}
+html body :is(#grip-note,.stage-label b) {color:var(--site-ink)}
+html body .light-stage .diode {box-shadow:inset 1px 1px 5px #fff9,inset 0 -10px 20px #0006,0 0 22px 4px var(--glow)}
+html body [data-shot] .screen {background:transparent!important}
