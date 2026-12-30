@@ -15,20 +15,21 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-lumaflow.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=65">
-<style>.opener figure{view-transition-name:p-lumaflow}</style>
-<script defer src="../vendor/gsap.min.js?v=65"></script>
-<script defer src="../vendor/ScrollTrigger.min.js?v=65"></script>
-<script defer src="../motion.js?v=65"></script>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
-<section class="band wide"><div class="wrap opener"><div><h1>LumaFlow</h1><p>A fan you control with your hand, without touching a button. The more light that reaches the sensor, the faster the motor spins.</p><div class="row"><a class="btn" href="../demonstration/#lumaflow">Cover the sensor</a></div></div>
+<section class="band wide"><div class="wrap opener"><div><h1>LumaFlow</h1><p>A light-controlled fan that responds to my hand without touching a button. As more light reaches the photoresistor, the DC motor spins faster.</p><div class="row"><a class="btn" href="../demonstration/#lumaflow">Cover the sensor</a></div></div>
 <figure><img src="assets/circuit-diagram.webp" width="793" height="693" alt="Wiring diagram: Arduino Uno, breadboard, motor, photoresistor, RGB LED and buzzer" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
-<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>2 days</td></tr><tr><th scope="row">Made by</th><td>Me, on my own</td></tr><tr><th scope="row">Controller</th><td>Arduino Uno R3</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">A0</th><td>Photoresistor</td></tr><tr><th scope="row">6</th><td>DC motor</td></tr><tr><th scope="row">2</th><td>Buzzer</td></tr><tr><th scope="row">12</th><td>LED red</td></tr><tr><th scope="row">9</th><td>LED green</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>Build a circuit that notices a hand covering a photoresistor, sounds a buzzer when it’s covered, and blinks an LED when it isn’t. I added the motor as a fan to go further than the assignment.</p><h3>Turning light into speed</h3><p>The Arduino reads the sensor as a number from 0 to 1023 and divides it by four to get a motor speed from 0 to 255. Below 300 it lights the LED red and sounds the buzzer. Otherwise the LED is green.</p><h3>Picking the number 300</h3><p>This was the hardest part. Different rooms in my house gave different readings, so I kept changing the cutoff until it noticed my hand every time.</p><h3>Did it work?</h3><p>Yes. When I moved my hand away, more light reached the sensor and the fan spun faster.</p></div></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>2 days</td></tr><tr><th scope="row">Role</th><td>Independent</td></tr><tr><th scope="row">Controller</th><td>Arduino Uno R3</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">A0</th><td>Photoresistor</td></tr><tr><th scope="row">6</th><td>DC motor</td></tr><tr><th scope="row">2</th><td>Buzzer</td></tr><tr><th scope="row">12</th><td>LED red</td></tr><tr><th scope="row">9</th><td>LED green</td></tr></tbody></table></div><div class="text"><h3>Build the circuit</h3><p>The assignment asked for a circuit that detects a hand blocking a photoresistor, sounds a buzzer when covered, and blinks an LED when uncovered.</p><p>I independently designed and programmed the circuit with a photoresistor, an active buzzer, an RGB LED and a DC motor. I added the motor as a fan to go beyond the original task.</p><h3>Convert light to motion</h3><p>The Arduino reads the analog sensor on A0, maps the 0–1023 range to a PWM value of 0–255, and uses that output to control motor speed. When the input is below 300, my implementation shows red and activates the buzzer; otherwise it shows green.</p><h3>Calibrate and test</h3><p>The biggest challenge was choosing a useful midpoint. Different rooms in my house produced different light readings, so I experimented with the threshold until the circuit responded reliably to my hand.</p><h3>Result</h3><p>When I moved my hand away from the photoresistor, more light reached it and the fan spun faster. The completed circuit worked successfully after two days of independent design and programming.</p></div></div></section>
 <section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>int resistance;
 int F_resist;
 int red = 12;

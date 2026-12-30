@@ -15,20 +15,21 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rgb-led.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=65">
-<style>.opener figure{view-transition-name:p-rgb-led}</style>
-<script defer src="../vendor/gsap.min.js?v=65"></script>
-<script defer src="../vendor/ScrollTrigger.min.js?v=65"></script>
-<script defer src="../motion.js?v=65"></script>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../vendor/gsap.min.js?v=66"></script>
+<script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
+<script defer src="../motion.js?v=66"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
-<section class="band wide"><div class="wrap opener"><div><h1 class="long">RGB Transformations</h1><p>I designed and programmed this circuit on my own so I could play with color and brightness. It has two knobs and an on/off switch.</p><div class="row"><a class="btn" href="../demonstration/#rgb-led">Turn the knobs</a></div></div>
+<section class="band wide"><div class="wrap opener"><div><h1 class="long">RGB Transformations</h1><p>I independently designed and programmed an RGB LED circuit that lets me experiment with color and brightness using two potentiometers and an on/off switch.</p><div class="row"><a class="btn" href="../demonstration/#rgb-led">Turn the knobs</a></div></div>
 <figure><video id="clip" controls muted playsinline loop preload="metadata" poster="assets/product.webp" src="assets/demo.mp4" width="910" height="512"></video><figcaption>The real circuit. The video has no sound.</figcaption></figure></div></section>
-<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Controls</th><td>2 potentiometers and a slide switch</td></tr><tr><th scope="row">Output</th><td>RGB LED</td></tr><tr><th scope="row">Also</th><td>Breadboard, resistors, jumper wires</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>We had to explore color mixing with a potentiometer, then add another control that changes the light.</p><h3>What the knobs do</h3><p>The left knob sets the purple brightness. The right knob slowly adds green. The switch turns the LED on and off.</p><h3>How the Arduino does it</h3><p>It reads the two knobs as analog inputs, then changes how bright each color is with PWM, which means switching the pin on and off very quickly.</p></div></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Controls</th><td>2 potentiometers and a slide switch</td></tr><tr><th scope="row">Output</th><td>RGB LED</td></tr><tr><th scope="row">Also</th><td>Breadboard, resistors, jumper wires</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>The assignment challenged me to explore color mixing with a potentiometer and add another control to change the light output.</p><h3>Arduino control</h3><p>A microcontroller can read analog input from the potentiometers and vary RGB LED intensity using pulse-width modulation (PWM).</p><h3>Independent adjustment</h3><p>The left knob adjusts purple brightness. The right knob gradually adds green to the mix. The slide switch turns the LED on and off.</p><h3>Parts</h3><p>The circuit combines an ELEGOO Uno R3, a breadboard, jumper wires, resistors, an RGB LED, two potentiometers and a slide switch.</p></div></div></section>
 <section><div class="wrap photos"><figure><img src="assets/board.webp" loading="lazy" alt="Close-up of the ELEGOO Uno R3 and its jumper wires" width="1536" height="1152"><figcaption>The board and its wires.</figcaption></figure><figure><img src="assets/controls.webp" loading="lazy" alt="Close-up of the two knobs, the switch, the resistors and the lit LED" width="1536" height="1152"><figcaption>The knobs, resistors and switch.</figcaption></figure></div></section>
 <section><div class="wrap"><h2>The wiring</h2>
 <div class="side flip"><img src="assets/circuit-diagram.webp" width="1159" height="969" loading="lazy" alt="Wiring diagram: Arduino Uno, breadboard, slide switch, RGB LED, three resistors and two knobs"><table><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">A0</th><td>Left knob, purple</td></tr><tr><th scope="row">A2</th><td>Right knob, green</td></tr><tr><th scope="row">6</th><td>Slide switch</td></tr><tr><th scope="row">9</th><td>LED red</td></tr><tr><th scope="row">3</th><td>LED green</td></tr><tr><th scope="row">11</th><td>LED blue</td></tr></tbody></table></div></div></section>

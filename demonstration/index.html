@@ -15,11 +15,15 @@
 <meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-rgb-led.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=65">
-<link rel="stylesheet" href="demo.css?v=65">
-<script defer src="../cad.js?v=65"></script>
-<script defer src="../sketch.js?v=65"></script>
-<script defer src="demo.js?v=65"></script>
+<link rel="stylesheet" href="../site.css?v=66">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=66">
+<link rel="stylesheet" href="demo.css?v=66">
+<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../cad.js?v=66"></script>
+<script defer src="../exhibit/scenes.js?v=66"></script>
+<script defer src="../exhibit/films.js?v=66"></script>
+<script defer src="../sketch.js?v=66"></script>
+<script defer src="demo.js?v=66"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +32,7 @@
 <main id="main">
 <div class="band"><div class="wrap intro"><h1>Demonstration</h1><p>The five Arduino projects here run my actual code in your browser, one line at a time. Four of them sit on my own wiring diagrams. The claw and the mousetrap are my CAD files.</p></div></div>
 <nav class="tabs" aria-label="Demonstrations"><div class="wrap">
-<a href="#candybot">CandyBot</a><a href="#rgb-led">RGB Transformations</a><a href="#lumaflow">LumaFlow</a><a href="#jingle-bell-piano">Jingle Bell Piano</a><a href="#ultrasonic-scale">Ultrasonic Scale</a><a href="#rov-claw">ROV claw</a><a href="#mousetrap">Mousetrap</a></div></nav>
+<a href="#candybot">CandyBot</a><a href="#rgb-led">RGB Transformations</a><a href="#lumaflow">LumaFlow</a><a href="#jingle-bell-piano">Jingle Bell Piano</a><a href="#ultrasonic-scale">Ultrasonic Scale</a><a href="#rov-claw">ROV claw</a><a href="#mousetrap">Mousetrap</a><a href="#films">Simulations</a></div></nav>
 <section class="demo" id="candybot" data-sketch="../candybot/CandyBot.ino"><div class="wrap"><div class="demo-head"><h2>CandyBot</h2><p>Drop a quarter. When the sound sensor hears it land, the code turns the motor 256 steps, which is one pocket of the wheel.</p></div>
 <div class="bench"><div><div class="stage"></div><div class="lcd" aria-live="polite" aria-label="LCD screen"><span></span><span></span></div><div class="row"><button type="button" data-do="coin">Drop a quarter</button><button type="button" data-do="slider">Pull the slider</button></div><p class="note" data-say role="status">Waiting for a quarter.</p><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
 <div class="listing"><p><strong>CandyBot.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../candybot/">How I built CandyBot</a></p></div></div></div></section>
@@ -58,6 +62,15 @@
 </div>
 <div class="knobs"><label>Flap, <output id="flap-angle">closed</output><input type="range" id="flap" min="0" max="55" value="0"></label><div><button type="button" id="enter">Walk in like a mouse</button></div></div>
 <p class="note" style="margin-top:14px">This shows how the flap is meant to move. I haven’t tested it on a mouse yet.</p><p><a href="../mousetrap/">How I built it</a></p></div></section>
+<section class="demo" id="films"><div class="wrap"><div class="demo-head"><h2>Simulations</h2><p>Animated from my CAD files. The build photos and pool footage are on each project page.</p></div>
+<div class="exhibit" id="reel">
+<div class="controls" role="group" aria-label="Project videos">
+<button data-clip="claw" aria-pressed="true">ROV Claw</button><button data-clip="flash" aria-pressed="false">Flashlight</button><button data-clip="candy" aria-pressed="false">CandyBot</button>
+</div>
+<div id="movies"><video muted playsinline loop disablepictureinpicture preload="none" aria-label="Underwater ROV challenge simulation" aria-describedby="clip-description" poster="../rov-claw/assets/dive.webp" src="../rov-claw/assets/dive-hd.mp4"></video>
+<div class="chapters" aria-label="Jump to a task" role="group"><button data-seek="0">Bucket</button><button data-seek="5">Coral</button><button data-seek="10">Float</button><button data-seek="15">Handshake</button></div><div class="film-options"><button type="button" id="film-pause">Pause video</button><label class="quality">Quality <select aria-label="Video quality"><option value="mobile">HD · 720p</option><option value="motion">4K · 2160p</option></select></label></div><div class="clip-info"><div><strong id="clip-name" aria-live="polite">ROV Claw · School challenge</strong><p id="clip-description">In this simulation, the claw rolls to grip a bucket handle and a coral stem on the pool floor. It then rises to the float and the handshake near the surface.</p></div><a href="../rov-claw/">Open project</a></div></div>
+<div id="film" hidden class="exhibit" data-shot="claw"><div class="controls"><button data-film="claw">ROV Claw</button><button data-film="flash">Flashlight</button><button data-film="candy">CandyBot</button></div><div class="screen"><div class="rays"></div><canvas tabindex="0" aria-label="Animated engineering demonstration. Drag sideways to rotate."></canvas><video muted playsinline loop hidden preload="none" src="../candybot/assets/mobile.mp4"></video><span class="caption"></span></div><div class="controls"><button data-play>Pause</button><button data-again>Replay</button><a data-project href="../rov-claw/">Open project</a></div><small class="scene-status"></small></div><button id="switch-view" aria-controls="film movies">Try the interactive simulation</button></div>
+</div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
 <nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
