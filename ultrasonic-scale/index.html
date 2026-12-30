@@ -1,16 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A touchless Arduino C-major scale using an HC-SR04 ultrasonic distance sensor and a piezo buzzer."><title>Ultrasonic Scale — RachitBuilds</title><link rel="stylesheet" href="../mousetrap/project.css"><link rel="stylesheet" href="project.css"><script defer src="controller.js"></script><link rel="stylesheet" href="../theme.css?v=3"><link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f5f5f4"><meta property="og:type" content="website"><meta property="og:title" content="Ultrasonic Scale, by Rachit"><meta property="og:description" content="A touchless Arduino C-major scale using an HC-SR04 ultrasonic distance sensor and a piezo buzzer."><meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/"><meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-ultrasonic-scale.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Ultrasonic Scale"><meta name="twitter:card" content="summary_large_image"></head>
-<body><a class="rb-skip" href="#main-content">Skip to content</a><header><div class="nav"><a class="brand" href="../#top"><i aria-hidden="true"></i>RachitBuilds</a><nav aria-label="Main navigation"><a href="../#projects" aria-current="page">Projects</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
-<main id="main-content">
-<section class="hero"><div><a class="back" href="../#projects">← All projects</a><h1>Ultrasonic Scale</h1><p class="lead">I built a touchless musical instrument that uses an ultrasonic sensor to play the C-major scale. As my hand moves closer, the pitch rises through eight notes.</p><dl class="stats"><div><dt>Development time</dt><dd>2 days</dd></div><div><dt>Role</dt><dd>Independent</dd></div><div><dt>Musical range</dt><dd>C4–C5</dd></div></dl><a class="cta" href="#demo">Play the scale</a></div><figure><img class="hero-photo" src="assets/circuit-diagram.webp" width="901" height="582" alt="Original digital circuit diagram showing an HC-SR04 ultrasonic sensor, piezo buzzer, breadboard and Arduino Uno"><figcaption>My circuit diagram.</figcaption></figure></section>
-<section id="demo"><div class="heading"><div><h2>Play the scale</h2></div><p>Drag the hand toward the sensor, or adjust the distance slider. Enable sound to hear the pitch change in the exact steps of my Arduino program.</p></div>
-<div class="instrument"><div class="instrument-head"><div><span class="display-label">Current note</span><div class="note-display"><strong id="note">—</strong><span id="frequency">Silent</span></div></div><div><span class="display-label">Echo sample count</span><strong id="count">180</strong></div></div>
-<div id="field" class="field" aria-hidden="true"><div class="sensor"><div class="sensor-top"><i></i><i></i></div><div class="transducers"><span></span><span></span></div><strong>HC-SR04</strong><div class="sensor-pins"><i></i><i></i><i></i><i></i></div></div><div class="signal" id="signal"><i></i><i></i><i></i></div><div class="hand" id="hand"><div class="fingers"><i></i><i></i><i></i><i></i></div><div class="palm"></div><div class="thumb"></div><div class="wrist"></div></div><div class="field-labels"><span>Sensor</span><span>Drag hand</span></div></div>
-<div class="control-bank"><div class="distance-control"><label for="distance">Simulated hand distance</label><input id="distance" type="range" min="0" max="180" value="180" step="1"><div class="range-label"><span>Closer · higher pitch</span><span>Farther · lower pitch</span></div></div><div class="actions"><button type="button" id="sound" aria-pressed="false">Enable sound</button><button type="button" id="away">Move hand away</button></div></div>
-<div class="scale-strip" aria-label="Notes from lowest to highest"><span data-note="C4">C4<small>262 Hz</small></span><span data-note="D4">D4<small>294 Hz</small></span><span data-note="E4">E4<small>330 Hz</small></span><span data-note="F4">F4<small>349 Hz</small></span><span data-note="G4">G4<small>392 Hz</small></span><span data-note="A4">A4<small>440 Hz</small></span><span data-note="B4">B4<small>494 Hz</small></span><span data-note="C5">C5<small>523 Hz</small></span></div><p id="status" role="status">Sound is off. The display still responds to your hand.</p></div>
-<p class="demo-note">The simulation uses relative distance and the exact count thresholds from the sketch, rather than claiming a calibrated distance in centimeters.</p></section>
-<section id="process"><div class="heading"><div><h2>How I built it</h2></div><p>The assignment was to create a theremin-inspired instrument using an ultrasonic ranger and a passive piezo buzzer. Mapping the sensor range to musical notes was an extension of the original task.</p></div><div class="features process-cards"><article><h3>Read the ultrasonic sensor</h3><p>I programmed the Arduino to trigger the HC-SR04 on pin 2 and sample its echo on pin 3. The number of high readings determines which note is played.</p></article><article><h3>Calibrate eight ranges</h3><p>My biggest programming challenge was finding the right ranges so the C-major scale would play in order as I moved my hand closer to the sensor. I assigned eight frequencies from 262 to 523 Hz.</p></article><article><h3>Turn readings into sound</h3><p>The piezo buzzer on pin 8 plays higher notes for lower echo counts and lower notes for higher counts. At a count of 160 or more, the program turns the tone off.</p></article></div><div class="result"><div><h2>Result</h2></div><p>The instrument worked successfully, playing the C-major notes in order as I moved my hand toward the sensor. I designed and programmed the project independently over two days.</p></div></section>
-<section id="source"><div class="heading"><div><h2>Arduino code</h2></div></div><p><a class="cta" href="scale.ino" download>Download Arduino C++ code ↓</a></p><details><summary>View Arduino C++ code</summary><pre><code>void setup() {
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultrasonic Scale, by Rachit</title>
+<meta name="description" content="A touchless instrument that plays the C major scale from the distance of your hand.">
+<link rel="canonical" href="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2a6796">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ultrasonic Scale, by Rachit">
+<meta property="og:description" content="A touchless instrument that plays the C major scale from the distance of your hand.">
+<meta property="og:url" content="https://rachitbansal21.github.io/RachitBuilds/ultrasonic-scale/">
+<meta property="og:image" content="https://rachitbansal21.github.io/RachitBuilds/assets/preview-ultrasonic-scale.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=60">
+</head>
+<body class="board">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
+<nav aria-label="Main"><a href="../#projects" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../#models">3D models</a><a href="../#experience">Experience</a><a href="../#about">About</a><a href="../#contact">Feedback</a></nav></div></header>
+<main id="main">
+<section class="band wide"><div class="wrap opener"><div><h1>Ultrasonic Scale</h1><p>An instrument you play without touching it. An ultrasonic sensor finds your hand, and the note goes up as you move closer.</p><div class="row"><a class="btn" href="../demonstration/#ultrasonic-scale">Move your hand</a></div></div>
+<figure><img src="assets/circuit-diagram.webp" width="901" height="582" alt="Wiring diagram: Arduino Uno, breadboard, HC-SR04 ultrasonic sensor and buzzer" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
+<section><div class="wrap side"><div><table><tbody><tr><th scope="row">Time</th><td>2 days</td></tr><tr><th scope="row">Made by</th><td>Me, on my own</td></tr><tr><th scope="row">Notes</th><td>C4 to C5, 262 to 523 Hz</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">2</th><td>Sensor TRIG</td></tr><tr><th scope="row">3</th><td>Sensor ECHO</td></tr><tr><th scope="row">8</th><td>Buzzer</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>Make an instrument like a theremin with an ultrasonic sensor and a passive piezo buzzer. Turning the distance into real musical notes was my addition.</p><h3>Listening for the echo</h3><p>The Arduino triggers the HC-SR04 on pin 2 and checks pin 3 again and again while the echo comes back. The number of times it reads HIGH decides the note.</p><h3>Finding the eight ranges</h3><p>This was the hardest part. I had to find the right ranges so the scale plays in order as my hand gets closer. A lower count is a higher note, and at 160 or more it goes quiet.</p><h3>Did it work?</h3><p>Yes. It played the scale in order as I moved my hand toward the sensor.</p></div></div></section>
+<section id="code"><div class="wrap"><h2>The code</h2><pre class="code" tabindex="0"><code>void setup() {
   pinMode(2, OUTPUT);
   pinMode(3, INPUT);
   pinMode(8, OUTPUT);
@@ -52,6 +67,9 @@ void loop() {
   }
 
   delay(50);
-}
-</code></pre></details></section>
-</main><footer><a href="../#projects">← All projects</a><span>RachitBuilds</span></footer></body></html>
+}</code></pre><p style="margin-top:14px"><a href="scale.ino" download>Download scale.ino</a></p></div></section>
+</main>
+<footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
+<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../#contact">Send feedback</a></nav></div></footer>
+</body>
+</html>

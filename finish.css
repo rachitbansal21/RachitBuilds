@@ -1,5 +1,0 @@
-html body img,html body video{object-fit:contain!important;object-position:center!important;scale:1!important}
-html body img:hover,html body a:hover img,html body button:hover img{transform:none!important}
-html body .preview-image,html body .project-image{background:white!important;aspect-ratio:1.44}
-html body .preview-image img,html body .project-image img{display:block;width:100%;height:100%;padding:3%;box-sizing:border-box}
-html body figure img{max-width:100%}

@@ -1,227 +1,91 @@
+// Run with: node --test portfolio.test.mjs
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
+import path from 'node:path'
 import vm from 'node:vm'
-const read=file=>fs.readFileSync(file,'utf8')
-const html=read('index.html')
-test('main navigation and retired exhibits',()=>{
- for(const target of ['models','projects','contact','about','experience']) assert.equal(html.split('id="'+target+'"').length,2)
- assert.doesNotMatch(html,/earth-textures|cad-lab|model-rail|gears-lab/)
- for(const part of ['mom','dad','stand'])assert.ok(html.includes('frames/?part='+part+'#cad'))
-})
-const context={window:{},document:{currentScript:{src:'https://example.org/cad.js'}},Response,DecompressionStream,URL,fetch:async url=>new Response(fs.readFileSync(new URL(url).pathname.slice(1)))}
-vm.runInNewContext(read('cad.js'),context)
-for(const key of ['claw','flash','dispenser','coin','mom','dad','stand'])test(key+' loads valid CAD',async()=>{
- const parts=await context.window.readCAD(key)
- assert.ok(parts.length)
- for(const p of parts){assert.ok(p.v.length&&p.t.length&&p.c);assert.ok(p.t.every(f=>f.every(i=>i>=0&&i<p.v.length)))}
-})
-test('CAD loading can recover from a network error',async()=>{
- const app={...context,window:{},fetch:async()=>{throw Error('offline')}}
- vm.runInNewContext(read('cad.js'),app)
- await assert.rejects(app.window.readCAD('coin'))
- app.fetch=context.fetch
- assert.ok((await app.window.readCAD('coin')).length)
-})
-test('three rendered project films with chapters, no camera footage',()=>{
- assert.match(html,/<video muted playsinline loop/)
- assert.doesNotMatch(html,/<video[^>]*\bcontrols\b/)
- assert.match(html,/id="film-pause"/)
- assert.match(html,/dive-hd.mp4/)
- assert.match(read('media.js'),/dive-4k/)
- assert.doesNotMatch(html,/assets\/(testing|demo|showcase)\.mp4|data-clip="frames"/)
- assert.deepEqual([...html.matchAll(/data-seek="(\d+)"/g)].map(m=>+m[1]),[0,5,10,15])
- for(const f of ['rov-claw','candybot','flashlight']){
-  const data=fs.readFileSync(f+'/assets/'+(f==='rov-claw'?'dive-hd':'mobile')+'.mp4')
-  assert.equal(data.toString('ascii',4,8),'ftyp')
-  assert.ok(data.indexOf('moov')>0&&data.indexOf('moov')<data.indexOf('mdat'))
-  assert.ok(fs.statSync(f+'/assets/'+(f==='rov-claw'?'dive':'poster')+'.webp').size>0)
- }
-})
-test('project gallery leads with real photos linked to full projects',()=>{
- const gallery=html.slice(html.indexOf('const builds=['),html.indexOf('function render(){'))
- const covers=[...gallery.matchAll(/path:'([^']+)',cover:'([^']+)',alt:'([^']+)'/g)]
- assert.equal(covers.length,9)
- for(const [,path,cover] of covers){
-  assert.ok(fs.statSync(path+'assets/'+cover).size>0)
-  // Outside rgb-led, product.webp is a CAD render, not a photo.
-  if(path!=='rgb-led/')assert.notEqual(cover,'product.webp')
- }
- assert.match(gallery,/link\(p.path/)
- assert.doesNotMatch(gallery,/canvas|\.mesh|\.json.gz/)
-})
-test('the five-second opening plays once per visit and can be replayed',()=>{
- assert.match(html,/Rachit Bansal Portfolio/)
- assert.match(html,/data-nozzle/)
- assert.doesNotMatch(html,/id="printer"/)
- const js=read('studio-motion.js')
- assert.match(js,/if\(!seen&&!location.hash&&!window.rbPaused\)start/)
- assert.match(js,/ms<5000/)
- assert.match(js,/Skip|skip.onclick/)
- assert.match(js,/replay.onclick/)
-})
-test('swiping and random selection are both wired up',()=>{
- assert.match(html,/data-random/)
- const js=read('kinetic.js')
- assert.match(js,/select\(target-Math.sign\(dx\)\)/)
- assert.match(js,/random.onclick/)
- assert.match(js,/Math.random\(\)\*\(items.length-1\)/)
-})
-test('home anchors, navigation and accessibility controls have unique targets',()=>{
- const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1])
- assert.equal(ids.length,new Set(ids).size)
- for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),id)
-})
-test('site scripts parse',()=>{
- for(const [,file] of html.matchAll(/<script [^>]*src="([^"?]+)/g))new vm.Script(read(file),{filename:file})
- for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code)
-})
-test('the workbench moves one model per swipe and keeps taps and cancellation separate',async()=>{
- const source=read('kinetic.js')
- const code=source.slice(source.indexOf('for(const box of document.querySelectorAll(\'.bench\'))'),source.indexOf('// Parametric hard-surface'))
- const canvas={addEventListener(){},classList:{contains:()=>false},clientWidth:350,setPointerCapture(){}}
- const controls={canvas,a:{},'[data-prev]':{},'[data-next]':{},'[data-split]':{},'[data-random]':{}}
- const box={querySelector:key=>controls[key],wake(){}}
- let loaded
- vm.runInNewContext(code,{
-  document:{querySelectorAll:()=>[box]},engine:()=>({}),loadAll:async()=>{},
-  active:(_,run)=>loaded=run(),items:Array.from({length:7},(_,i)=>({url:String(i)})),
-  clamp:(v,l,h)=>Math.max(l,Math.min(h,v))
- })
- await loaded
- const point=x=>({clientX:x,clientY:25,isPrimary:true})
- function swipe(x,y){
-  canvas.onpointerdown(point(x));canvas.onpointermove(point(y));canvas.onpointerup(point(y))
- }
- assert.equal(controls.a.href,'2')
- swipe(42,240);assert.equal(controls.a.href,'1')
- swipe(250,50);assert.equal(controls.a.href,'2')
- canvas.onpointerdown(point(250));canvas.onpointermove(point(150));canvas.onpointercancel()
- assert.equal(controls.a.href,'2')
- for(let i=0;i<20;i++){
-  const last=controls.a.href
-  controls['[data-random]'].onclick()
-  assert.notEqual(controls.a.href,last)
- }
-})
-test('all three 4K editions have mobile counterparts and fast-start headers',()=>{
- assert.match(html,/Video quality/)
- for(const name of ['rov-claw','flashlight','candybot']){
-  for(const [mode,w,h] of [['mobile',1280,720],['motion',3840,2160]]){
-   const file=fs.openSync(name+'/assets/'+(name==='rov-claw'?(mode==='mobile'?'dive-hd':'dive-4k'):mode)+'.mp4','r')
-   const data=Buffer.alloc(65536)
-   fs.readSync(file,data);fs.closeSync(file)
-   const track=data.indexOf('avc1',50)
-   assert.ok(track>0)
-   assert.ok(data.indexOf('moov')<data.indexOf('mdat'))
-   assert.equal(data.readUInt16BE(track+28),w)
-   assert.equal(data.readUInt16BE(track+30),h)
+import './sketch.js'
+
+const read = file => fs.readFileSync(file, 'utf8')
+const projects = ['candybot', 'rov-claw', 'flashlight', 'frames', 'mousetrap', 'rgb-led', 'lumaflow', 'jingle-bell-piano', 'ultrasonic-scale']
+const pages = ['index.html', 'demonstration/index.html', 'resume/index.html', ...projects.map(p => p + '/index.html')]
+
+test('every link, picture, script and anchor exists', () => {
+  for (const page of pages) {
+    const html = read(page)
+    for (const [, url] of html.matchAll(/(?:href|src|poster|data-src)="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|tel:|data:)/.test(url)) continue
+      const [, file, hash] = url.match(/^([^?#]*)(?:\?[^#]*)?(?:#(.*))?$/)
+      let target = file ? path.join(path.dirname(page), file) : page
+      if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target = path.join(target, 'index.html')
+      assert.ok(fs.existsSync(target), `${page} links to ${url}`)
+      if (hash) assert.ok(read(target).includes(`id="${hash}"`), `${page} links to missing ${url}`)
+    }
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(ids).size, ids.length, page + ' repeats an id')
+    assert.equal(html.match(/<h1/g).length, 1, page)
+    assert.doesNotMatch(html, /<img(?![^>]*\salt=)/, page)
   }
- }
-})
-test('the reel plays in view, respects a manual pause, and keeps the task when changing quality',()=>{
- const handlers={},triggers={},button={},quality={},label={},link={},title={},desc={}
- const clips=['claw','flash','candy'].map(clip=>({dataset:{clip},setAttribute(){}}))
- const chapters={children:[0,5,10,15].map(seek=>({dataset:{seek},setAttribute(){}}))}
- const player={
-  paused:true,readyState:4,currentTime:0,setAttribute(){},
-  addEventListener(name,fn){handlers[name]=fn},
-  play(){this.paused=false;handlers.play();return Promise.resolve()},
-  pause(){this.paused=true;handlers.pause()},
-  load(){this.paused=true;this.currentTime=0;this.onloadedmetadata();this.oncanplay()}
- }
- const movies={hidden:false,querySelector:s=>({video:player,select:quality,'.chapters':chapters,'#film-pause':button,a:link,strong:title,p:desc})[s]}
- const film={dataset:{}},toggle={setAttribute(){}}
- const reel={querySelector:s=>({'#movies':movies,'#film':film,'#switch-view':toggle})[s],querySelectorAll:()=>clips,closest:()=>({hidden:false})}
- const doc={hidden:false,querySelector:s=>s==='#reel'?reel:{addEventListener(){}},querySelectorAll:()=>[],addEventListener(){}}
- const win={rbPaused:false,addEventListener:(name,fn)=>triggers[name]=fn}
- let observe
- vm.runInNewContext(read('media.js'),{document:doc,window:win,matchMedia:()=>({matches:false}),navigator:{},IntersectionObserver:class{constructor(fn){observe=fn}observe(){}}})
- assert.ok(player.paused)
- observe([{isIntersecting:true}])
- assert.equal(player.src,'rov-claw/assets/dive-hd.mp4?v=54')
- assert.ok(!player.paused)
- chapters.children[2].onclick()
- quality.value='motion';quality.onchange()
- assert.equal(player.currentTime,10)
- assert.equal(player.src,'rov-claw/assets/dive-4k.mp4?v=54')
- quality.value='mobile';quality.onchange()
- button.onclick()
- observe([{isIntersecting:false}]);observe([{isIntersecting:true}])
- assert.ok(player.paused)
- button.onclick()
- assert.ok(!player.paused)
- clips[1].onclick()
- assert.equal(player.src,'flashlight/assets/mobile.mp4')
- assert.equal(chapters.hidden,true)
- win.rbPaused=true;triggers['rb-motion']()
- assert.ok(player.paused)
- clips[2].onclick()
- assert.ok(player.paused)
- assert.equal(player.src,'candybot/assets/mobile.mp4')
 })
 
-test('mousetrap CAD and prototype page are connected to project and model collections',async()=>{
- const parts=await context.window.readCAD('mouse')
- assert.deepEqual(parts.map(p=>p.name),['Enclosure','One-way flap','Removable lid'])
- for(const p of parts){assert.ok(p.v.length&&p.t.length);assert.ok(p.t.every(t=>t.every(i=>i>=0&&i<p.v.length)))}
- for(const path of ['assets/product.webp','assets/open.webp','assets/lid.webp','assets/flap.webp','models/assembly.step','models/case.stl','models/flap.stl','models/lid.stl'])
-  assert.ok(fs.statSync('mousetrap/'+path).size>0)
- const page=read('mousetrap/index.html')
- assert.match(page,/have not tested it with an actual mouse yet/)
- assert.match(page,/data-view="exploded"/)
- assert.match(html,/title:'Humane mousetrap'/)
- assert.match(html,/href="mousetrap\/#cad" data-model-card/)
- assert.match(read('kinetic.js'),/key:'mouse'/)
- assert.match(read('kinetic.js'),/n%items.length/)
- assert.match(read('print.js'),/'mousetrap\/','mouse'/)
- new vm.Script(read('mousetrap/viewer.js'))
+test('the share picture of every page exists', () => {
+  for (const page of pages) for (const [, file] of read(page).matchAll(/content="https:\/\/rachitbansal21\.github\.io\/RachitBuilds\/([^"]+\.jpg)"/g)) assert.ok(fs.existsSync(file), page + ' ' + file)
 })
 
-test('all ROV claw printed parts share the same material, and the mousetrap page shows the real prototype',async()=>{
- const parts=await context.window.readCAD('claw')
- assert.equal(new Set(parts.map(p=>p.c)).size,1)
- assert.equal(parts[0].c,'#202831')
- assert.match(read('rov-claw/viewer.js'),/const clawColor=\[32\/255,40\/255,49\/255\]/)
- assert.doesNotMatch(read('rov-claw/viewer.js'),/finalColors/)
- assert.notDeepEqual(fs.readFileSync('mousetrap/assets/product.webp'),fs.readFileSync('mousetrap/assets/prototype.webp'))
- assert.match(read('mousetrap/index.html'),/src="assets\/prototype.webp"/)
-})
-test('RGB controller is linked under Arduino and keeps actual circuit photography',()=>{
- assert.match(html,/title:'RGB Transformations'/)
- assert.match(html,/\['candybot\/','rgb-led\/','lumaflow\/','jingle-bell-piano\/','ultrasonic-scale\/'\]\.includes/)
- assert.match(html,/filter==='3D Modeling'&&\['rgb-led\/'/)
- const page=read('rgb-led/index.html')
- assert.match(page,/photo|prototype/)
- assert.doesNotMatch(page,/<video[^>]*\bcontrols\b/)
- for(const file of ['product.webp','wide.webp','board.webp','controls.webp','demo.mp4'])assert.ok(fs.statSync('rgb-led/assets/'+file).size>0)
- const context={module:{exports:{}}}
- vm.runInNewContext(read('rgb-led/controller.js'),context)
- const {ledColor}=context.module.exports
- assert.equal(ledColor(true,50,0).join(','),'110,0,128')
- assert.equal(ledColor(true,100,100).join(','),'220,255,255')
- assert.equal(ledColor(false,100,100).join(','),'0,0,0')
+test('the simulations live only on the Demonstration page', () => {
+  const demo = read('demonstration/index.html')
+  for (const id of ['candybot', 'rgb-led', 'lumaflow', 'jingle-bell-piano', 'ultrasonic-scale', 'rov-claw', 'mousetrap']) assert.ok(demo.includes(`id="${id}"`), id)
+  for (const page of pages) if (!page.startsWith('demonstration')) assert.doesNotMatch(read(page), /sketch\.js|demo\.js/, page)
 })
 
-test('every local link, image and script on every page points to a real file',()=>{
- const pages=['index.html',...fs.readdirSync('.').filter(d=>fs.existsSync(d+'/index.html')).map(d=>d+'/index.html')]
- assert.equal(pages.length,10)
- for(const page of pages){
-  const text=read(page),dir=page.includes('/')?page.split('/')[0]+'/':''
-  for(const [,ref] of text.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
-   if(/^(https?:|data:|#)/.test(ref))continue
-   const url=new URL(ref,'file:///site/'+dir),path=url.pathname.slice(6)||'.'
-   assert.ok(fs.existsSync(path),page+' → '+ref)
-   if(url.hash&&path==='.')assert.ok(html.includes('id="'+url.hash.slice(1)+'"'),page+' → '+ref)
-  }
-  assert.equal(text.split('rel="canonical"').length,2,page)
-  const image=text.match(/og:image" content="https:\/\/rachitbansal21\.github\.io\/RachitBuilds\/([^"]+)/)
-  assert.ok(fs.existsSync(image[1]),page)
- }
+const context = {window: {}, document: {currentScript: {src: 'https://example.org/cad.js'}, querySelectorAll: () => [], addEventListener() {}}, Response, DecompressionStream, URL, addEventListener() {}, matchMedia: () => ({matches: false, addEventListener() {}}),
+  fetch: async url => new Response(fs.readFileSync(new URL(url).pathname.slice(1)))}
+vm.runInNewContext(read('cad.js'), context)
+for (const key of Object.keys(context.window.CAD.MODELS)) test(key + ' loads as valid CAD', async () => {
+  const parts = await context.window.CAD.read(key)
+  assert.ok(parts.length)
+  for (const p of parts) assert.ok(p.v.length && p.t.length && p.t.every(f => f.every(i => i >= 0 && i < p.v.length)))
 })
-test('the code shown on each Arduino page matches the downloadable sketch',()=>{
- for(const [dir,file] of [['lumaflow','controller'],['jingle-bell-piano','piano'],['ultrasonic-scale','scale'],['rgb-led','rgb-controller']]){
-  const shown=read(dir+'/index.html').match(/<pre[^>]*><code>([\s\S]*?)<\/code>/)[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
-  assert.equal(shown.trim(),read(dir+'/'+file+'.ino').trim(),dir)
- }
+
+const board = file => new globalThis.Sketch.Board(read(file))
+
+test('CandyBot: one quarter turns the wheel one pocket', () => {
+  const b = board('candybot/CandyBot.ino'); let sound = 0
+  b.inputs[7] = () => sound
+  b.run(1e5); assert.match(b.lcd.join(''), /Insert quarter/)
+  sound = 1; b.run(2e4); sound = 0; b.run(3e5); assert.match(b.lcd.join(''), /Enjoy your candy/)
+  b.run(2e6); assert.equal(Math.abs(b.shaft), .125)
+})
+
+test('LumaFlow: bright runs the motor, dark sounds the alarm', () => {
+  const b = board('lumaflow/controller.ino'); let light = 700
+  b.inputs[14] = () => light
+  b.run(1e6); const bright = JSON.stringify(b.out); assert.match(bright, /175/)
+  light = 100; b.run(3e5); assert.doesNotMatch(JSON.stringify(b.out), /175/)
+})
+
+test('Piano: each key plays its own note, and the song plays by itself', () => {
+  const b = board('jingle-bell-piano/piano.ino'), down = {}, heard = new Set()
+  for (const pin of [12, 10, 8, 6, 4, 2]) b.inputs[pin] = () => !down[pin]
+  b.run(1e5); assert.ok(!b.tones?.hz)
+  for (const pin of [12, 10, 8, 6, 4]) { down[pin] = 1; b.run(1e5); heard.add(b.tones.hz); down[pin] = 0; b.run(1e5) }
+  assert.equal(heard.size, 5)
+  down[2] = 1; b.run(1e5); down[2] = 0
+  const song = []; for (let i = 0; i < 800; i++) { b.run(25e3); const hz = b.tones?.hz || 0; if (song.at(-1) !== hz) song.push(hz) }
+  assert.ok(song.filter(Boolean).length > 10)
+})
+
+test('Ultrasonic Scale: the note drops with distance, then stops', () => {
+  const b = board('ultrasonic-scale/scale.ino'); let cm = 3
+  b.inputs[3] = x => { const t = x.now - (x.edges[2] ?? -1e9); return t > 460 && t < 460 + cm * 58 }
+  const hz = []; for (cm of [3, 14, 26, 39, 70]) { b.run(3e5); hz.push(b.tones?.hz || 0) }
+  assert.equal(hz.at(-1), 0)
+  for (let i = 1; i < hz.length; i++) assert.ok(hz[i] < hz[i - 1], hz.join())
+})
+
+test('RGB Transformations: the switch turns the light off', () => {
+  const b = board('rgb-led/rgb-controller.ino'); let on = 1
+  b.inputs = {6: () => !on, 14: () => 700, 16: () => 300}
+  const lit = () => Object.values(b.out).some(v => v > 0)
+  b.run(2e5); assert.ok(lit()); on = 0; b.run(2e5); assert.ok(!lit())
 })
