@@ -335,3 +335,16 @@ html:not(.rb-still) .kin-letter.dot:hover i{opacity:.8;transform:translate(var(-
 }
 @media(min-width:661px) and (max-width:860px){.carousel .controls{gap:8px}.carousel .controls button{padding-inline:10px}.selected-part{min-width:9em}}
 @media(prefers-reduced-motion:reduce){.seam{display:none}.bay:is(:hover,:focus-visible) g{transform:none}}
+
+/* Glacier palette */
+:root{--ink:#07214d;--on:#07214d;--soft:#365777;--link:#073a77;--accent:#0b4d91;--accent-dark:#07295a;--accent-light:#e3f2fd;--line:#aacde4;--paper:#eef8fd;--lemon:#f4e950}
+body{--c:#9bcdec!important}
+.top,.band,.startup{color:var(--on)}
+.hero-title .dot{color:#f4e950;text-shadow:1px 1px 0 #07214d}
+.eyebrow:before,.ticker span:before{background:var(--lemon)}
+.top nav a:after{background:var(--lemon);height:3px}
+.btn,.band .btn,.contact-tabs [type=submit]{background:#082c61;border-color:#082c61;color:#fff}
+.btn:hover,.band .btn:hover,.contact-tabs [type=submit]:hover{background:#164d83;color:white}
+[data-nozzle] .print-options button[aria-pressed=true]:before{background:#eadb24}
+.float-contact{background:#082c61}
+:focus-visible{outline-color:#075095}
