@@ -17,16 +17,19 @@
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
-<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="../motion.js?v=70"></script>
+<script defer src="../motion.js?v=73"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
+<div class="band"><nav class="wrap crumbs" aria-label="Breadcrumb"><a href="../">Home</a><a href="../projects/">Projects</a><span aria-current="page">RGB Transformations</span></nav></div>
 <section class="band wide"><div class="wrap opener"><div><h1 class="long">RGB Transformations</h1><p>I independently designed and programmed an RGB LED circuit that lets me experiment with color and brightness using two potentiometers and an on/off switch.</p><div class="row"><a class="btn" href="../demonstration/#rgb-led">Turn the knobs</a></div></div>
 <figure><video id="clip" controls muted playsinline loop preload="metadata" poster="assets/product.webp" src="assets/demo.mp4" width="910" height="512"></video><figcaption>The real circuit. The video has no sound.</figcaption></figure></div></section>
 <section><div class="wrap side"><div><table><tbody><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Controls</th><td>2 potentiometers and a slide switch</td></tr><tr><th scope="row">Output</th><td>RGB LED</td></tr><tr><th scope="row">Also</th><td>Breadboard, resistors, jumper wires</td></tr></tbody></table></div><div class="text"><h3>The assignment</h3><p>The assignment challenged me to explore color mixing with a potentiometer and add another control to change the light output.</p><h3>Arduino control</h3><p>A microcontroller can read analog input from the potentiometers and vary RGB LED intensity using pulse-width modulation (PWM).</p><h3>Independent adjustment</h3><p>The left knob adjusts purple brightness. The right knob gradually adds green to the mix. The slide switch turns the LED on and off.</p><h3>Parts</h3><p>The circuit combines an ELEGOO Uno R3, a breadboard, jumper wires, resistors, an RGB LED, two potentiometers and a slide switch.</p></div></div></section>
@@ -78,8 +81,9 @@ void loop() {
     }
     analogWrite(3, g);
   }</code></pre><p style="margin-top:14px"><a href="rgb-controller.ino" download>Download rgb-controller.ino</a></p></div></section>
+<nav class="wrap next-build" aria-label="More projects"><a href="../projects/">All projects</a><a href="../lumaflow/">Next build · Light Sensor Fan →</a></nav>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

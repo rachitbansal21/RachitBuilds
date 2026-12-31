@@ -17,14 +17,16 @@
 <link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=70">
 <link rel="stylesheet" href="exhibit/exhibit.css?v=70">
-<script defer src="exhibit/setup.js?v=66"></script>
-<script defer src="cad.js?v=71"></script>
-<script defer src="exhibit/print.js?v=66"></script>
-<script defer src="exhibit/intro.js?v=72"></script>
-<script defer src="exhibit/trip.js?v=66"></script>
+<script defer src="exhibit/setup.js?v=73"></script>
+<script defer src="cad.js?v=73"></script>
+<script defer src="exhibit/print.js?v=73"></script>
+<script defer src="exhibit/intro.js?v=73"></script>
+<script defer src="exhibit/trip.js?v=73"></script>
 <script defer src="vendor/gsap.min.js?v=66"></script>
 <script defer src="vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="motion.js?v=70"></script>
+<script defer src="motion.js?v=73"></script>
+<link rel="stylesheet" href="studio/studio.css?v=73">
+<script defer src="studio/studio.js?v=73"></script>
 </head>
 <body class="blue">
 <a class="skip" href="#main">Skip to content</a>
@@ -55,27 +57,31 @@
 <circle cy="-1" r="6" fill="#fc7336"/><circle cy="-1" r="14" fill="#ff9429" opacity=".17"/>
 </g></svg>
 <button type="button">Skip intro</button></div>
-<section class="band wide" id="top"><div class="wrap launch"><div><div class="hero-title"><h1 aria-label="RachitBuilds"><span aria-hidden="true" class="kin-letter">R</span><span aria-hidden="true" class="kin-letter">a</span><span aria-hidden="true" class="kin-letter">c</span><span aria-hidden="true" class="kin-letter">h</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">t</span><span aria-hidden="true" class="kin-letter">B</span><span aria-hidden="true" class="kin-letter">u</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">l</span><span aria-hidden="true" class="kin-letter">d</span><span aria-hidden="true" class="kin-letter">s</span><span aria-hidden="true" class="kin-letter dot">.</span></h1></div>
-<h2>Hi, I’m Rachit.</h2><p>I’m a freshman at Tesla STEM High School. I build robots, Arduino machines and 3D prints.</p>
+<section class="band wide" id="top"><div class="wrap launch"><div><div class="eyebrow">Rachit Bansal / Engineering portfolio</div><div class="hero-title"><h1 aria-label="RachitBuilds"><span aria-hidden="true" class="kin-letter">R</span><span aria-hidden="true" class="kin-letter">a</span><span aria-hidden="true" class="kin-letter">c</span><span aria-hidden="true" class="kin-letter">h</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">t</span><span aria-hidden="true" class="kin-letter">B</span><span aria-hidden="true" class="kin-letter">u</span><span aria-hidden="true" class="kin-letter">i</span><span aria-hidden="true" class="kin-letter">l</span><span aria-hidden="true" class="kin-letter">d</span><span aria-hidden="true" class="kin-letter">s</span><span aria-hidden="true" class="kin-letter dot">.</span></h1></div>
+<h2>Hi, I’m Rachit.</h2><p>I’m a freshman at Tesla STEM High School. I design mechanisms in CAD, print them and see what happens when I add an Arduino.</p>
 <div class="row"><a class="btn" href="projects/">View projects</a><a href="models/">Explore 3D models</a><button type="button" id="intro-replay">Replay intro</button></div></div>
-<div class="launch-visual"><div data-print="0" data-only="0,1,2,3,4,5" data-nozzle></div><noscript><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot"></noscript></div></div></section>
-<section class="journey"><div class="wrap trip"><div class="stops"><div class="route-line" aria-hidden="true"><i></i></div>
-<article class="waypoint" data-model="claw" data-name="ROV claw"><figure><a href="rov-claw/" tabindex="-1" aria-hidden="true"><img src="rov-claw/assets/claw.jpg" width="900" height="676" alt="" loading="lazy"></a></figure><h2><a href="rov-claw/">ROV claw</a></h2><p>Our robot had to lift a bucket, pick up coral and even give a handshake. I spent three months getting one claw to do all three.</p><p class="row"><a href="rov-claw/">How the claw works</a><a href="demonstration/#films">Watch the simulated dive</a></p></article>
-<article class="waypoint" data-model="dispenser" data-name="CandyBot dispenser"><figure><a href="candybot/" tabindex="-1" aria-hidden="true"><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="" loading="lazy"></a></figure><h2><a href="candybot/">CandyBot</a></h2><p>Three sensors later, the answer was sound. A quarter hits the bottom, the Arduino hears it, and the wheel turns one pocket.</p><p class="row"><a href="demonstration/#candybot">Run CandyBot</a></p></article>
+<div class="launch-visual"><div data-print="4" data-only="4,0,5,1,2,3" data-nozzle></div><noscript><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="CandyBot"></noscript></div></div></section>
+<div class="ticker" aria-label="My tools"><div><span>Onshape</span><span>Fusion 360</span><span>Tinkercad</span><span>Bambu Lab P1S Combo</span><span>Arduino</span><span>Python</span><span>C++</span><span>Laser cutting</span><span>Soldering</span></div></div><section class="journey" id="selected"><div class="wrap chapter"><div class="eyebrow">01 – 04 / Selected projects</div><h2>From CAD to the real thing</h2></div><div class="wrap trip"><div class="stops"><div class="route-line" aria-hidden="true"><i></i></div>
+<article class="waypoint" data-model="claw" data-name="ROV claw"><figure><a href="rov-claw/" tabindex="-1" aria-hidden="true"><img src="rov-claw/assets/claw.jpg" width="900" height="676" alt="" loading="lazy"></a></figure><h2><a href="rov-claw/">ROV claw</a></h2><p>My first 3D print had to lift a bucket, pick up coral, retrieve a floating object and shake someone’s hand. It took three months of testing.</p><p class="row"><a href="rov-claw/">How the claw works</a><a href="demonstration/#films">Watch the dive</a></p></article>
+<article class="waypoint" data-model="dispenser" data-name="CandyBot dispenser"><figure><a href="candybot/" tabindex="-1" aria-hidden="true"><img src="candybot/assets/IMG_2439.jpg" width="1200" height="900" alt="" loading="lazy"></a></figure><h2><a href="candybot/">CandyBot</a></h2><p>The trick was listening for the coin. A quarter hits the bottom, the Arduino hears it, and the wheel turns one pocket.</p><p class="row"><a href="demonstration/#candybot">Run CandyBot</a></p></article>
 <article class="waypoint" data-model="flashlight" data-name="WALL-E flashlight"><figure><a href="flashlight/" tabindex="-1" aria-hidden="true"><img src="flashlight/assets/flashlight-actual.webp" width="736" height="669" alt="" loading="lazy"></a></figure><h2><a href="flashlight/">WALL-E flashlight</a></h2><p>I designed the shell around the electronics, then programmed the buttons and dial to control the LEDs.</p><p class="row"><a href="flashlight/">Open the flashlight</a></p></article>
 <article class="waypoint" data-model="mom" data-name="Mom frame"><figure><a href="frames/" tabindex="-1" aria-hidden="true"><img src="frames/assets/printed.jpg" width="1400" height="1050" alt="" loading="lazy"></a></figure><h2><a href="frames/">Frames for Mom and Dad</a></h2><p>Two printed frames, each with a Christmas message hidden on the back.</p><p class="row"><a href="frames/">See both frames</a></p></article>
 
 </div><div class="trip-cad" role="group" aria-label="3D model of the project beside it"><canvas tabindex="0" role="img" aria-label="CAD model that turns as you scroll"></canvas><p></p></div></div></section>
-<section><div class="wrap"><ul class="rooms">
-<li id="projects"><h2><a href="projects/">Projects</a></h2><p>All nine: five I designed and printed, and four Arduino circuits.</p></li>
-<li><h2><a href="demonstration/">Demonstration</a></h2><p>Run CandyBot and the circuits with my real Arduino code, and watch the simulations.</p></li>
+<section class="wash"><div class="wrap two shop"><div><div class="eyebrow">Currently building</div><h2>One hexagon per car</h2><p class="lead">I’m working on a Hot Wheels organizer, a baseball stand and a stand for my bathroom counter. Here’s the idea for the organizer.</p><div class="row"><a class="btn" href="workshop/">Visit my workshop</a><a href="workshop/#ideas">Future projects</a></div></div><figure class="hexes">
+ <svg viewBox="-285 -195 570 390" role="img" aria-label="Concept sketch of hollow hexagonal compartments for toy cars"></svg>
+ <figcaption><label>Separate the cells <input type="range" min="0" max="100" value="18" aria-label="Separate the hexagonal cells"></label></figcaption>
+</figure></div></section>
+<section><div class="wrap"><h2>Explore RachitBuilds</h2><ul class="rooms">
+<li id="projects"><h2><a href="projects/">Projects</a></h2><p>Five printed projects and four Arduino circuits.</p></li>
+<li><h2><a href="demonstration/">Demonstration</a></h2><p>Drop a quarter into CandyBot or play a scale by moving your hand.</p></li>
 <li id="models"><h2><a href="models/">3D models</a></h2><p>Eight CAD models. Turn them, pull them apart or toss them across the workbench.</p></li>
 <li id="experience"><h2><a href="experience/">Experience</a></h2><p>School, robotics, clubs, volunteering, athletics and music.</p></li>
 <li id="about"><h2><a href="about/">About me</a></h2><p>My interests, skills, and the tools I use to design and build.</p></li>
-<li id="contact"><h2><a href="feedback/">Feedback</a></h2><p>Tell me how a print worked for you, suggest a feature or flag a problem with a build.</p></li>
+<li id="contact"><h2><a href="feedback/">Feedback</a></h2><p>Request a free custom design or tell me how a print turned out.</p></li>
 </ul></div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="workshop/">Workshop</a><a href="resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

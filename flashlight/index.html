@@ -17,24 +17,27 @@
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
-<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
 <script defer src="../exhibit/autoplay.js?v=69"></script>
-<script defer src="../cad.js?v=71"></script>
+<script defer src="../cad.js?v=73"></script>
 <script defer src="../project.js?v=66"></script>
 <script defer src="controls.js?v=68"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="../motion.js?v=70"></script>
+<script defer src="../motion.js?v=73"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="red">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
+<div class="band"><nav class="wrap crumbs" aria-label="Breadcrumb"><a href="../">Home</a><a href="../projects/">Projects</a><span aria-current="page">WALL-E flashlight</span></nav></div>
 <section class="band wide"><div class="wrap opener"><div><h1>WALL-E flashlight</h1><p>A compact, rechargeable emergency flashlight with programmable RGB lighting and a wall-mounted charging holder. I designed the entire CAD assembly and programmed the electronics as part of a three-month engineering project.</p><div class="row"><a class="btn" href="#model">Open the CAD</a></div></div>
 <figure style="background:#fff;padding:22px"><img src="assets/flashlight-actual.webp" width="736" height="669" style="margin:auto" alt="The red printed flashlight with white buttons and knob, resting on its black and clear charging holder" fetchpriority="high"></figure></div></section>
 <section class="film-row"><div class="wrap"><h2>WALL-E flashlight demonstration</h2><figure><video class="project-film" autoplay muted playsinline loop disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/poster.webp" src="assets/controls-4k.mp4" data-film-fallback="assets/controls-hd.mp4" width="3840" height="2160" aria-label="CAD-based demonstration of the flashlight controls"></video><figcaption>Master switch · Power button · Color and hue · Brightness</figcaption></figure></div></section>
-<section><div class="wrap"><h2>Who did what</h2><div class="two"><div class="text"><h3>My role</h3><p>Our team examined the existing product. I created the complete flashlight and charging holder CAD in Onshape, and programmed the Raspberry Pi Pico to control the lighting.</p><ul><li>Technical drawings and mechanical layout</li><li>CAD design of the housing and enclosure</li><li>Microcontroller programming</li></ul></div><div class="text"><h3>Team fabrication</h3><p>My teammate 3D printed the parts using a Bambu Lab H2C, wired the electronics and assembled the prototype. Together we produced a fully functional flashlight.</p><ul><li>3D printing and physical assembly</li><li>Electrical wiring and integration</li><li>Final prototype demonstration</li></ul></div></div>
+<section><div class="wrap"><div class="credits"><h2>Who did what</h2><span class="avatars" aria-label="Project roles"><span title="Rachit · CAD and programming">RB</span><span title="Teammate · printing, assembly and wiring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></span></div><div class="two"><div class="text"><h3>My role</h3><p>Our team examined the existing product. I created the complete flashlight and charging holder CAD in Onshape, and programmed the Raspberry Pi Pico to control the lighting.</p><ul><li>Technical drawings and mechanical layout</li><li>CAD design of the housing and enclosure</li><li>Microcontroller programming</li></ul></div><div class="text"><h3>Team fabrication</h3><p>My teammate 3D printed the parts using a Bambu Lab H2C, wired the electronics and assembled the prototype. Together we produced a fully functional flashlight.</p><ul><li>3D printing and physical assembly</li><li>Electrical wiring and integration</li><li>Final prototype demonstration</li></ul></div></div>
 <p style="margin-top:28px">Part of Engineer Your World, a project-based engineering curriculum developed at The University of Texas at Austin. <a href="https://engineeryourworld.utexas.edu/courses/eyw-1/">Course overview</a></p></div></section>
 <section id="model"><div class="wrap"><h2>The CAD</h2><div class="cad " data-cad="flashlight:Flashlight|flashlight-inside:Electronics inside|flashlight-dock:Charging holder|flashlight-complete:Everything together">
 <div class="pick" role="group" aria-label="Choose a model"><button type="button" data-key="flashlight" aria-pressed="true">Flashlight</button><button type="button" data-key="flashlight-inside" aria-pressed="false">Electronics inside</button><button type="button" data-key="flashlight-dock" aria-pressed="false">Charging holder</button><button type="button" data-key="flashlight-complete" aria-pressed="false">Everything together</button></div>
@@ -44,8 +47,9 @@
 <section><div class="wrap side"><div class="text"><h2>The controls</h2><p>Programmable lighting for different situations, all controlled without a screen.</p></div><div><table><tbody><tr><th scope="row">Power button (⏻)</th><td>Turns the LEDs on and off.</td></tr><tr><th scope="row">Color / hue button</th><td>Changes the light color and hue.</td></tr><tr><th scope="row">Rotary knob</th><td>Controls brightness and fine RGB values.</td></tr><tr><th scope="row">Master switch</th><td>Controls the device’s main power supply.</td></tr></tbody></table></div></div></section>
 <section><div class="wrap two"><div class="text"><h2>What’s inside</h2><h3>Handheld flashlight</h3><p>Custom compact housing with two push buttons, a rotary knob, LEDs and master switch.</p><h3>Internal electronics</h3><p>A tightly packaged layout around the Raspberry Pi Pico and input components.</p><h3>Charging enclosure</h3><p>A wall-mounted holder with a transparent cover that pivots around a rod, stores the flashlight and charges it. Opening the enclosure also activates an alarm feature.</p></div><div class="text"><h2>The result</h2><h3>The biggest challenge</h3><p>Fitting the electronics into such a small enclosure while preserving access to the controls and keeping the housing compact.</p><h3>Working prototype</h3><p>The completed device operated electronically, with a power button, color and hue control, brightness adjustment, and a master power switch, and a wall-mounted charging holder. The design demonstrates how mechanical packaging and embedded programming can work together.</p></div></div></section>
 
+<nav class="wrap next-build" aria-label="More projects"><a href="../projects/">All projects</a><a href="../mousetrap/">Next build · Humane mousetrap →</a></nav>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

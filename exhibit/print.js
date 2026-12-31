@@ -34,11 +34,19 @@ function renderer(canvas){
  N=orbit(norm); C=rgb;h=pos.z;
  }`);
  add(gl.FRAGMENT_SHADER,`precision highp float;
- varying vec3 N,C;varying float h;uniform float level,pass;
+ varying vec3 N,C;varying float h;uniform float level,pass,dotSize;
  void main(){
  if(pass>1.5&&pass<2.5){gl_FragColor=vec4(.20,.25,.30,.18);return;}
  if(pass>.5&&pass<1.5){if(h<=level)discard;gl_FragColor=vec4(.16,.21,.25,.44);return;}
- if(pass<.5&&h>level)discard;
+ // Dotted silhouette of the unprinted mesh, disappearing at each layer.
+ if(pass<.5&&h>level){
+   if(dotSize<1.)discard;
+   vec2 coord=fract(gl_FragCoord.xy/dotSize)-.5;
+   float d=length(coord);
+   if(d>.41)discard;
+   gl_FragColor=vec4(.08,.39,.81,.48*(1.-smoothstep(.06,.22,d))+.12*(1.-smoothstep(.1,.41,d)));
+   return;
+ }
  vec3 n=normalize(N);if(n.z<0.)n=-n;
  float light=.52+.52*max(0.,dot(n,normalize(vec3(-.46,.7,.78))))+.12*max(0.,dot(n,normalize(vec3(.9,.2,-.1))));
  float shine=pow(max(0.,dot(n,normalize(vec3(-.25,.38,1.)))),20.);
@@ -48,7 +56,7 @@ function renderer(canvas){
  gl_FragColor=vec4(col,1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- const u=Object.fromEntries(['level','turn','tilt','fit','pass','headOffset','verticalOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const u=Object.fromEntries(['level','dotSize','turn','tilt','fit','pass','headOffset','verticalOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  ['pos','norm','rgb'].forEach((k,i)=>{const a=gl.getAttribLocation(program,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
  let count,edges,grid,height,scale,headStart,headCount,sections=[],headPos=null;
@@ -117,6 +125,7 @@ function renderer(canvas){
   const stack=height*level,head=.68*(1-settle);
   const s=nozzleMode?Math.min(h*.49,h*.84/(Math.max(1,stack+head)+.54),w*.36):Math.min(h*.385,w*.35);
   const centered=(height-stack)*Math.cos(pitch)-head;
+  gl.uniform1f(u.dotSize,nozzleMode?d*6.5:0);
   gl.uniform3f(u.headOffset,0,0,0);
   gl.uniform1f(u.verticalOffset,nozzleMode?centered*s/h+.06:.025);
   gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
@@ -180,7 +189,7 @@ function mount(root){
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
   idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=root.hasAttribute('data-nozzle')?[-.58,-.3,-.58,-.3,.58,-.95][i]:-.58;pitch=i===4?.8:.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
-  const [label,url,key,src]=entries[i];name.textContent=label;name.href=root.dataset.only?(key==='mom'||key==='dad'?'#cad':'#lab'):new URL(url,base);
+  const [label,url,key,src]=entries[i];name.textContent=label;name.href=new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');
   value.textContent='Loading CAD…';

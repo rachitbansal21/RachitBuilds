@@ -18,12 +18,14 @@
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
 <link rel="stylesheet" href="demo.css?v=67">
-<script defer src="../exhibit/setup.js?v=66"></script>
-<script defer src="../cad.js?v=71"></script>
-<script defer src="../exhibit/scenes.js?v=70"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
+<script defer src="../cad.js?v=73"></script>
+<script defer src="../exhibit/scenes.js?v=73"></script>
 <script defer src="../exhibit/films.js?v=69"></script>
 <script defer src="../sketch.js?v=66"></script>
 <script defer src="demo.js?v=70"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
@@ -38,16 +40,16 @@
 <div class="listing"><p><strong>CandyBot.ino</strong><span>The highlighted lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../candybot/">How I built CandyBot</a></p></div></div></div></section>
 <section class="demo" id="rgb-led" data-sketch="../rgb-led/rgb-controller.ino"><div class="wrap"><div class="demo-head"><h2>RGB Transformations</h2><p>Turn the knobs and flip the switch. You can click the switch in the picture too.</p></div>
 <div class="bench"><div><div class="stage"></div><div class="knobs"><label>Left knob, purple<input type="range" data-in="14" min="0" max="1023" value="700"></label><label>Right knob, green<input type="range" data-in="16" min="0" max="1023" value="0"></label><button type="button" data-switch="6" aria-pressed="true">Switch is on</button></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
-<div class="listing"><p><strong>rgb-controller.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../rgb-led/">How I built it</a></p></div></div></div></section>
+<div class="listing"><p><strong>rgb-controller.ino</strong><span>The highlighted lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../rgb-led/">How I built it</a></p></div></div></div></section>
 <section class="demo" id="lumaflow" data-sketch="../lumaflow/controller.ino"><div class="wrap"><div class="demo-head"><h2>Light Sensor Fan</h2><p>Change how much light reaches the sensor. Below a reading of 300 the code decides a hand is covering it.</p></div>
 <div class="bench"><div><div class="stage"></div><div class="knobs"><label>Light on the sensor<input type="range" data-in="14" min="0" max="1023" value="700"></label><button type="button" data-cover aria-pressed="false">Cover it with your hand</button><label class="sound"><input type="checkbox" data-sound>Sound</label></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
-<div class="listing"><p><strong>controller.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p class="serial"><strong>Serial monitor</strong><output></output></p><p><a href="../lumaflow/">How I built it</a></p></div></div></div></section>
+<div class="listing"><p><strong>controller.ino</strong><span>The highlighted lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p class="serial"><strong>Serial monitor</strong><output></output></p><p><a href="../lumaflow/">How I built it</a></p></div></div></div></section>
 <section class="demo" id="jingle-bell-piano" data-sketch="../jingle-bell-piano/piano.ino"><div class="wrap"><div class="demo-head"><h2>Jingle Bell Piano</h2><p>Hold a button, or use the 1 to 5 keys. Try two at once: the code checks them in order, so the first one wins. The switch plays Jingle Bells.</p></div>
 <div class="bench"><div><div class="stage"></div><div class="keys" role="group" aria-label="Piano buttons"><button type="button" data-pin="12">E</button><button type="button" data-pin="10">G</button><button type="button" data-pin="8">C</button><button type="button" data-pin="6">D</button><button type="button" data-pin="4">F</button></div><div class="row"><button type="button" data-switch="2" aria-pressed="false">Jingle Bells is off</button><label class="sound"><input type="checkbox" data-sound checked>Sound</label></div><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
-<div class="listing"><p><strong>piano.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../jingle-bell-piano/">How I built it</a></p></div></div></div></section>
+<div class="listing"><p><strong>piano.ino</strong><span>The highlighted lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../jingle-bell-piano/">How I built it</a></p></div></div></div></section>
 <section class="demo" id="ultrasonic-scale" data-sketch="../ultrasonic-scale/scale.ino"><div class="wrap"><div class="demo-head"><h2>Ultrasonic Scale</h2><p>Move your hand closer to the sensor. The code counts how long the echo lasts and picks a note.</p></div>
 <div class="bench"><div><div class="stage"></div><div class="knobs"><label>Hand distance, about <output data-cm></output><input type="range" data-hand min="3" max="60" value="30"></label><label class="sound"><input type="checkbox" data-sound>Sound</label></div><p class="now"><strong data-note></strong></p><p class="note">The distance is worked out from the timing of the code and the speed of sound. I didn’t measure it on the real sensor.</p><table class="pins"><thead><tr><th scope="col">Pin</th><th scope="col">Part</th><th scope="col">Right now</th></tr></thead><tbody></tbody></table></div>
-<div class="listing"><p><strong>scale.ino</strong><span>The yellow lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../ultrasonic-scale/">How I built it</a></p></div></div></div></section>
+<div class="listing"><p><strong>scale.ino</strong><span>The highlighted lines are running now.</span></p><div class="lines" tabindex="0" role="region" aria-label="Arduino code"></div><p><a href="../ultrasonic-scale/">How I built it</a></p></div></div></div></section>
 <section class="demo" id="rov-claw"><div class="wrap"><div class="demo-head"><h2>ROV claw</h2><p>Pushing the syringe closes the jaws. Pulling it opens them.</p></div>
 <div class="cad " data-cad="claw:Final claw" id="claw-cad">
 <canvas tabindex="0" role="img" aria-label="3D model"></canvas>
@@ -73,6 +75,6 @@
 </div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

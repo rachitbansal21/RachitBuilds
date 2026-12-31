@@ -2,15 +2,19 @@
 (() => {
 let saved
 try { saved = localStorage.getItem('rb-motion') } catch {}
-window.rbPaused = saved ? saved === 'pause' : matchMedia('(prefers-reduced-motion: reduce)').matches
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+window.rbPaused = saved === 'pause' || systemMotion.matches
 const root = document.documentElement, button = document.createElement('button')
-const show = () => { root.classList.toggle('rb-still', window.rbPaused); button.textContent = window.rbPaused ? 'Resume animations' : 'Pause animations' }
-button.type = 'button'; button.dataset.motion = ''
+const show = () => { root.classList.toggle('rb-still', window.rbPaused); button.setAttribute('aria-checked',String(!window.rbPaused)); button.textContent='Animations' }
+button.type = 'button'; button.setAttribute('role','switch'); button.dataset.motion = ''
 button.onclick = () => {
   window.rbPaused = !window.rbPaused
   try { localStorage.setItem('rb-motion', window.rbPaused ? 'pause' : 'play') } catch {}
   show(); dispatchEvent(new Event('rb-motion'))
 }
+systemMotion.addEventListener('change', e => {
+  if(e.matches){ window.rbPaused=true; show(); dispatchEvent(new Event('rb-motion')) }
+})
 show(); document.querySelector('.end nav')?.append(button)
 
 const names = {flash: 'flashlight', mouse: 'mousetrap'}

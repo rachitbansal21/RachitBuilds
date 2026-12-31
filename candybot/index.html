@@ -17,21 +17,24 @@
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
-<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
 <script defer src="../exhibit/autoplay.js?v=69"></script>
-<script defer src="../cad.js?v=71"></script>
+<script defer src="../cad.js?v=73"></script>
 <script defer src="../project.js?v=66"></script>
-<script defer src="../exhibit/photos.js?v=69"></script>
-<script defer src="../exhibit/print.js?v=66"></script>
+<script defer src="../exhibit/photos.js?v=73"></script>
+<script defer src="../exhibit/print.js?v=73"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="../motion.js?v=70"></script>
+<script defer src="../motion.js?v=73"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="blue">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
+<div class="band"><nav class="wrap crumbs" aria-label="Breadcrumb"><a href="../">Home</a><a href="../projects/">Projects</a><span aria-current="page">CandyBot</span></nav></div>
 <section class="band wide"><div class="wrap opener"><div><h1>CandyBot</h1><p>A sound-activated candy vending machine that I designed in Onshape, 3D printed, and wired to an Arduino.</p><div class="row"><a class="btn" href="../demonstration/#candybot">Run CandyBot</a><a href="#files">Get the CAD and code</a></div></div>
 <figure><video controls playsinline muted preload="metadata" poster="assets/IMG_2439.jpg" src="assets/demo.mp4" width="720" height="406"></video><figcaption>The real machine working. The video has no sound.</figcaption></figure></div></section>
 <section class="film-row"><div class="wrap"><h2>CandyBot demonstration</h2><figure><video class="project-film" autoplay muted playsinline loop disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/poster.webp" src="assets/motion.mp4" data-film-fallback="assets/mobile.mp4" width="3840" height="2160" aria-label="CAD-based demonstration of CandyBot"></video><figcaption>Coin insertion · LCD response · Candy dispensing</figcaption></figure></div></section>
@@ -84,8 +87,9 @@ void loop() {
   }
 }</code></pre><p class="note" style="margin-top:10px">Original code reproduced as supplied, including lcd.begin(0, 0). For a 16×2 display the usual initialization is lcd.begin(16, 2).</p></details>
 </div></section>
+<nav class="wrap next-build" aria-label="More projects"><a href="../projects/">All projects</a><a href="../rov-claw/">Next build · ROV claw →</a></nav>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

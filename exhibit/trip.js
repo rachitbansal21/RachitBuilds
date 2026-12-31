@@ -19,7 +19,7 @@ function load(key) {
 }
 function draw(t) {
   frame = 0
-  if (!visible) return
+  if (!visible || document.hidden) return
   const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t
   // Which project is beside the model now, and how far through it is (-1 above, 0 centred, 1 below).
   let best = 0, p = 9
@@ -38,13 +38,15 @@ function draw(t) {
     const apart = Math.max(0, Math.abs(near) - .3) / .7, ease = apart * apart
     for (const q of parts) q.at = pose('z', 0, [0, 0, 0], q.out.map(x => x * ease))
     set = viewer.yaw = MODELS[key].yaw + near * 2.2 + spin
-    viewer.zoom = 1 - .62 * ease
+    viewer.dust = still ? 0 : Math.max(0, Math.min(1,(Math.abs(near)-.61)/.27))
+    viewer.zoom = 1 - .55 * ease
     viewer.draw()
   }
-  if (!still || !parts) wake()
+  if (!still && parts) wake()
 }
 function wake() { if (!frame && visible) frame = requestAnimationFrame(draw) }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake() }).observe(box)
+document.addEventListener('visibilitychange',wake)
 for (const type of ['scroll', 'resize', 'rb-motion']) addEventListener(type, wake, {passive: true})
 for (const type of ['pointermove', 'keydown']) canvas.addEventListener(type, wake)
 })()

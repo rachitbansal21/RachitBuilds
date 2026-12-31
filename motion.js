@@ -2,7 +2,9 @@
 // and none of it runs when the visitor asks for reduced motion.
 (() => {
 const {gsap, ScrollTrigger} = window
-if (!gsap || !ScrollTrigger || window.rbPaused) { addEventListener('rb-motion', () => location.reload(), {once: true}); return }
+if (!gsap || !ScrollTrigger) return
+function start() {
+if(window.rbPaused) return
 gsap.registerPlugin(ScrollTrigger)
 const media = gsap.matchMedia()
 media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -54,8 +56,12 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
   return () => { for (const f of off) f() }
 })
 // Paper gets the finished page.
-addEventListener('beforeprint', () => media.revert())
-addEventListener('rb-motion', () => { if (window.rbPaused) media.revert(); else location.reload() })
+return () => media.revert()
+}
+let stop = start()
+addEventListener('rb-motion', () => { stop?.(); stop = start() })
+addEventListener('beforeprint', () => stop?.())
+addEventListener('afterprint', () => { stop = start() })
 // Measure again when something changes the page height.
 let height = 0, later
 new ResizeObserver(() => { const h = document.body.offsetHeight; if (h !== height) { height = h; clearTimeout(later); later = setTimeout(() => ScrollTrigger.refresh(), 150) } }).observe(document.body)

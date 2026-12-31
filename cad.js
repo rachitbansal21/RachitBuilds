@@ -107,11 +107,17 @@ function build(part) {
   return {pos, norm, lines, box}
 }
 
-const VS = `attribute vec3 position,normal;uniform mat3 spin;uniform vec3 move,middle;uniform vec2 orbit,tilt,fit;uniform float depth,lift;varying vec3 n;varying vec2 uv;
+const VS = `attribute vec3 position,normal;uniform mat3 spin;uniform vec3 move,middle;uniform vec2 orbit,tilt,fit;uniform float depth,lift,dust;varying vec3 n;varying vec2 uv;
 vec3 view(vec3 p){float x=p.x*orbit.x-p.y*orbit.y,y=p.x*orbit.y+p.y*orbit.x;return vec3(x,y*tilt.y+p.z*tilt.x,y*tilt.x-p.z*tilt.y);}
-void main(){uv=vec2((position.x+70.79)/139.7,(22.03-position.z)/88.9);vec3 p=view(position*spin+move)-middle;n=view(normal*spin);gl_Position=vec4(p.xy*fit,p.z/depth-lift,1.);}`
+void main(){uv=vec2((position.x+70.79)/139.7,(22.03-position.z)/88.9);vec3 p=view(position*spin+move)-middle;n=view(normal*spin);
+ if(dust>0.){
+   float seed=dot(position,vec3(.23,1.53,.67));
+   p.xy+=vec2(sin(seed*51.3),cos(seed*67.1))*depth*.21*dust;
+   gl_PointSize=3.3;
+ }
+ gl_Position=vec4(p.xy*fit,p.z/depth-lift,1.);}`
 const FS = `precision mediump float;uniform vec3 color;uniform float alpha,mode;uniform sampler2D photo;varying vec3 n;varying vec2 uv;
-void main(){if(mode>1.5){gl_FragColor=texture2D(photo,uv);return;}if(mode>.5){gl_FragColor=vec4(color,alpha);return;}
+void main(){if(mode>2.5){gl_FragColor=vec4(.10,.36,.74,alpha);return;}if(mode>1.5){gl_FragColor=texture2D(photo,uv);return;}if(mode>.5){gl_FragColor=vec4(color,alpha);return;}
 vec3 N=normalize(n);if(N.z>0.)N=-N;float light=.64+.17*N.y+.4*max(0.,dot(N,normalize(vec3(-.45,.6,-.7))));gl_FragColor=vec4(color*light+.03,alpha);}`
 
 class Viewer {
@@ -126,7 +132,7 @@ class Viewer {
       gl.attachShader(program, s)
     }
     gl.linkProgram(program); gl.useProgram(program)
-    this.u = {}; for (const k of ['spin','move','middle','orbit','tilt','fit','depth','lift','color','alpha','mode']) this.u[k] = gl.getUniformLocation(program, k)
+    this.u = {}; for (const k of ['spin','move','middle','orbit','tilt','fit','depth','lift','dust','color','alpha','mode']) this.u[k] = gl.getUniformLocation(program, k)
     this.a = {position: gl.getAttribLocation(program, 'position'), normal: gl.getAttribLocation(program, 'normal')}
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
     this.listen()
@@ -186,7 +192,22 @@ class Viewer {
     const bind = (loc, b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0) }
     bind(this.a.position, p.pos); bind(this.a.normal, p.norm)
     gl.uniform3fv(u.color, p.color); gl.uniform1f(u.alpha, p.alpha); gl.uniform1f(u.mode, p.photo ? 2 : 0); gl.uniform1f(u.lift, 0)
-    gl.drawArrays(gl.TRIANGLES, 0, p.n)
+    // Only the pinned timeline uses point rendering, at a change of project.
+    const dust=this.dust||0
+    if(dust<.96) {
+      gl.uniform1f(u.dust,0)
+      if(dust>0) { gl.enable(gl.BLEND); gl.uniform1f(u.alpha,p.alpha*(1-dust)) }
+      gl.drawArrays(gl.TRIANGLES, 0, p.n)
+    }
+    if(dust>0) {
+      gl.enable(gl.BLEND)
+      gl.uniform1f(u.dust,dust)
+      gl.uniform1f(u.mode,3)
+      gl.uniform1f(u.alpha,.58*dust)
+      gl.drawArrays(gl.POINTS,0,p.n)
+      gl.uniform1f(u.dust,0)
+      if(dust>.16)return
+    }
     if (p.photo || !p.ln) return
     const dark = p.color[0]*.3 + p.color[1]*.6 + p.color[2]*.1 < .22
     gl.uniform3fv(u.color, p.color.map(x => dark ? x*.6 + .34 : x*.38)); gl.uniform1f(u.mode, 1); gl.uniform1f(u.lift, .0012); gl.uniform1f(u.alpha, Math.max(.5, p.alpha))

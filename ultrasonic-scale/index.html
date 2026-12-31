@@ -17,16 +17,19 @@
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
-<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="../motion.js?v=70"></script>
+<script defer src="../motion.js?v=73"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
+<div class="band"><nav class="wrap crumbs" aria-label="Breadcrumb"><a href="../">Home</a><a href="../projects/">Projects</a><span aria-current="page">Ultrasonic Scale</span></nav></div>
 <section class="band wide"><div class="wrap opener"><div><h1>Ultrasonic Scale</h1><p>I built a touchless musical instrument that uses an ultrasonic sensor to play the C-major scale. As my hand moves closer, the pitch rises through eight notes.</p><div class="row"><a class="btn" href="../demonstration/#ultrasonic-scale">Move your hand</a></div></div>
 <figure><img src="assets/circuit-diagram.webp" width="901" height="582" alt="Wiring diagram: Arduino Uno, breadboard, HC-SR04 ultrasonic sensor and buzzer" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
 <section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>2 days</td></tr><tr><th scope="row">Role</th><td>Independent</td></tr><tr><th scope="row">Notes</th><td>C4 to C5, 262 to 523 Hz</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">2</th><td>Sensor TRIG</td></tr><tr><th scope="row">3</th><td>Sensor ECHO</td></tr><tr><th scope="row">8</th><td>Buzzer</td></tr></tbody></table></div><div class="text"><h3>Read the ultrasonic sensor</h3><p>The assignment was to create a theremin-inspired instrument using an ultrasonic ranger and a passive piezo buzzer. Mapping the sensor range to musical notes was an extension of the original task.</p><p>I programmed the Arduino to trigger the HC-SR04 on pin 2 and sample its echo on pin 3. The number of high readings determines which note is played.</p><h3>Calibrate eight ranges</h3><p>My biggest programming challenge was finding the right ranges so the C-major scale would play in order as I moved my hand closer to the sensor. I assigned eight frequencies from 262 to 523 Hz.</p><h3>Turn readings into sound</h3><p>The piezo buzzer on pin 8 plays higher notes for lower echo counts and lower notes for higher counts. At a count of 160 or more, the program turns the tone off.</p><h3>Result</h3><p>The instrument worked successfully, playing the C-major notes in order as I moved my hand toward the sensor. I designed and programmed the project independently over two days.</p></div></div></section>
@@ -73,8 +76,9 @@ void loop() {
 
   delay(50);
 }</code></pre><p style="margin-top:14px"><a href="scale.ino" download>Download scale.ino</a></p></div></section>
+<nav class="wrap next-build" aria-label="More projects"><a href="../projects/">All projects</a><a href="../candybot/">Next build · CandyBot →</a></nav>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

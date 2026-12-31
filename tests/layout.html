@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>RachitBuilds responsive layout checks</title>
+<style>
+body{margin:8px;font:16px system-ui;color:#173758}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}button{font:inherit}
+div{display:flex;gap:10px;align-items:flex-start}iframe{flex:none;border:1px solid #adc1db}p{margin:5px 0}
+</style>
+<nav></nav><p>Phone and tablet viewport checks</p>
+<div><iframe title="Phone" width="390" height="844"></iframe><iframe title="Tablet" width="820" height="1050"></iframe></div>
+<script>
+const frames=[...document.querySelectorAll('iframe')]
+function report(){
+  document.querySelector('p').textContent=frames.map(f=>{
+    const doc=f.contentDocument
+    if(!doc?.body)return 'Loading'
+    const w=doc.documentElement.clientWidth
+    const overflow=[...doc.querySelectorAll('main h1,main h2,main h3,main button:not([hidden]),main article,main input,main canvas,main img,main video,main section,footer,header')].filter(el=>el.getBoundingClientRect().right>w+1 && !el.closest('#wall,.tabs,.ticker,.startup'))
+    return f.title+' '+w+'px / '+(doc.documentElement.scrollWidth>w?'page overflow':'page fits')+' / '+(overflow.map(e=>e.className||e.tagName).join(', ')||'content fits')
+  }).join(' · ')
+}
+for(const frame of frames)frame.onload=()=>{frame.contentDocument.fonts.ready.then(report)}
+for(const slug of ['','projects','workshop','about','models','feedback','experience','demonstration','candybot','flashlight','frames','mousetrap','rov-claw','rgb-led','lumaflow','jingle-bell-piano','ultrasonic-scale','resume']){
+  const b=document.createElement('button')
+  b.textContent=slug||'Home'
+  b.onclick=()=>frames.forEach(f=>f.src='../'+(slug?slug+'/':'')+'#main')
+  document.querySelector('nav').append(b)
+}
+document.querySelector('button').click()
+</script>
+</html>

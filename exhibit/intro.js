@@ -1,12 +1,13 @@
 (()=>{
  const root=document.documentElement,boot=document.querySelector('.startup'),main=document.querySelector('main'),header=document.querySelector('header');
+ const footer=document.querySelector('footer'); document.body.prepend(boot);
  const pass=boot.querySelector('#pass'),slice=boot.querySelector('#slice'),tool=boot.querySelector('#hotend'),skip=boot.querySelector('button');
  const replay=document.querySelector('#intro-replay');
  let frame,focus,exitTimer;
  function done(){
   if(boot.hidden)return;
   cancelAnimationFrame(frame);clearTimeout(exitTimer);boot.hidden=true;
-  root.classList.remove('printing');main.inert=header.inert=false;
+  root.classList.remove('printing');footer.inert=main.inert=header.inert=false;
   window.dispatchEvent(new Event('rb-loaded'));
   if(focus)focus.focus({preventScroll:true});
  }
@@ -14,7 +15,7 @@
   if(!boot.hidden)return;
   focus=document.activeElement===replay?replay:null;
   boot.hidden=false;boot.style.opacity=1;
-  main.inert=header.inert=true;root.classList.add('printing');
+  footer.inert=main.inert=header.inert=true;root.classList.add('printing');
   skip.focus({preventScroll:true});
   const startTime=performance.now();
   function tick(now){

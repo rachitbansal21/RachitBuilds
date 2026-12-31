@@ -17,16 +17,19 @@
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=70">
 <link rel="stylesheet" href="../exhibit/exhibit.css?v=70">
-<script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/setup.js?v=73"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
-<script defer src="../motion.js?v=70"></script>
+<script defer src="../motion.js?v=73"></script>
+<link rel="stylesheet" href="../studio/studio.css?v=73">
+<script defer src="../studio/studio.js?v=73"></script>
 </head>
 <body class="board">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="name" href="../">RachitBuilds</a>
 <nav aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../demonstration/">Demonstration</a><a href="../models/">3D models</a><a href="../experience/">Experience</a><a href="../about/">About</a><a href="../feedback/">Feedback</a></nav></div></header>
 <main id="main">
+<div class="band"><nav class="wrap crumbs" aria-label="Breadcrumb"><a href="../">Home</a><a href="../projects/">Projects</a><span aria-current="page">Light Sensor Fan</span></nav></div>
 <section class="band wide"><div class="wrap opener"><div><h1>Light Sensor Fan</h1><p>A light-controlled fan that responds to my hand without touching a button. As more light reaches the photoresistor, the DC motor spins faster.</p><div class="row"><a class="btn" href="../demonstration/#lumaflow">Cover the sensor</a></div></div>
 <figure><img src="assets/circuit-diagram.webp" width="793" height="693" alt="Wiring diagram: Arduino Uno, breadboard, motor, photoresistor, RGB LED and buzzer" fetchpriority="high"><figcaption>My circuit diagram, drawn in Tinkercad.</figcaption></figure></div></section>
 <section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>2 days</td></tr><tr><th scope="row">Role</th><td>Independent</td></tr><tr><th scope="row">Controller</th><td>Arduino Uno R3</td></tr></tbody></table><table style="margin-top:34px"><thead><tr><th scope="col">Pin</th><th scope="col">Goes to</th></tr></thead><tbody><tr><th scope="row">A0</th><td>Photoresistor</td></tr><tr><th scope="row">6</th><td>DC motor</td></tr><tr><th scope="row">2</th><td>Buzzer</td></tr><tr><th scope="row">12</th><td>LED red</td></tr><tr><th scope="row">9</th><td>LED green</td></tr></tbody></table></div><div class="text"><h3>Build the circuit</h3><p>The assignment asked for a circuit that detects a hand blocking a photoresistor, sounds a buzzer when covered, and blinks an LED when uncovered.</p><p>I independently designed and programmed the circuit with a photoresistor, an active buzzer, an RGB LED and a DC motor. I added the motor as a fan to go beyond the original task.</p><h3>Convert light to motion</h3><p>The Arduino reads the analog sensor on A0, maps the 0–1023 range to a PWM value of 0–255, and uses that output to control motor speed. When the input is below 300, my implementation shows red and activates the buzzer; otherwise it shows green.</p><h3>Calibrate and test</h3><p>The biggest challenge was choosing a useful midpoint. Different rooms in my house produced different light readings, so I experimented with the threshold until the circuit responded reliably to my hand.</p><h3>Result</h3><p>When I moved my hand away from the photoresistor, more light reached it and the fan spun faster. The completed circuit worked successfully after two days of independent design and programming.</p></div></div></section>
@@ -60,8 +63,9 @@ void loop() {
     digitalWrite(green, HIGH);
   }
 }</code></pre><p style="margin-top:14px"><a href="controller.ino" download>Download controller.ino</a></p></div></section>
+<nav class="wrap next-build" aria-label="More projects"><a href="../projects/">All projects</a><a href="../jingle-bell-piano/">Next build · Jingle Bell Piano →</a></nav>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
-<nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
+<nav aria-label="Footer"><a href="../workshop/">Workshop</a><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>
 </body>
 </html>

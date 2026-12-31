@@ -148,9 +148,19 @@ function shadow(e,x,y,w){for(let j=1;j<=8;j++)e.shade([x,y,-1],w*(.35+j*.09),.03
 for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
  const c=box.querySelector('canvas'),e=engine(c),q=s=>box.querySelector(s);
  await loadAll(e,box);
- let angleSide=0,target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
+ let grid=0,flat=false,angleSide=0,target=2,pos=2,angle=0,tilt=0,explode=0,split=false,spots=[],over=-1;
  const idx=n=>(n%items.length+items.length)%items.length;
- function select(n){target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=base+item.url;q('a').textContent=item.name;q('[data-split]').textContent='Explode';box.wake()}
+ function layout(on) {
+   flat=on;
+   const toggle=q('[data-flat]');
+   if(toggle){toggle.setAttribute('aria-pressed',String(flat));toggle.textContent=flat?'Carousel':'Grid view'}
+   split=false;q('[data-split]').textContent='Explode';q('[data-split]').disabled=on;
+   box.classList.toggle('flat',on);
+   c.setAttribute('aria-label',on?'Select a model to bring it forward. Left and right arrows change models.':'Swipe or use the arrow keys to switch models');
+   box.wake()
+ }
+ if(q('[data-flat]'))q('[data-flat]').onclick=()=>layout(!flat)
+ function select(n){if(flat)layout(false);target=n;angle=tilt=0;split=false;const item=items[idx(n)];q('a').href=base+item.url;q('a').textContent=item.name;q('[data-split]').textContent='Explode';box.wake()}
  select(target);q('[data-prev]').onclick=()=>select(target-1);q('[data-next]').onclick=()=>select(target+1);
  if(q('[data-reset]'))q('[data-reset]').onclick=()=>select(2);
  q('[data-split]').onclick=ev=>{split=!split;ev.target.textContent=split?'Assemble':'Explode'};
@@ -173,7 +183,7 @@ for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
   if(!drag||!ev.isPrimary)return;
   const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
   drag=null;
-  if(Math.hypot(dx,dy)<7){const o=hit(ev);if(o)o.n===target?q('[data-split]').click():select(o.n)}
+  if(Math.hypot(dx,dy)<7){const o=hit(ev);if(o)o.n===target&&!flat?q('[data-split]').click():select(o.n)}
   else if(!c.classList.contains('free-touch')&&!ev.shiftKey&&Math.abs(dx)>Math.max(26,Math.abs(dy)))select(target-Math.sign(dx));
   box.wake()
  };
@@ -186,20 +196,31 @@ for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
  };
  c.addEventListener('pointermove',ev=>{over=hit(ev)?.n??null});c.onpointerleave=()=>over=null;over=null;
  return dt=>{
-  let narrow=c.clientWidth<680;e.resize(narrow?7.4:13,5.2);e.clear();
+  const narrow=c.clientWidth<680;
+  grid+=(Number(flat)-grid)*(reduced()?1:Math.min(1,dt*10));
+  if(Math.abs(grid-Number(flat))<.002)grid=Number(flat);
+  const spread=grid*grid*(3-2*grid);
+  e.resize(narrow?7.4:13,5.2+spread*(narrow?7.5:1.1));e.clear();
   const k=reduced()?1:Math.min(1,dt*9);if(!drag)pos+=(target-pos)*k;explode+=(+split-explode)*k;
   spots=[];const half=narrow?1:3;
-  for(let j=-half;j<=half;j++){
+  for(let j=grid?-3:-half;j<=(grid?4:half);j++){
    const n=Math.round(pos)+j,i=idx(n),d=n-pos,f=Math.exp(-d*d*2.6),m=e.meshes.get(items[i].key);
-   const x=(narrow?2.5:1.76)*d+Math.tanh(3*d)*(narrow?.18:.63),y=.28*Math.abs(d)-.17+(over===n?.18:0),size=1.42+1.66*f;
+   let x=(narrow?2.5:1.76)*d+Math.tanh(3*d)*(narrow?.18:.63),y=.28*Math.abs(d)-.17+(over===n?.18:0),size=1.42+1.66*f;
+   if(grid){
+     const cols=narrow?2:4,slot=j+3;
+     x+=((slot%cols-(cols-1)/2)*3.15-x)*spread;
+     y+=(((8/cols-1)/2-Math.floor(slot/cols))*3.08-y)*spread;
+     size+=((over===n?2.72:2.36)-size)*spread;
+     if(Math.abs(j)>half)size*=spread
+   }
    spots.push({n,x,y,r:size*.55});if(!m)continue;
    if(!drag&&over===n&&!reduced()){if(n===target)angle+=dt*.55;else angleSide+=dt*1.22}
-   const angles=[baseTilt[i]+tilt*f,baseAngle[i]+angle*f+d*.22+(over===n&&n!==target?angleSide:0),-.07*d];
+   const angles=[baseTilt[i]+tilt*f,baseAngle[i]+angle*f+d*.22*(1-spread)+(over===n&&n!==target?angleSide:0),-.07*d*(1-spread)];
    shadow(e,x,y-size*.47,size*.47);
    if(f*explode<.002)e.mesh(m,[x,y,0],size,angles);
    else m.ranges.forEach((r,l)=>{let a=2*Math.PI*l/m.ranges.length;e.mesh(m,[x+.86*explode*f*Math.cos(a),y+.86*explode*f*Math.sin(a),0],size*(1-.25*f*explode),angles,1,r)})
   }
-  return Math.abs(pos-target)>.001||Math.abs(+split-explode)>.001||over!==null
+  return grid!==Number(flat)||Math.abs(pos-target)>.001||Math.abs(+split-explode)>.001||over!==null
  }
 });
 // Parametric hard-surface parts for the tank and test objects.
