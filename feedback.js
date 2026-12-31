@@ -53,7 +53,10 @@
     prompt.textContent = request ? 'What does it need to do?' : 'Your feedback'
     comment.placeholder = request ? 'How would you use it? What does it need to fit?' : 'What worked? What could I improve?'
   }
-  tabs.forEach(b => b.onclick = () => { location.hash = b.dataset.kind === 'request' ? 'request' : 'comment' })
+  tabs.forEach(b => b.onclick = () => {
+    history.replaceState(null, '', b.dataset.kind === 'request' ? '#request' : location.pathname+location.search)
+    sync()
+  })
   addEventListener('hashchange', sync)
   for (const field of [subject,comment]) field.oninput = () => clear(field)
   form.onsubmit = event => {

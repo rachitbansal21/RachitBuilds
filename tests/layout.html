@@ -17,16 +17,35 @@ function report(){
     if(!doc?.body)return 'Loading'
     const w=doc.documentElement.clientWidth
     const overflow=[...doc.querySelectorAll('main h1,main h2,main h3,main button:not([hidden]),main article,main input,main canvas,main img,main video,main section,footer,header')].filter(el=>el.getBoundingClientRect().right>w+1 && !el.closest('#wall,.tabs,.ticker,.startup'))
-    return f.title+' '+w+'px / '+(doc.documentElement.scrollWidth>w?'page overflow':'page fits')+' / '+(overflow.map(e=>e.className||e.tagName).join(', ')||'content fits')
+    return f.title+' '+w+'px / '+(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)>w+1?'page overflow':'page fits')+' / '+(overflow.map(e=>e.className||e.tagName).join(', ')||'content fits')
   }).join(' · ')
 }
-for(const frame of frames)frame.onload=()=>{frame.contentDocument.fonts.ready.then(report)}
+for(const frame of frames)frame.onload=()=>{frame.contentDocument?.fonts.ready.then(()=>{report();setTimeout(report,1200)})}
 for(const slug of ['','projects','workshop','about','models','feedback','experience','demonstration','candybot','flashlight','frames','mousetrap','rov-claw','rgb-led','lumaflow','jingle-bell-piano','ultrasonic-scale','resume']){
   const b=document.createElement('button')
   b.textContent=slug||'Home'
-  b.onclick=()=>frames.forEach(f=>f.src='../'+(slug?slug+'/':'')+'#main')
+  b.onclick=()=>frames.forEach(f=>f.src='../'+(slug?slug+'/':''))
   document.querySelector('nav').append(b)
 }
-document.querySelector('button').click()
+const entries=Array.from(document.querySelectorAll('nav button'))
+const run=document.createElement('button'),results=document.createElement('pre')
+run.textContent='Check all pages'
+document.querySelector('nav').append(run)
+document.querySelector('p').after(results)
+run.onclick=async()=>{
+  run.disabled=true;results.textContent=''
+  entries.forEach(b=>b.disabled=true)
+  for(const entry of entries){
+    const ready=frames.map(f=>new Promise(resolve=>f.addEventListener('load',resolve,{once:true})))
+    entry.onclick()
+    await Promise.all(ready)
+    await Promise.all(frames.map(f=>f.contentDocument.fonts.ready))
+    await new Promise(r=>setTimeout(r,950))
+    report()
+    results.textContent+=entry.textContent+' · '+document.querySelector('p').textContent+'\n'
+  }
+  run.disabled=false;entries.forEach(b=>b.disabled=false)
+}
+entries[0].click()
 </script>
 </html>

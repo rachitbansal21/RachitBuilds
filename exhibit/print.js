@@ -34,7 +34,7 @@ function renderer(canvas){
  N=orbit(norm); C=rgb;h=pos.z;
  }`);
  add(gl.FRAGMENT_SHADER,`precision highp float;
- varying vec3 N,C;varying float h;uniform float level,pass,dotSize;
+ varying vec3 N,C;varying float h;uniform float level,pass,dotSize,reveal;
  void main(){
  if(pass>1.5&&pass<2.5){gl_FragColor=vec4(.20,.25,.30,.18);return;}
  if(pass>.5&&pass<1.5){if(h<=level)discard;gl_FragColor=vec4(.16,.21,.25,.44);return;}
@@ -44,7 +44,7 @@ function renderer(canvas){
    vec2 coord=fract(gl_FragCoord.xy/dotSize)-.5;
    float d=length(coord);
    if(d>.41)discard;
-   gl_FragColor=vec4(.08,.39,.81,.48*(1.-smoothstep(.06,.22,d))+.12*(1.-smoothstep(.1,.41,d)));
+   gl_FragColor=vec4(.08,.39,.81,reveal*(.56*(1.-smoothstep(.06,.22,d))+.12*(1.-smoothstep(.1,.41,d))));
    return;
  }
  vec3 n=normalize(N);if(n.z<0.)n=-n;
@@ -52,11 +52,11 @@ function renderer(canvas){
  float shine=pow(max(0.,dot(n,normalize(vec3(-.25,.38,1.)))),20.);
  vec3 col=C*light+vec3(.03+.16*shine);
  if(pass<.5)col*=1.-.054*smoothstep(.65,1.,fract(h*76.));
- if(pass<.5&&level-h<.009&&level<1.)col=vec3(1.,.29,.035);
+ if(pass<.5&&level-h<.009&&level<1.)col=vec3(.18,.58,1.);
  gl_FragColor=vec4(col,1.);
  }`);
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- const u=Object.fromEntries(['level','dotSize','turn','tilt','fit','pass','headOffset','verticalOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
+ const u=Object.fromEntries(['level','dotSize','reveal','turn','tilt','fit','pass','headOffset','verticalOffset'].map(k=>[k,gl.getUniformLocation(program,k)]));
  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
  ['pos','norm','rgb'].forEach((k,i)=>{const a=gl.getAttribLocation(program,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
  let count,edges,grid,height,scale,headStart,headCount,sections=[],headPos=null;
@@ -125,14 +125,19 @@ function renderer(canvas){
   const stack=height*level,head=.68*(1-settle);
   const s=nozzleMode?Math.min(h*.49,h*.84/(Math.max(1,stack+head)+.54),w*.36):Math.min(h*.385,w*.35);
   const centered=(height-stack)*Math.cos(pitch)-head;
-  gl.uniform1f(u.dotSize,nozzleMode?d*6.5:0);
+  gl.uniform1f(u.reveal,1-Math.min(1,level/.23));gl.uniform1f(u.dotSize,nozzleMode && level<.23?d*6.5:0);
   gl.uniform3f(u.headOffset,0,0,0);
   gl.uniform1f(u.verticalOffset,nozzleMode?centered*s/h+.06:.025);
   gl.uniform2f(u.turn,Math.cos(angle),Math.sin(angle));gl.uniform2f(u.tilt,Math.cos(pitch),Math.sin(pitch));
   gl.uniform2f(u.fit,2*s/w,2*s/h);gl.uniform1f(u.level,level>=1?2:(level-.5)*height);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);gl.uniform1f(u.pass,2);gl.drawArrays(gl.LINES,count+edges,grid);
-  gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);gl.drawArrays(gl.TRIANGLES,0,count);
+  gl.enable(gl.DEPTH_TEST);gl.uniform1f(u.pass,0);
+  if(nozzleMode&&level<.23){
+   // Draw the matrix first, then discard it wherever a real layer has been printed.
+   gl.drawArrays(gl.TRIANGLES,0,count);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(u.dotSize,0);
+  }
+  gl.drawArrays(gl.TRIANGLES,0,count);
   if(level<1&&!canvas.closest('[data-showcase]')&&!nozzleMode){gl.uniform1f(u.pass,1);gl.drawArrays(gl.LINES,count,edges)}
   if(nozzleMode&&headCount&&settle<1){
    let k=Math.min(63,Math.round(level*63)),points=sections[k],cycle=level*16;
@@ -188,7 +193,7 @@ function mount(root){
  }
  function play(state){playing=state;last=0;controls();schedule()}
  async function select(i){
-  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=root.hasAttribute('data-nozzle')?[-.58,-.3,-.58,-.3,.58,-.95][i]:-.58;pitch=i===4?.8:.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
+  idx=i;const ticket=++serial;ready=false;elapsed=0;progress=playing?(root.hasAttribute('data-nozzle')?0:(showcase ? .08 : 0)):1;angle=root.hasAttribute('data-nozzle')?[-.58,-.3,-.58,-.3,-.56,-.95][i]:-.58;pitch=i===4?.58:.29;last=0;if(showcase&&playing&&!root.hasAttribute('data-nozzle'))elapsed=344;
   const [label,url,key,src]=entries[i];name.textContent=label;name.href=new URL(url,base);
   for(const b of q('.print-options').children)b.setAttribute('aria-pressed',String(+b.dataset.id===idx));
   canvas.setAttribute('aria-label',label+' 3D print preview. Drag or use arrow keys to rotate.');

@@ -146,7 +146,7 @@ each('.hexes',figure=>{
   let yaw=0,tx=0,frame=0
   function render(){
     frame=0;yaw+=(tx-yaw)*.23
-    const gap=Number(slider.value)/100,R=47,dist=R+gap*14,dx=89+yaw*32,dy=-54
+    const gap=Number(slider.value)/100,R=52,dist=R+gap*15,dx=76+yaw*29,dy=-43
     const cells=[[0,0]]
     for(let i=0;i<6;i++){
       const a=Math.PI/6+i*Math.PI/3
@@ -157,14 +157,18 @@ each('.hexes',figure=>{
     const poly=(pts,c)=>'<polygon points="'+points(pts)+'" fill="'+c+'"/>'
     const shift=p=>[p[0]+dx,p[1]+dy]
     const outer=corners(R),inner=corners(R-5)
-    let pic='<g fill="none" stroke="#729bc8" stroke-dasharray="4 6"><path d="M-266 96L266 -96M-245 -44L245 44M0 -182V182"/></g>'
+    let pic='<defs><clipPath id="bore"><polygon points="'+points(inner)+'"/></clipPath></defs><g fill="none" stroke="#729bc8" stroke-dasharray="4 6"><path d="M-266 96L266 -96M-245 -44L245 44M0 -182V182"/></g>'
     for(const [x,y] of cells.sort((a,b)=>b[0]-b[1]-a[0]+a[1])){
       pic+='<g stroke-linejoin="round" stroke="#184e91" stroke-width="1.2" transform="translate('+(x-dx/2)+' '+(y-dy/2)+')">'
       pic+=poly(outer.map(shift),'#bdd9fc')
-      for(const ring of [outer,inner])for(let i=0;i<6;i++){
-        const p=ring[i],q=ring[(i+1)%6],facing=(q[0]-p[0])*dy-(q[1]-p[1])*dx<0
+      for(const ring of [outer,inner]){
+        if(ring===inner)pic+='<g clip-path="url(#bore)">'+poly(inner,'#afceef')
+        for(let i=0;i<6;i++){
+        const p=ring[i],q=ring[(i+1)%6],facing=(q[0]-p[0])*dy-(q[1]-p[1])*dx>0
         if(facing!==(ring===outer))continue
         pic+=poly([p,q,shift(q),shift(p)],ring===outer?['#588dcd','#5485c8','#729fdb','#b6d7ff','#e5f2ff','#91bded'][i]:['#aacdfa','#78a6dd','#4b85cb','#bad6f9','#cfe5fe','#5089ce'][i])
+        }
+        if(ring===inner)pic+='</g>'
       }
       pic+='<path fill-rule="evenodd" fill="#f8fcff" d="M'+points(outer)+'Z M'+points(inner)+'Z"/></g>'
     }
@@ -177,4 +181,85 @@ each('.hexes',figure=>{
   slider.oninput=wake
   render()
 })
+// A small, navigable workshop made from the same six links as the page index.
+const rooms=$('.rooms')
+if(rooms){
+  const routes=[...rooms.querySelectorAll('a')]
+  const stage=el('div','map-stage'),map=el('div','map'),button=el('button','map-toggle')
+  const heading=rooms.previousElementSibling,bar=el('div','demo-line')
+  heading.before(bar);bar.append(heading,button)
+  stage.append(map);rooms.before(stage)
+  button.type='button'
+  function toggle(on){
+    rooms.hidden=on;stage.hidden=!on
+    button.textContent=on?'Show links':'Explore the workshop map'
+    button.setAttribute('aria-pressed',String(on))
+    if(on)move(map,[{transform:'translateZ(-160px) rotateX(9deg)',opacity:.5},{transform:'none',opacity:1}],420)
+    window.ScrollTrigger?.refresh()
+  }
+  button.onclick=()=>toggle(stage.hidden)
+  toggle(false)
+  const scenes=[
+    // Parts rack.
+    '<path d="M42 143V48H218V143M42 93H218M42 137H218"/><path fill="#9bc6fa" d="M49 67h56l-5 23H54zM112 67h54l-5 23h-44zM58 110h65l-4 24H62zM132 110h65l-4 24h-57z"/><path d="M69 79h15m45 0h20m-71 43h18m58 0h20M178 90V58h12v32m6 0V55h12v35"/>',
+    // Electronics bench and oscilloscope.
+    '<rect x="52" y="67" width="112" height="66" rx="5" fill="#d9edff"/><rect x="60" y="75" width="72" height="47" fill="#fff"/><path d="M62 99h14V85h15v27h15V85h15v14h9"/><circle cx="148" cy="86" r="7"/><circle cx="148" cy="110" r="7"/><path d="M176 132q2-22 30-13t-4-27V73m-18 46V69h17m-22 63h38"/><circle cx="201" cy="65" r="8" fill="#79baff"/>',
+    // CAD workstation.
+    '<rect x="52" y="46" width="150" height="78" rx="4" fill="#fff"/><path d="M68 47v75m112-75v76M117 124v10h-11m31-10v10h10m-77 7h108"/><path d="M122 56l31 15v29l-31 15-31-15V71z" fill="#94c7ff"/><path d="M91 71l31 14 31-14m-31 14v30m60-53h15m-15 7h15m-15 7h10"/>',
+    // A small competition robot.
+    '<path d="M51 124V99h135v25z" fill="#8abaef"/><path d="M83 98l38-50 56 31 16-9m-26 19 25 1m-102 9 34-40 48 26M62 98V79h30v10M68 87h16"/><circle cx="121" cy="53" r="7" fill="#eef7ff"/>'+[76,117,158].map(x=>'<circle cx="'+x+'" cy="122" r="16" fill="#bedcff"/><circle cx="'+x+'" cy="122" r="6" fill="#fff"/>').join(''),
+    // Baseball and glove shelf.
+    '<circle cx="107" cy="91" r="40" fill="#fff"/><path d="M86 57q36 35 0 69m42-69q-36 35 0 69" stroke-dasharray="4 4"/><path d="M67 138l10-15 14 9h33l12-9 12 15zM163 140l-2-76 21-22 13 23-7 75" fill="#b7d9ff"/><path d="M162 74h30m-28 40h23m-23 8h23"/>',
+    // Mail slot and design brief.
+    '<path d="M54 69l75-35 76 35v68H54z" fill="#9bc6fa"/><path d="M74 90V43h110v49l-55 40z" fill="#fff"/><path d="M88 57h65M88 68h40M88 79h73"/><path fill="#cee7ff" d="M54 69l75 45 76-45v68H54z"/><path d="M54 137l57-34m94 34-57-34"/>'
+  ]
+  const takeOff=(e,a)=>{
+    if(still()||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+    e.preventDefault()
+    const rect=a.getBoundingClientRect(),outer=map.getBoundingClientRect()
+    map.style.transformOrigin=(rect.left-outer.left+rect.width/2)+'px '+(rect.top-outer.top+rect.height*.44)+'px'
+    move(map,[{transform:'none'},{transform:'scale(2.8)',opacity:0}],380)
+    setTimeout(()=>location.assign(a.href),320)
+  }
+  routes.forEach((route,i)=>{
+    const a=el('a','bay')
+    a.href=route.href
+    a.innerHTML='<svg viewBox="0 0 260 172" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M0 0L28 24H232L260 0M28 24V144H232V24M0 172L28 144M232 144L260 172" stroke="#92b6e0" stroke-width="1.4"/><path d="M15 155H245" stroke-width="1" stroke="#92b6e0"/><g>'+scenes[i]+'</g></svg><span>'+route.textContent+' ↗</span>'
+    a.onclick=e=>takeOff(e,a)
+    map.append(a)
+  })
+  // Pixel seam tracks the edge of the workshop, without covering any content.
+  const seam=el('div','seam')
+  seam.setAttribute('aria-hidden','true')
+  $('.wash').prepend(seam)
+  for(let n=0;n<64;n++){
+    const piece=el('i','')
+    piece.style.setProperty('--cut',((n*31%17)-8)*2+'px')
+    seam.append(piece)
+  }
+  let tick=0
+  function trace(){
+    tick=0
+    const y=seam.getBoundingClientRect().top
+    if(y<0||y>innerHeight||still())return
+    seam.style.setProperty('--gap',Math.sin(Math.PI*y/innerHeight).toFixed(3))
+  }
+  addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(trace)},{passive:true})
+  trace()
+}
+// A cluster of gear teeth scatters from the full stop when the cursor approaches.
+const dot=$('.hero-title .dot')
+if(dot&&fine.matches&&!still()){
+  const cluster=el('span','pinions')
+  cluster.setAttribute('aria-hidden','true')
+  for(let i=0;i<7;i++){
+    const gear=el('i','')
+    const a=i*Math.PI*2/7
+    gear.style.setProperty('--dx',Math.cos(a)*(i%2?36:52)+'px')
+    gear.style.setProperty('--dy',Math.sin(a)*(i%2?36:52)+'px')
+    gear.style.width=10+i%3*3+'px'
+    cluster.append(gear)
+  }
+  dot.append(cluster)
+}
 })()

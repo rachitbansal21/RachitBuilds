@@ -173,7 +173,7 @@ for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
   drag={x:ev.clientX,y:ev.clientY,pos,angle,tilt};c.setPointerCapture(ev.pointerId)
  };
  c.onpointermove=ev=>{
-  if(!drag||!ev.isPrimary)return;
+  if(!drag||!ev.isPrimary||flat)return;
   const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
   if(c.classList.contains('free-touch')||ev.shiftKey)angle=drag.angle+dx*.012;
   else pos=drag.pos-clamp(dx/Math.min(300,c.clientWidth*.55),-1,1);
@@ -184,7 +184,7 @@ for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
   const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
   drag=null;
   if(Math.hypot(dx,dy)<7){const o=hit(ev);if(o)o.n===target&&!flat?q('[data-split]').click():select(o.n)}
-  else if(!c.classList.contains('free-touch')&&!ev.shiftKey&&Math.abs(dx)>Math.max(26,Math.abs(dy)))select(target-Math.sign(dx));
+  else if(!flat&&!c.classList.contains('free-touch')&&!ev.shiftKey&&Math.abs(dx)>Math.max(26,Math.abs(dy)))select(target-Math.sign(dx));
   box.wake()
  };
  c.onpointercancel=c.onlostpointercapture=()=>{drag=null;box.wake()};
@@ -200,7 +200,7 @@ for(const box of document.querySelectorAll('.carousel'))active(box,async()=>{
   grid+=(Number(flat)-grid)*(reduced()?1:Math.min(1,dt*10));
   if(Math.abs(grid-Number(flat))<.002)grid=Number(flat);
   const spread=grid*grid*(3-2*grid);
-  e.resize(narrow?7.4:13,5.2+spread*(narrow?7.5:1.1));e.clear();
+  e.resize(narrow?7.65:14.45-spread,5.2+spread*(narrow?7.5:1.1));e.clear();
   const k=reduced()?1:Math.min(1,dt*9);if(!drag)pos+=(target-pos)*k;explode+=(+split-explode)*k;
   spots=[];const half=narrow?1:3;
   for(let j=grid?-3:-half;j<=(grid?4:half);j++){

@@ -93,7 +93,7 @@ const KITS = {
     return {pins: [['A0', 'Light sensor', () => range.value + ' of 1023'], ['6', 'Motor', b => power(b.out[6])], ['12', 'LED red', b => level(b.out[12])], ['9', 'LED green', b => level(b.out[9])], ['2', 'Buzzer', b => level(b.out[2])]],
       // An active buzzer makes its own tone, around 2300 Hz.
       hz: b => b.out[2] ? 2300 : 0,
-      draw(b, dt) { turn += (b.out[6] || 0) / 255 * dt * (still.matches ? 90 : 900); gear(turn % 360); light(b.out[12] || 0, b.out[9] || 0, 0); rings(b.out[2]); shade.setAttribute('opacity', (1 - range.value / 1023) * .8) }}
+      draw(b, dt) { turn += (b.out[6] || 0) / 255 * dt * (window.rbPaused ? 0 : still.matches ? 90 : 900); gear(turn % 360); light(b.out[12] || 0, b.out[9] || 0, 0); rings(b.out[2]); shade.setAttribute('opacity', (1 - range.value / 1023) * .8) }}
   },
   'jingle-bell-piano'(box, board) {
     const p = picture(box, 'jingle-bell-piano/assets/circuit-diagram.webp', 831, 713, 'Wiring diagram with working buttons, switch and buzzer')
@@ -136,7 +136,7 @@ const KITS = {
       hz: b => b.tones?.hz,
       draw(b, dt) {
         cm.textContent = range.value + ' cm'; const n = b.tones ? NAMES[b.tones.hz] : ''; if (note.textContent !== (n || 'Quiet')) note.textContent = n || 'Quiet'
-        rings(b.tones); t = still.matches ? .4 : (t + dt * .9) % 1
+        rings(b.tones); t = window.rbPaused || still.matches ? .4 : (t + dt * .9) % 1
         pings.forEach((c, i) => { const k = (t + i / 3) % 1; c.setAttribute('r', 38 + k * 34); c.setAttribute('opacity', (1 - k) * .8) })
         back.forEach((c, i) => { const k = (t + i / 3) % 1; c.setAttribute('r', 72 - k * 34); c.setAttribute('opacity', k * .8) })
       }}
@@ -256,7 +256,7 @@ async function start(box) {
       for (const n of now) if (!before.has(n)) lines.children[n - 1]?.classList.add('on')
       // Keep the running line in view inside its own box, unless someone is reading it.
       const spot = lines.children[board.line - 1]
-      if (spot && !lines.matches(':hover,:focus-within') && (spot.offsetTop < lines.scrollTop || spot.offsetTop > lines.scrollTop + lines.clientHeight - 40)) lines.scrollTop = spot.offsetTop - 90
+      if (!window.rbPaused && spot && !lines.matches(':hover,:focus-within') && (spot.offsetTop < lines.scrollTop || spot.offsetTop > lines.scrollTop + lines.clientHeight - 40)) lines.scrollTop = spot.offsetTop - 90
       before = now
     }}
 }
@@ -310,7 +310,7 @@ if (location.hash) scrollTo(0, document.querySelector('.tabs').offsetTop)
   stroke.oninput = () => { cancelAnimationFrame(anim); set() }; plate.onchange = set
   for (const b of document.querySelectorAll('[data-stroke]')) b.onclick = () => {
     cancelAnimationFrame(anim); const from = +stroke.value, to = +b.dataset.stroke, t0 = performance.now()
-    anim = requestAnimationFrame(function step(t) { const k = still.matches ? 1 : Math.min(1, Math.max(0, t - t0) / 700); stroke.value = from + (to - from)*k*k*(3 - 2*k); set(); if (k < 1) anim = requestAnimationFrame(step) })
+    anim = requestAnimationFrame(function step(t) { const k = window.rbPaused || still.matches ? 1 : Math.min(1, Math.max(0, t - t0) / 700); stroke.value = from + (to - from)*k*k*(3 - 2*k); set(); if (k < 1) anim = requestAnimationFrame(step) })
   }
 }
 /* ---------- the mousetrap ---------- */
@@ -320,7 +320,7 @@ if (location.hash) scrollTo(0, document.querySelector('.tabs').offsetTop)
   box.addEventListener('cad', ({detail}) => { view = detail.viewer; parts = detail.parts; set() })
   flap.oninput = () => { cancelAnimationFrame(anim); set() }; lid.onchange = set
   document.getElementById('enter').onclick = () => {
-    cancelAnimationFrame(anim); lid.checked = false; const t0 = performance.now()
+    cancelAnimationFrame(anim); lid.checked = false; if(window.rbPaused || still.matches){flap.value = +flap.value>0?0:55;set();return} const t0 = performance.now()
     anim = requestAnimationFrame(function step(t) { const p = Math.min(1, Math.max(0, t - t0) / 1900), a = p < .45 ? p/.45 : (1 - p)/.55; flap.value = 55*a*a*(3 - 2*a); set(); if (p < 1) anim = requestAnimationFrame(step) })
   }
 }
