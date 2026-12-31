@@ -2,7 +2,7 @@
  const reel=document.querySelector('#reel'),movies=reel.querySelector('#movies'),video=movies.querySelector('video'),film=reel.querySelector('#film'),toggle=reel.querySelector('#switch-view');
  const clips={
   claw:['rov-claw','ROV Claw · School challenge','In this simulation, the claw rolls to grip a bucket handle and a coral stem on the pool floor. It then rises to the float and the handshake near the surface.'],
-  flash:['flashlight','WALL-E Flashlight · Controls','The master switch powers the LEDs. The two buttons change color and hue, and the dial adjusts brightness.'],
+  flash:['flashlight','WALL-E Flashlight · Controls','An animation of the flashlight’s lighting controls, made from the CAD.'],
   candy:['candybot','CandyBot · One quarter','The LCD responds to the coin, the hopper feeds the wheel, and candy drops into the tray.']
  };
  const quality=movies.querySelector('select'),chapters=movies.querySelector('.chapters');

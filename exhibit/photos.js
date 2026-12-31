@@ -2,7 +2,7 @@
 (() => {
 const about = document.querySelector('.next-photo')
 if (about) {
-  const photos = [['candybot/assets/IMG_2439.jpg', 'CandyBot'], ['frames/assets/printed.jpg', 'Mom frame'], ['candybot/assets/IMG_2442.jpg', 'Coin detector'], ['rov-claw/assets/claw.jpg', 'ROV claw'], ['mousetrap/assets/prototype.webp', 'Humane mousetrap'], ['frames/assets/back.jpg', 'Engraved message']]
+  const photos = [['rov-claw/assets/claw.jpg', 'ROV claw'], ['flashlight/assets/flashlight-actual.webp', 'WALL-E flashlight'], ['candybot/assets/IMG_2439.jpg', 'CandyBot'], ['frames/assets/printed.jpg', 'Mom frame'], ['candybot/assets/IMG_2442.jpg', 'Coin detector'], ['mousetrap/assets/prototype.webp', 'Humane mousetrap'], ['frames/assets/back.jpg', 'Engraved message']]
   const img = about.querySelector('img'); let i = 0
   about.onclick = () => {
     i = (i + 1) % photos.length

@@ -316,8 +316,9 @@ if(film)active(film,async()=>{
    film.style.setProperty('--px',px+'px');film.style.setProperty('--py',py+'px');
    film.style.setProperty('--dir',Math.atan2(-y,x)+'rad');
    const hue=(t*54)%360;film.style.setProperty('--hue',hue);
-   film.style.setProperty('--beam',String((1-spread)*(.68+.28*Math.sin(t*3))*clamp(Math.hypot(x,y)*1.7)));
-   const label=spread>.1?'Inside the enclosure':'RGB color and brightness';if(q('.caption').textContent!==label)q('.caption').textContent=label;
+   const master=u>=.6&&u<11,power=u<3.1||u>=4.3;
+   film.style.setProperty('--beam',String((master&&power?1:0)*(1-spread)*(.68+.28*Math.sin(t*3))*clamp(Math.hypot(x,y)*1.7)));
+   const label=spread>.1?'Inside the enclosure':!master?'Master switch off':!power?'Power button · LEDs off':u<3.1?'Master switch on':u<5.2?'Power button · LEDs on':'Color and brightness';if(q('.caption').textContent!==label)q('.caption').textContent=label;
    if(m)m.ranges.forEach((range,i)=>{
     const a=i*2.4;
     e.mesh(m,[.6+spread*1.65*Math.sin(a),spread*1.6*Math.cos(a),spread*.25*i],3.4-spread,[.36+pitch,-.88+yaw+Math.sin(t*.65)*.27,-.18],1,range)
