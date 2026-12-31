@@ -336,9 +336,15 @@ if(film)active(film,async()=>{
     let dx=(x*(1-Math.cos(rot))+v*Math.sin(rot)+f[0][0])*k,dy=-(v*(1-Math.cos(rot))-x*Math.sin(rot)+f[0][1])*k;
     e.mesh(m,[dx,Y+dy,0],s,[-Math.PI/2,0,-rot],1,r)
    }
-   part([0,Y+1.62,-.17],[.34,1.35,.34],'#b3d6dd',[0,0,0],32);
-   part([0,Y+1.49+.28*close,-.16],[.36,.12,.36],'#26434d',[0,0,0],30);
-   part([0,Y+3.3,-.17],[.095,2.1,.095],'#69c9c9',[0,0,0],20)
+   // Same assembly coordinates as the hydraulic slider demonstration.
+   const k=s/m.size,dy=49+20*close*97/100-66.18;
+   const cylinder=(y,len,r,c)=>part([(26.4-m.mid[0])*k,Y-(y+len/2-m.mid[1])*k,-(16-m.mid[2])*k],[2*r*k,len*k,2*r*k],c,[0,0,0],36);
+   cylinder(-76,69.8,7,'#b3d6dd');
+   cylinder(-85,9,2.5,'#b3d6dd');
+   cylinder(-8.4,2.3,10,'#b3d6dd');
+   cylinder(-34+dy,92,3,'#8d989b');
+   cylinder(-35+dy,3,6.5,'#3d4547');
+   cylinder(-150,65,2,'#69c9c9')
   }
   const rod=(x,h,w,l,c,z=0,r=0)=>part([x,y+h,z],[w,l,w],c,[0,0,r],28);
   if(n===0){

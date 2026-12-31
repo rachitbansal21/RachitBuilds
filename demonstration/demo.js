@@ -302,7 +302,9 @@ if (location.hash) scrollTo(0, document.querySelector('.tabs').offsetTop)
   box.addEventListener('cad', ({detail}) => {
     view = detail.viewer; parts = detail.parts
     const tube = (r0, r1, len, y, c, moves) => Object.assign(view.part({...lathe([[0, 0], [r0, 0], [r1, len], [0, len]], 40), c}), {y, moves})
-    extra = [tube(7, 7, 51, -76, '#b9c4c6'), tube(2.5, 2.5, 9, -85, '#b9c4c6'), tube(10, 10, 2, -25, '#b9c4c6'), tube(3, 3, 53, -34, '#8d989b', true), tube(6.5, 6.5, 3, -35, '#3d4547', true)]
+    // The fixed CAD mounting block starts at y=-6.35. Seat the barrel and flange
+    // into it. The plunger reaches the sliding block at y=57.77 + dy.
+    extra = [tube(7, 7, 69.8, -76, '#b9c4c6'), tube(2.5, 2.5, 9, -85, '#b9c4c6'), tube(10, 10, 2.3, -8.4, '#b9c4c6'), tube(3, 3, 92, -34, '#8d989b', true), tube(6.5, 6.5, 3, -35, '#3d4547', true)]
     set(); view.parts = [...parts, ...extra]; view.frame()
   })
   stroke.oninput = () => { cancelAnimationFrame(anim); set() }; plate.onchange = set
