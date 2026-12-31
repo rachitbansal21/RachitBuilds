@@ -160,7 +160,12 @@ class Viewer {
     this.offset = [0, 1].map(k => (Math.max(...seen.map(p => p[k])) + Math.min(...seen.map(p => p[k]))) / 2 - mid[k])
     this.redraw()
   }
-  redraw() { if (!this.waiting && this.seen) { this.waiting = true; requestAnimationFrame(() => { this.waiting = false; this.draw() }) } }
+  redraw() {
+    if (this.waiting) return
+    const r = this.canvas.getBoundingClientRect()
+    if (!this.seen && !(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)) return
+    this.waiting = true; requestAnimationFrame(() => { this.waiting = false; this.draw() })
+  }
   draw() {
     const {gl, canvas, u} = this, w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h || !this.parts.length) return
@@ -231,8 +236,25 @@ async function mount(box) {
   box.querySelector('[data-out]')?.addEventListener('click', () => viewer.scale(1/1.2))
   const wanted = new URLSearchParams(location.search).get('part')
   const first = picker && (picker.querySelector('[data-key="' + (list.some(([k]) => k === wanted) ? wanted : list[0][0]) + '"]'))
-  // Wait until it is near the screen before downloading anything.
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); open(first ? first.dataset.key : list[0][0], first) } }, {rootMargin: '300px'}).observe(box)
+  // Load near the viewport, including direct hash links and tabs revealed after mount.
+  let started = false, observer
+  const loadFirst = () => {
+    if (started) return
+    started = true; observer?.disconnect()
+    for (const event of ['scroll','resize','hashchange']) window.removeEventListener(event, check)
+    box.removeEventListener('pointerdown', loadFirst)
+    open(first ? first.dataset.key : list[0][0], first)
+  }
+  const check = () => {
+    if (started || !box.getClientRects().length) return
+    const r = box.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0 && r.bottom >= -300 && r.top <= innerHeight + 300) loadFirst()
+  }
+  observer = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) loadFirst() }, {rootMargin:'300px'})
+  observer.observe(box)
+  for (const event of ['scroll','resize','hashchange']) window.addEventListener(event, check, {passive:true})
+  box.addEventListener('pointerdown', loadFirst, {once:true})
+  requestAnimationFrame(check)
 }
 window.CAD = {read: readCAD, Viewer, pose, lathe, MODELS, REST}
 for (const box of document.querySelectorAll('[data-cad]')) mount(box)
