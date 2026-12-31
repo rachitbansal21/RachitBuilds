@@ -18,17 +18,17 @@
   skip.focus({preventScroll:true});
   const startTime=performance.now();
   function tick(now){
-   const ms=now-startTime,p=Math.max(0,Math.min(1,(ms-160)/3920));
+   const ms=now-startTime,p=Math.max(0,Math.min(1,(ms-64)/1568));
    const i=Math.floor(p*16),d=p*16-i,dir=i%2;
    const y=382-i*12,x=55+870*(dir?1-d:d);
    slice.setAttribute('y',y);
    pass.setAttribute('x',dir?x:55);pass.setAttribute('width',dir?925-x:x-55);pass.setAttribute('y',y-12);
-   const lift=Math.max(0,ms-4080)/570;
+   const lift=Math.max(0,ms-1632)/228;
    tool.setAttribute('transform','translate('+x+' '+(y-6-lift*lift*335)+')');
-   boot.style.opacity=Math.min(1,(5000-ms)/340);
-   if(ms<5000)frame=requestAnimationFrame(tick);else done()
+   boot.style.opacity=Math.max(0,Math.min(1,(2000-ms)/136));
+   if(ms<2000)frame=requestAnimationFrame(tick);else done()
   }
-  frame=requestAnimationFrame(tick);exitTimer=setTimeout(done,5200);
+  frame=requestAnimationFrame(tick);exitTimer=setTimeout(done,2050);
  }
  skip.onclick=done;replay.onclick=start;
  window.addEventListener('hashchange',done);
