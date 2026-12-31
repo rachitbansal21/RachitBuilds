@@ -158,20 +158,19 @@ each('.hexes',figure=>{
     const shift=p=>[p[0]+dx,p[1]+dy]
     const outer=corners(R),inner=corners(R-5)
     let pic='<defs><clipPath id="bore"><polygon points="'+points(inner)+'"/></clipPath></defs><g fill="none" stroke="#729bc8" stroke-dasharray="4 6"><path d="M-266 96L266 -96M-245 -44L245 44M0 -182V182"/></g>'
-    for(const [x,y] of cells.sort((a,b)=>b[0]-b[1]-a[0]+a[1])){
-      pic+='<g stroke-linejoin="round" stroke="#184e91" stroke-width="1.2" transform="translate('+(x-dx/2)+' '+(y-dy/2)+')">'
-      pic+=poly(outer.map(shift),'#bdd9fc')
-      for(const ring of [outer,inner]){
-        if(ring===inner)pic+='<g clip-path="url(#bore)">'+poly(inner,'#afceef')
-        for(let i=0;i<6;i++){
-        const p=ring[i],q=ring[(i+1)%6],facing=(q[0]-p[0])*dy-(q[1]-p[1])*dx>0
-        if(facing!==(ring===outer))continue
-        pic+=poly([p,q,shift(q),shift(p)],ring===outer?['#588dcd','#5485c8','#729fdb','#b6d7ff','#e5f2ff','#91bded'][i]:['#aacdfa','#78a6dd','#4b85cb','#bad6f9','#cfe5fe','#5089ce'][i])
-        }
-        if(ring===inner)pic+='</g>'
-      }
-      pic+='<path fill-rule="evenodd" fill="#f8fcff" d="M'+points(outer)+'Z M'+points(inner)+'Z"/></g>'
-    }
+    // Draw the shell behind the entire front plane so the seven openings stay clear.
+    const start=([x,y])=>'<g stroke-linejoin="round" stroke="#184e91" stroke-width="1.2" transform="translate('+(x-dx/2)+' '+(y-dy/2)+')">'
+    const sides=(ring,external,colors)=>ring.map((p,i)=>{
+      const q=ring[(i+1)%6]
+      const visible=(q[0]-p[0])*dy-(q[1]-p[1])*dx < 0
+      return visible===external ? poly([p,q,shift(q),shift(p)],colors[i]) : ''
+    }).join('')
+    const shell=poly(outer.map(shift),'#bdd9fc')+sides(outer,true,['#588dcd','#5485c8','#729fdb','#b6d7ff','#e5f2ff','#91bded'])
+    const opening='<g clip-path="url(#bore)">'+poly(inner,'#a3c5eb')+
+      sides(inner,false,['#aacdfa','#78a6dd','#4b85cb','#bad6f9','#cfe5fe','#5089ce'])+
+      '</g><path fill-rule="evenodd" fill="#f8fcff" d="M'+points(outer)+'Z M'+points(inner)+'Z"/>'
+    cells.sort((a,b)=>(b[0]-a[0])*dx+(b[1]-a[1])*dy)
+    for(const layer of [shell,opening])for(const cell of cells)pic+=start(cell)+layer+'</g>'
     svg.innerHTML=pic
     if(Math.abs(tx-yaw)>.01&&!still())frame=requestAnimationFrame(render)
   }

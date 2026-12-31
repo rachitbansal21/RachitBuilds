@@ -15,9 +15,9 @@ function report(){
   document.querySelector('p').textContent=frames.map(f=>{
     const doc=f.contentDocument
     if(!doc?.body)return 'Loading'
-    const w=doc.documentElement.clientWidth
+    const w=doc.documentElement.clientWidth, full=doc.documentElement.scrollWidth, body=doc.body.scrollWidth
     const overflow=[...doc.querySelectorAll('main h1,main h2,main h3,main button:not([hidden]),main article,main input,main canvas,main img,main video,main section,footer,header')].filter(el=>el.getBoundingClientRect().right>w+1 && !el.closest('#wall,.tabs,.ticker,.startup'))
-    return f.title+' '+w+'px / '+(Math.max(doc.body.scrollWidth,doc.documentElement.scrollWidth)>w+1?'page overflow':'page fits')+' / '+(overflow.map(e=>e.className||e.tagName).join(', ')||'content fits')
+    return f.title+' '+w+'px / '+(Math.max(body,full)>w+1?'page overflow (root '+full+' body '+body+')':'page fits')+' / '+(overflow.map(e=>e.className||e.tagName).join(', ')||'content fits')
   }).join(' · ')
 }
 for(const frame of frames)frame.onload=()=>{frame.contentDocument?.fonts.ready.then(()=>{report();setTimeout(report,1200)})}
@@ -40,7 +40,8 @@ run.onclick=async()=>{
     entry.onclick()
     await Promise.all(ready)
     await Promise.all(frames.map(f=>f.contentDocument.fonts.ready))
-    await new Promise(r=>setTimeout(r,950))
+    await new Promise(r=>setTimeout(r,1150))
+    await Promise.all(frames.map(f=>new Promise(r=>f.contentWindow.requestAnimationFrame(()=>f.contentWindow.requestAnimationFrame(r)))))
     report()
     results.textContent+=entry.textContent+' · '+document.querySelector('p').textContent+'\n'
   }

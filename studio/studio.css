@@ -1,5 +1,6 @@
 /* Shared type, controls and drafting marks */
 :root{--accent:#165ab0;--accent-dark:#123f7a;--link:#154f9a;--c:#deedff;--line:#c5d8ee;--paper:#f0f6ff;--ease:cubic-bezier(.2,.75,.3,1);--spring:cubic-bezier(.2,1.5,.45,1)}
+html{overflow-x:clip}
 body{overflow-x:clip;--c:#deedff!important;--bench:transparent;overflow-wrap:break-word}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :where(section,article,.row,.wrap,.side,.two) > *{min-width:0}
@@ -216,7 +217,7 @@ html:has(.preview[open]){overflow:hidden}
   ::view-transition-old(root){animation:leave .2s ease-in both}
   ::view-transition-new(root){animation:enter .32s var(--ease) both}
   @keyframes enter{from{opacity:0;transform:translateY(5px) scale(.992)}}
-  @keyframes leave{to{opacity:0;transform:scale(1.013)}}
+  @keyframes leave{to{opacity:0;transform:translateY(-4px) scale(.995)}}
 }
 @media(max-width:1000px){.books{grid-template-columns:repeat(3,minmax(0,1fr))}.finder{gap:10px}.launch .row{gap:10px 15px}}
 @media(max-width:860px){
