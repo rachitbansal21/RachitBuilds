@@ -113,3 +113,11 @@ canvas.free-touch {touch-action:none!important}
 @media print {.startup,.trip-cad,.route-line {display:none}}
 #reel:has(#film:not([hidden])) > .controls {display:none}
 @media (max-width:560px) {.carousel .selected-part {order:-1;width:100%}}
+
+/* Edge-to-edge content row: native aspect ratio, no player chrome. */
+.film-row > .wrap {max-width:none}
+.film-row .project-film {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:transparent;border:0;border-radius:0}
+.film-row figure figcaption {margin-top:12px}
+#movies video {background:transparent}
+.film-row #movies {width:100%}
+.film-row #reel {width:100%}

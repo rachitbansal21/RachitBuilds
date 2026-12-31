@@ -16,12 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=67">
-<link rel="stylesheet" href="../exhibit/exhibit.css?v=67">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=69">
 <link rel="stylesheet" href="demo.css?v=67">
 <script defer src="../exhibit/setup.js?v=66"></script>
 <script defer src="../cad.js?v=66"></script>
 <script defer src="../exhibit/scenes.js?v=68"></script>
-<script defer src="../exhibit/films.js?v=68"></script>
+<script defer src="../exhibit/films.js?v=69"></script>
 <script defer src="../sketch.js?v=66"></script>
 <script defer src="demo.js?v=68"></script>
 </head>
@@ -62,14 +62,14 @@
 </div>
 <div class="knobs"><label>Flap, <output id="flap-angle">closed</output><input type="range" id="flap" min="0" max="55" value="0"></label><div><button type="button" id="enter">Walk in like a mouse</button></div></div>
 <p class="note" style="margin-top:14px">This shows how the flap is meant to move. I haven’t tested it on a mouse yet.</p><p><a href="../mousetrap/">How I built it</a></p></div></section>
-<section class="demo" id="films"><div class="wrap"><div class="demo-head"><h2>Simulations</h2><p>Animated from my CAD files. The build photos and pool footage are on each project page.</p></div>
+<section class="demo film-row" id="films"><div class="wrap"><div class="demo-head"><h2>Project demonstrations</h2></div>
 <div class="exhibit" id="reel">
 <div class="controls" role="group" aria-label="Project videos">
 <button data-clip="claw" aria-pressed="true">ROV Claw</button><button data-clip="flash" aria-pressed="false">Flashlight</button><button data-clip="candy" aria-pressed="false">CandyBot</button>
 </div>
-<div id="movies"><video muted playsinline loop disablepictureinpicture preload="none" aria-label="Underwater ROV challenge simulation" aria-describedby="clip-description" poster="../rov-claw/assets/dive.webp" src="../rov-claw/assets/dive-hd.mp4"></video>
-<div class="chapters" aria-label="Jump to a task" role="group"><button data-seek="0">Bucket</button><button data-seek="5">Coral</button><button data-seek="10">Float</button><button data-seek="15">Handshake</button></div><div class="film-options"><button type="button" id="film-pause">Pause video</button><label class="quality">Quality <select aria-label="Video quality"><option value="mobile">HD · 720p</option><option value="motion">4K · 2160p</option></select></label></div><div class="clip-info"><div><strong id="clip-name" aria-live="polite">ROV Claw · School challenge</strong><p id="clip-description">In this simulation, the claw rolls to grip a bucket handle and a coral stem on the pool floor. It then rises to the float and the handshake near the surface.</p></div><a href="../rov-claw/">Open project</a></div></div>
-<div id="film" hidden class="exhibit" data-shot="claw"><div class="controls"><button data-film="claw">ROV Claw</button><button data-film="flash">Flashlight</button><button data-film="candy">CandyBot</button></div><div class="screen"><div class="rays"></div><canvas tabindex="0" aria-label="Animated engineering demonstration. Drag sideways to rotate."></canvas><video muted playsinline loop hidden preload="none" src="../candybot/assets/mobile.mp4"></video><span class="caption"></span></div><div class="controls"><button data-play>Pause</button><button data-again>Replay</button><a data-project href="../rov-claw/">Open project</a></div><small class="scene-status"></small></div><button id="switch-view" aria-controls="film movies">Try the interactive simulation</button></div>
+<div id="movies"><video class="project-film" autoplay muted playsinline loop disablepictureinpicture disableremoteplayback preload="metadata" width="3840" height="2160" aria-label="MATE ROV Claw demonstration" aria-describedby="clip-description" poster="../rov-claw/assets/dive.webp" src="../rov-claw/assets/dive-4k.mp4"></video>
+<div class="chapters" aria-label="Jump to a task" role="group"><button data-seek="0">Bucket</button><button data-seek="5">Coral</button><button data-seek="10">Float</button><button data-seek="15">Handshake</button></div><div class="clip-info"><div><strong id="clip-name" aria-live="polite">MATE ROV Claw demonstration</strong><p id="clip-description">The claw rolls to grip a bucket handle and coral stem on the pool floor, then rises to the float and handshake near the surface.</p></div><a href="../rov-claw/">Open project</a></div></div>
+<div id="film" hidden class="exhibit" data-shot="claw"><div class="controls"><button data-film="claw">ROV Claw</button><button data-film="flash">Flashlight</button><button data-film="candy">CandyBot</button></div><div class="screen"><div class="rays"></div><canvas tabindex="0" aria-label="Animated engineering demonstration. Drag sideways to rotate."></canvas><video muted playsinline loop hidden preload="none" src="../candybot/assets/motion.mp4"></video><span class="caption"></span></div><div class="controls"><button data-play>Pause</button><button data-again>Replay</button><a data-project href="../rov-claw/">Open project</a></div><small class="scene-status"></small></div><button id="switch-view" aria-controls="film movies">Try the interactive simulation</button></div>
 </div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>

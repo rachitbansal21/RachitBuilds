@@ -16,11 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css?v=67">
-<link rel="stylesheet" href="../exhibit/exhibit.css?v=67">
+<link rel="stylesheet" href="../exhibit/exhibit.css?v=69">
 <script defer src="../exhibit/setup.js?v=66"></script>
+<script defer src="../exhibit/autoplay.js?v=69"></script>
 <script defer src="../cad.js?v=66"></script>
 <script defer src="../project.js?v=66"></script>
-<script defer src="../exhibit/photos.js?v=66"></script>
+<script defer src="../exhibit/photos.js?v=69"></script>
 <script defer src="../exhibit/print.js?v=66"></script>
 <script defer src="../vendor/gsap.min.js?v=66"></script>
 <script defer src="../vendor/ScrollTrigger.min.js?v=66"></script>
@@ -33,13 +34,14 @@
 <main id="main">
 <section class="band wide"><div class="wrap opener"><div><h1>CandyBot</h1><p>A sound-activated candy vending machine that I designed in Onshape, 3D printed, and wired to an Arduino.</p><div class="row"><a class="btn" href="../demonstration/#candybot">Run CandyBot</a><a href="#files">Get the CAD and code</a></div></div>
 <figure><video controls playsinline muted preload="metadata" poster="assets/IMG_2439.jpg" src="assets/demo.mp4" width="720" height="406"></video><figcaption>The real machine working. The video has no sound.</figcaption></figure></div></section>
+<section class="film-row"><div class="wrap"><h2>CandyBot demonstration</h2><figure><video class="project-film" autoplay muted playsinline loop disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/poster.webp" src="assets/motion.mp4" data-film-fallback="assets/mobile.mp4" width="3840" height="2160" aria-label="CAD-based demonstration of CandyBot"></video><figcaption>Coin insertion · LCD response · Candy dispensing</figcaption></figure></div></section>
 <section><div class="wrap side"><div><table><tbody><tr><th scope="row">Development time</th><td>1 week</td></tr><tr><th scope="row">Design revisions</th><td>About 4</td></tr><tr><th scope="row">CAD</th><td>Onshape</td></tr><tr><th scope="row">Printer</th><td>Bambu Lab P1S</td></tr><tr><th scope="row">Material</th><td>PLA</td></tr><tr><th scope="row">Controller</th><td>ELEGOO Uno R3</td></tr><tr><th scope="row">Motor</th><td>28BYJ-48 stepper</td></tr><tr><th scope="row">Designer</th><td>Rachit</td></tr></tbody></table></div>
 <div class="text"><h3>Why I built it</h3><p>I’ve always wanted to create a gumball machine, but I didn’t know how. When I started learning 3D printing, 3D modeling, Arduino and circuits, I combined those skills to make this candy vending machine.</p>
 <h3>Four rounds of iteration</h3><p>Getting the measurements and tolerances of the electronics right was the hardest part. Sensors didn’t always fit, the M&amp;Ms sometimes couldn’t move through the mechanism, and some prints failed. Each revision helped me understand what the design needed.</p></div></div></section>
 <section id="inside"><div class="wrap inside side"><div><h2>Inside CandyBot</h2><div class="rb-steps" role="group" aria-label="CandyBot build stages">
  <button aria-pressed="true"><strong>Fit the coin</strong><span>I modeled a coin holder with a sliding release. A quarter needed room to fall and a place to land.</span></button>
  <button aria-pressed="false"><strong>Print the wheel</strong><span>I adjusted the clearances so the candy could move through the printed dispenser without getting stuck.</span></button>
- <button aria-pressed="false"><strong>Listen for the clink</strong><span>After trying three other sensors, I used sound to trigger the motor. The wheel advances one pocket to release a serving.</span></button></div></div><figure><div data-story-print hidden></div><img src="assets/IMG_2442.jpg" loading="lazy" alt="Printed coin holder and its sound sensor" width="900" height="1200"><video hidden muted playsinline loop disablepictureinpicture preload="none" src="assets/mobile.mp4" poster="assets/poster.webp"></video><figcaption>Coin holder and sound sensor</figcaption>
+ <button aria-pressed="false"><strong>Listen for the clink</strong><span>After trying three other sensors, I used sound to trigger the motor. The wheel advances one pocket to release a serving.</span></button></div></div><figure><div data-story-print hidden></div><img src="assets/IMG_2442.jpg" loading="lazy" alt="Printed coin holder and its sound sensor" width="900" height="1200"><video hidden muted playsinline loop disablepictureinpicture preload="none" src="assets/motion.mp4" data-film-fallback="assets/mobile.mp4" poster="assets/poster.webp"></video><figcaption>Coin holder and sound sensor</figcaption>
  <div class="rb-media-buttons" role="group" aria-label="Build stage view"><button type="button" data-stage-view="drawing" aria-pressed="false">Drawing</button><button type="button" data-stage-view="print" aria-pressed="false">Print</button><button type="button" data-stage-view="photo" aria-pressed="true">Photo</button></div></figure></div></section>
 <section><div class="wrap"><h2>Finding the right sensor</h2>
 <table><thead><tr><th scope="col">Sensor</th><th scope="col">What happened</th></tr></thead><tbody><tr><th scope="row">Motion</th><td>The falling coin was too small a motion to detect.</td></tr><tr><th scope="row">Photoresistor</th><td>Couldn’t make a proper coin slot without interfering with the LED.</td></tr><tr><th scope="row">Ultrasonic</th><td>The short internal distance prevented a clear reading.</td></tr><tr><th scope="row">Sound</th><td>Used in final build. Listens for the coin’s clink. Loud noises or other coins can also trigger it.</td></tr></tbody></table></div></section>
@@ -81,7 +83,7 @@ void loop() {
 
   }
 }</code></pre><p class="note" style="margin-top:10px">Original code reproduced as supplied, including lcd.begin(0, 0). For a 16×2 display the usual initialization is lcd.begin(16, 2).</p></details>
-<details><summary>Watch the CAD animation</summary><video controls playsinline muted preload="none" poster="assets/poster.webp" src="assets/mobile.mp4" width="1280" height="720"></video><p class="note" style="margin-top:10px">Animated from the CAD files. <a href="assets/motion.mp4">4K version, 6 MB</a></p></details></div></section>
+</div></section>
 </main>
 <footer class="end"><div class="wrap"><span>Built by Rachit, Tesla STEM High School, Class of 2030</span>
 <nav aria-label="Footer"><a href="../resume/">Résumé</a><a href="https://github.com/rachitbansal21/RachitBuilds">Source on GitHub</a><a href="../feedback/">Send feedback</a></nav></div></footer>

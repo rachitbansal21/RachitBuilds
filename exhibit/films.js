@@ -1,67 +1,49 @@
 (()=>{
- const reel=document.querySelector('#reel'),movies=reel.querySelector('#movies'),video=movies.querySelector('video'),film=reel.querySelector('#film'),toggle=reel.querySelector('#switch-view');
+ const reel=document.querySelector('#reel'),movies=reel.querySelector('#movies'),video=movies.querySelector('video'),film=reel.querySelector('#film'),toggle=reel.querySelector('#switch-view'),chapters=movies.querySelector('.chapters');
  const clips={
-  claw:['rov-claw','ROV Claw · School challenge','In this simulation, the claw rolls to grip a bucket handle and a coral stem on the pool floor. It then rises to the float and the handshake near the surface.'],
-  flash:['flashlight','WALL-E Flashlight · Controls','An animation of the flashlight’s lighting controls, made from the CAD.'],
-  candy:['candybot','CandyBot · One quarter','The LCD responds to the coin, the hopper feeds the wheel, and candy drops into the tray.']
+  claw:['rov-claw','MATE ROV Claw demonstration','The claw rolls to grip a bucket handle and coral stem on the pool floor, then rises to the float and handshake near the surface.','dive-4k','dive-hd','dive'],
+  flash:['flashlight','WALL-E flashlight demonstration','Master switch, power button, color and hue, and brightness.','controls-4k','controls-hd','poster'],
+  candy:['candybot','CandyBot demonstration','The LCD responds to the coin, the hopper feeds the wheel, and candy drops into the tray.','motion','mobile','poster']
  };
- const quality=movies.querySelector('select'),chapters=movies.querySelector('.chapters');
- const pause=movies.querySelector('#film-pause');
- let current='claw',visible=false,manual=false,pending=0,loadId=0,explicit=false;
- const updateButton=()=>{pause.textContent=video.paused?'Play video':'Pause video'};
- video.addEventListener('play',updateButton);
- video.addEventListener('pause',updateButton);
- pause.onclick=()=>{
-  if(video.paused){manual=false;explicit=true;video.play().catch(updateButton)}
-  else{manual=true;explicit=false;video.pause()}
- };
- const start=()=>{if(!reel.closest('section').hidden&&visible&&!movies.hidden&&(!window.rbPaused||explicit)&&!manual&&!document.hidden)video.play().catch(()=>{})};
+ let current='claw',visible=false, fallback=false, pending=0;
  function sync(){
-  if(!visible||movies.hidden||(window.rbPaused&&!explicit)||document.hidden||reel.closest('section').hidden)video.pause();
-  else start()
+  if(!visible||movies.hidden||window.rbPaused||document.hidden||reel.closest('section').hidden)video.pause();
+  else video.play().catch(()=>{});
  }
  function switchView(sim){
   film.hidden=!sim;movies.hidden=sim;
-  toggle.textContent=sim?'Return to video':'Try the interactive simulation';
+  toggle.textContent=sim?'Return to demonstration':'Try the interactive simulation';
   toggle.setAttribute('aria-expanded',String(sim));
   film.dataset.shot=current;if(sim)film.querySelector('[data-film="'+current+'"]').click();
-  sync()
+  sync();
  }
- function load(time=0){
-  const id=++loadId,folder=clips[current][0],mode=quality?.value||'mobile';
-  const file=current==='claw'?(mode==='mobile'?'dive-hd':'dive-4k'):mode;
-  const src='../'+folder+'/assets/'+file+'.mp4';
-  video.poster='../'+folder+'/assets/'+(current==='claw'?'dive':'poster')+'.webp';pending=time;
-  video.onloadedmetadata=()=>{if(id===loadId&&pending>0)video.currentTime=pending};
-  video.oncanplay=()=>{if(id===loadId){video.oncanplay=null;sync()}};
-  video.src=src;video.load();updateButton();sync()
+ function url(file){return '../'+clips[current][0]+'/assets/'+file+'.mp4'}
+ function load(useFallback=false){
+  fallback=useFallback;
+  const file=clips[current][useFallback?4:3];
+  video.poster='../'+clips[current][0]+'/assets/'+clips[current][5]+'.webp';
+  if(video.getAttribute('src')!==url(file)){video.src=url(file);video.load()}
+  sync();
  }
- if(quality){
-  quality.value='mobile';
-  quality.onchange=()=>load(video.currentTime);
-  video.addEventListener('error',()=>{
-   if(quality.value==='motion'){quality.value='mobile';load(video.currentTime||pending)}
-  })
- }
+ video.addEventListener('error',()=>{if(!fallback){pending=video.currentTime||0;load(true)}});
+ video.addEventListener('loadedmetadata',()=>{if(pending){video.currentTime=Math.min(pending,video.duration||pending);pending=0}sync()});
  function choose(key){
-  const [folder,title,desc]=clips[key];current=key;manual=false;explicit=false;
+  current=key;pending=0;
+  const [folder,title,desc]=clips[key];
   for(const b of reel.querySelectorAll('[data-clip]'))b.setAttribute('aria-pressed',String(b.dataset.clip===key));
   movies.querySelector('strong').textContent=title;movies.querySelector('p').textContent=desc;
   movies.querySelector('a').href='../'+folder+'/';video.setAttribute('aria-label',title);
-  chapters.hidden=key!=='claw';toggle.hidden=key==='candy';
-  load();switchView(false)
+  chapters.hidden=key!=='claw';toggle.hidden=key==='candy';load();switchView(false);
  }
  for(const b of reel.querySelectorAll('[data-clip]'))b.onclick=()=>choose(b.dataset.clip);
- for(const b of chapters.children)b.onclick=()=>{
-  pending=Number(b.dataset.seek);if(video.readyState)video.currentTime=pending;
-  manual=false;explicit=true;video.play().catch(updateButton)
- };
+ for(const b of chapters.children)b.onclick=()=>{pending=Number(b.dataset.seek);if(video.readyState){video.currentTime=pending;pending=0}sync()};
  video.addEventListener('timeupdate',()=>{
   for(const b of chapters.children)b.setAttribute('aria-pressed',String(Math.floor(video.currentTime/5)===Number(b.dataset.seek)/5))
  });
  toggle.onclick=()=>switchView(film.hidden);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(reel);
- window.addEventListener('rb-motion',()=>{explicit=false;manual=false;sync()});window.addEventListener('hashchange',sync);
+ window.addEventListener('rb-motion',sync);window.addEventListener('hashchange',sync);
  document.addEventListener('visibilitychange',sync);
- load()
+ video.addEventListener('click',sync);
+ load();
 })();

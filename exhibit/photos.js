@@ -14,7 +14,7 @@ if (about) {
 const story = document.querySelector('.inside')
 if (!story) return
 const steps = [...story.querySelectorAll('.rb-steps button')], picture = story.querySelector('img'), video = story.querySelector('video')
-const shots = [['IMG_2442', 'Coin holder and sound sensor'], ['IMG_2443', 'Printed dispenser and stepper motor'], ['IMG_2439', 'CandyBot, CAD animation']]
+const shots = [['IMG_2442', 'Coin holder and sound sensor'], ['IMG_2443', 'Printed dispenser and stepper motor'], ['IMG_2439', 'CandyBot demonstration']]
 steps.forEach((b, i) => { b.onclick = () => {
   steps.forEach((s, n) => s.setAttribute('aria-pressed', String(n === i)))
   picture.hidden = i === 2; video.hidden = i !== 2
